@@ -1,0 +1,278 @@
+.main {
+  min-height: calc(100vh - 64px);
+  padding: 48px 16px;
+  background: var(--background);
+}
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.title {
+  font-size: 36px;
+  text-align: center;
+  margin-bottom: 8px;
+  color: var(--secondary);
+}
+
+.subtitle {
+  text-align: center;
+  color: var(--text-secondary);
+  margin-bottom: 40px;
+}
+
+.loading {
+  text-align: center;
+  padding: 48px;
+  color: var(--text-secondary);
+}
+
+.empty {
+  text-align: center;
+  padding: 48px;
+  color: var(--text-secondary);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+
+.card {
+  background: var(--white);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  display: flex;
+  gap: 20px;
+  transition: all 0.3s;
+  border: 1px solid var(--border);
+}
+
+.card:hover {
+  box-shadow: var(--shadow-lg);
+  transform: translateY(-2px);
+  border-color: var(--primary);
+}
+
+.cover {
+  width: 100px;
+  min-height: 140px;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: var(--secondary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.coverPlaceholder {
+  font-family: var(--font-heading);
+  font-size: 36px;
+  font-weight: 700;
+  color: var(--white);
+}
+
+.info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.bookTitle {
+  font-size: 18px;
+  color: var(--secondary);
+  margin-bottom: 4px;
+}
+
+.bookAuthor {
+  font-size: 14px;
+  color: var(--text-secondary);
+  margin-bottom: 8px;
+}
+
+.bookDesc {
+  font-size: 13px;
+  color: var(--text-secondary);
+  flex: 1;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.price {
+  font-weight: 600;
+  color: var(--primary);
+}
+
+.chapters {
+  font-size: 13px;
+  color: var(--text-light);
+}
+
+@media (max-width: 1280px) {
+  .grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+@media (max-width: 1024px) {
+  .grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .main {
+    padding: var(--space-8) 0;
+  }
+
+  .title {
+    font-size: var(--text-2xl);
+  }
+
+  .subtitle {
+    font-size: var(--text-sm);
+    margin-bottom: var(--space-6);
+  }
+
+  .grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--space-4);
+  }
+
+  .card {
+    flex-direction: column;
+  }
+
+  .cover {
+    width: 100%;
+    height: 200px;
+  }
+
+  .info {
+    padding: var(--space-4);
+  }
+
+  .bookTitle {
+    font-size: var(--text-base);
+  }
+
+  .bookAuthor {
+    font-size: var(--text-xs);
+  }
+
+  .bookDesc {
+    font-size: var(--text-xs);
+    -webkit-line-clamp: 1;
+  }
+}
+
+@media (max-width: 640px) {
+  .main {
+    padding: var(--space-6) 0;
+  }
+
+  .title {
+    font-size: var(--text-xl);
+  }
+
+  .subtitle {
+    font-size: var(--text-xs);
+    margin-bottom: var(--space-4);
+  }
+
+  .grid {
+    gap: var(--space-3);
+  }
+
+  .cover {
+    height: 180px;
+  }
+
+  .info {
+    padding: var(--space-3);
+  }
+
+  .bookTitle {
+    font-size: var(--text-sm);
+  }
+
+  .meta {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-1);
+  }
+
+  .price {
+    font-size: var(--text-sm);
+  }
+
+  .chapters {
+    font-size: var(--text-xs);
+  }
+}
+
+@media (max-width: 480px) {
+  .grid {
+    grid-template-columns: 1fr;
+    gap: var(--space-4);
+  }
+
+  .card {
+    border-radius: var(--radius-lg);
+  }
+
+  .cover {
+    height: 200px;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  }
+
+  .info {
+    padding: var(--space-4);
+  }
+
+  .loading,
+  .error,
+  .empty {
+    padding: var(--space-8) var(--space-4);
+  }
+}
+
+@media (max-width: 375px) {
+  .cover {
+    height: 180px;
+  }
+
+  .bookTitle {
+    font-size: var(--text-xs);
+  }
+}
+
+@media (max-width: 320px) {
+  .cover {
+    height: 160px;
+  }
+
+  .info {
+    padding: var(--space-3);
+  }
+}

@@ -1,0 +1,149 @@
+.reader {
+  min-height: 100vh;
+  background: var(--background);
+  display: flex;
+  flex-direction: column;
+}
+
+.reader.dark {
+  --background: #1a1a1a;
+  --text-primary: #e5e5e5;
+  --text-secondary: #a0a0a0;
+  --border: #333;
+}
+
+.header {
+  position: sticky;
+  top: 0;
+  background: var(--white);
+  border-bottom: 1px solid var(--border);
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  z-index: 10;
+}
+
+.dark .header {
+  background: #1a1a1a;
+}
+
+.backLink {
+  font-size: 14px;
+  color: var(--primary);
+  font-weight: 500;
+}
+
+.controls {
+  display: flex;
+  gap: 8px;
+}
+
+.controlBtn {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  font-size: 14px;
+  color: var(--text-primary);
+}
+
+.chapterSelect {
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--white);
+  font-size: 14px;
+  color: var(--text-primary);
+}
+
+.dark .chapterSelect {
+  background: #2a2a2a;
+  color: var(--text-primary);
+}
+
+.content {
+  flex: 1;
+  max-width: 700px;
+  margin: 0 auto;
+  padding: 48px 24px;
+}
+
+.chapterTitle {
+  font-family: var(--font-heading);
+  font-size: 28px;
+  text-align: center;
+  margin-bottom: 32px;
+  color: var(--secondary);
+}
+
+.dark .chapterTitle {
+  color: var(--text-primary);
+}
+
+.text {
+  font-family: var(--font-body);
+  line-height: 1.8;
+  color: var(--text-primary);
+}
+
+.text p {
+  margin-bottom: 1.5em;
+  text-indent: 2em;
+}
+
+.footer {
+  position: sticky;
+  bottom: 0;
+  background: var(--white);
+  border-top: 1px solid var(--border);
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.dark .footer {
+  background: #1a1a1a;
+}
+
+.progress {
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.loading, .error {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-secondary);
+}
+
+@media (max-width: 640px) {
+  .header {
+    flex-wrap: wrap;
+  }
+  
+  .controls {
+    order: 3;
+    width: 100%;
+    justify-content: center;
+    margin-top: 8px;
+  }
+  
+  .chapterSelect {
+    max-width: 150px;
+  }
+}

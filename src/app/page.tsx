@@ -1,0 +1,284 @@
+'use client'
+
+import { useState, useEffect } from 'react'
+import Link from 'next/link'
+import Image from 'next/image'
+import { useSession } from 'next-auth/react'
+import { Navbar } from '@/components/Navbar'
+import { SkeletonCard } from '@/components/ui/Skeleton'
+import { supabase } from '@/lib/supabase'
+import styles from './page.module.css'
+
+interface Book {
+  id: string
+  title: string
+  author: string
+  cover_image: string | null
+  price: number
+  is_free: boolean
+  chapters: { id: string }[]
+  purchased?: boolean
+}
+
+async function getBooks(session: any): Promise<Book[]> {
+  try {
+    const { data, error } = await supabase
+      .from('Book')
+      .select('*, Chapter(id)')
+      .eq('"isPublished"', true)
+      .order('"createdAt"', { ascending: false })
+      .limit(6)
+    
+    if (error) throw error
+    
+    // Map Chapter to chapters for all books
+    const books = (data || []).map((book: any) => ({
+      ...book,
+      chapters: book.Chapter || [],
+      Chapter: undefined
+    }))
+    
+    if (session) {
+      const { data: purchases } = await supabase
+        .from('Purchase')
+        .select('bookId')
+        .eq('userId', (session.user as any).id)
+      
+      const purchasedIds = (purchases || []).map((p: any) => p.bookId)
+      
+      return books.map(book => ({
+        ...book,
+        purchased: purchasedIds.includes(book.id)
+      }))
+    }
+    
+    return books
+  } catch {
+    return []
+  }
+}
+
+export default function HomePage() {
+  const { data: session } = useSession()
+  const [books, setBooks] = useState<Book[]>([])
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    getBooks(session).then(data => {
+      setBooks(data)
+      setLoading(false)
+    })
+  }, [session])
+
+  return (
+    <>
+      <Navbar />
+      <main>
+        <section className={styles.hero}>
+          <div className={styles.heroGlow} />
+          <div className={styles.heroContent}>
+            <div className={styles.heroTag}>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+              </svg>
+              Nigeria&apos;s Favorite Romance Platform
+            </div>
+            <h1 className={styles.heroTitle}>
+              Your Next Favorite<br />
+              <span className={styles.heroAccent}>Romance Story</span>
+            </h1>
+            <p className={styles.heroSubtitle}>
+              Dive into captivating romance novels for just ₦100. 
+              Load your wallet and start reading instantly. No subscriptions, just pure storytelling.
+            </p>
+            <div className={styles.heroCta}>
+              <Link href="/auth" className="btn btn-primary btn-lg">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
+                  <polyline points="10 17 15 12 10 7" />
+                  <line x1="15" y1="12" x2="3" y2="12" />
+                </svg>
+                Start Reading
+              </Link>
+              <Link href="/books" className="btn btn-outline btn-lg">
+                Browse Collection
+              </Link>
+            </div>
+            <div className={styles.heroStats}>
+              <div className={styles.heroStat}>
+                <span className={styles.heroStatValue}>10K+</span>
+                <span className={styles.heroStatLabel}>Active Readers</span>
+              </div>
+              <div className={styles.heroStat}>
+                <span className={styles.heroStatValue}>500+</span>
+                <span className={styles.heroStatLabel}>Books Available</span>
+              </div>
+              <div className={styles.heroStat}>
+                <span className={styles.heroStatValue}>₦100</span>
+                <span className={styles.heroStatLabel}>Per Book</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className={styles.features}>
+          <div className={styles.container}>
+            <div className={styles.featuresGrid}>
+              <div className={styles.feature}>
+                <div className={styles.featureIcon}>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <rect x="1" y="4" width="22" height="16" rx="2" ry="2" />
+                    <line x1="1" y1="10" x2="23" y2="10" />
+                  </svg>
+                </div>
+                <h3>Easy Wallet Top-up</h3>
+                <p>Load your wallet instantly with Opay. No bank details needed, just a few taps and you&apos;re ready to read.</p>
+              </div>
+              <div className={styles.feature}>
+                <div className={styles.featureIcon}>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+                    <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+                  </svg>
+                </div>
+                <h3>Curated Collections</h3>
+                <p>Discover handpicked romance stories from popular authors. New books added weekly to keep you engaged.</p>
+              </div>
+              <div className={styles.feature}>
+                <div className={styles.featureIcon}>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <rect x="5" y="2" width="14" height="20" rx="2" ry="2" />
+                    <line x1="12" y1="18" x2="12.01" y2="18" />
+                  </svg>
+                </div>
+                <h3>Read Anywhere</h3>
+                <p>Seamless reading experience on any device. Your progress syncs automatically so you never lose your spot.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className={styles.books}>
+          <div className={styles.container}>
+            <div className={styles.sectionHeader}>
+              <h2 className={styles.sectionTitle}>Featured Books</h2>
+              <p className={styles.sectionSubtitle}>
+                Explore our collection of captivating romance stories
+              </p>
+            </div>
+            
+            {loading ? (
+              <div className={styles.bookGrid}>
+                {[1, 2, 3, 4, 5, 6].map(i => (
+                  <SkeletonCard key={i} />
+                ))}
+              </div>
+            ) : books.length > 0 ? (
+              <div className={styles.bookGrid}>
+                {books.slice(0, 6).map((book, index) => (
+                  <Link 
+                    href={`/books/${book.id}`} 
+                    key={book.id}
+                    className={styles.bookCard}
+                    style={{ animationDelay: `${index * 100}ms` }}
+                  >
+                    <div className={styles.bookCover}>
+                      {book.cover_image ? (
+                        <Image 
+                          src={book.cover_image} 
+                          alt={book.title} 
+                          fill
+                          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                        />
+                      ) : (
+                        <span className={styles.bookCoverPlaceholder}>
+                          {book.title.charAt(0)}
+                        </span>
+                      )}
+                      {book.is_free && (
+                        <span className={styles.bookBadge}>FREE</span>
+                      )}
+                    </div>
+                    <div className={styles.bookInfo}>
+                      <h3 className={styles.bookTitle}>{book.title}</h3>
+                      <p className={styles.bookAuthor}>by {book.author}</p>
+                      <div className={styles.bookMeta}>
+                        <span className={styles.bookPrice}>
+                          {book.purchased ? 'Purchased' : book.is_free ? 'Free' : `₦${book.price}`}
+                        </span>
+                        <span className={styles.bookChapters}>
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+                            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+                          </svg>
+                          {(book.chapters || []).length} chapters
+                        </span>
+                      </div>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            ) : (
+              <div className={styles.emptyBooks}>
+                <h3>No books available yet</h3>
+                <p>Be the first to discover our collection!</p>
+                <Link href="/auth" className="btn btn-primary" style={{ marginTop: '1rem' }}>
+                  Get Started
+                </Link>
+              </div>
+            )}
+            
+            {books.length > 6 && (
+              <div className={styles.viewAll}>
+                <Link href="/books" className="btn btn-outline btn-lg">
+                  View All Books
+                </Link>
+              </div>
+            )}
+          </div>
+        </section>
+
+        <section className={styles.books} style={{ background: 'var(--secondary)', padding: 'var(--space-16) 0' }}>
+          <div className={styles.container} style={{ textAlign: 'center' }}>
+            <h2 style={{ color: 'white', marginBottom: 'var(--space-4)' }}>Ready to Start Reading?</h2>
+            <p style={{ color: 'var(--text-tertiary)', marginBottom: 'var(--space-8)' }}>
+              Join thousands of romance lovers in Nigeria
+            </p>
+            <Link href="/auth" className="btn btn-primary btn-lg">
+              Create Free Account
+            </Link>
+          </div>
+        </section>
+      </main>
+
+      <footer className={styles.footer}>
+        <div className={styles.container}>
+          <div className={styles.footerContent}>
+            <div className={styles.footerLogo}>
+              <span style={{ 
+                display: 'flex', 
+                alignItems: 'center', 
+                justifyContent: 'center',
+                width: 32, 
+                height: 32, 
+                background: 'var(--primary)', 
+                borderRadius: 8,
+                color: 'white',
+                fontSize: 16
+              }}>❤</span>
+              RomanceBooks
+            </div>
+            <div className={styles.footerLinks}>
+              <Link href="/books" className={styles.footerLink}>Browse Books</Link>
+              <Link href="/auth" className={styles.footerLink}>Sign In</Link>
+              <Link href="/auth" className={styles.footerLink}>Register</Link>
+            </div>
+          </div>
+          <div className={styles.footerBottom}>
+            © 2026 RomanceBooks. All rights reserved.
+          </div>
+        </div>
+      </footer>
+    </>
+  )
+}
