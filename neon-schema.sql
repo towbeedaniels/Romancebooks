@@ -51,6 +51,19 @@ CREATE TABLE IF NOT EXISTS "Chapter" (
   "updatedAt" TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
+-- Spoiler-safe chapter discussion: one thread per chapter, only readers who
+-- can read that chapter can see/post (enforced in the gist API route).
+CREATE TABLE IF NOT EXISTS "ChapterComment" (
+  id TEXT PRIMARY KEY DEFAULT gen_random_uuid()::text,
+  "userId" TEXT NOT NULL REFERENCES "User"(id) ON DELETE CASCADE,
+  "bookId" TEXT NOT NULL REFERENCES "Book"(id) ON DELETE CASCADE,
+  "chapterId" TEXT NOT NULL REFERENCES "Chapter"(id) ON DELETE CASCADE,
+  body TEXT NOT NULL CHECK (char_length(body) BETWEEN 1 AND 500),
+  "createdAt" TIMESTAMPTZ NOT NULL DEFAULT now(),
+  "updatedAt" TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS "ChapterComment_chapterId_idx" ON "ChapterComment" ("chapterId");
+
 CREATE TABLE IF NOT EXISTS "Purchase" (
   id TEXT PRIMARY KEY DEFAULT gen_random_uuid()::text,
   "userId" TEXT NOT NULL REFERENCES "User"(id) ON DELETE CASCADE,

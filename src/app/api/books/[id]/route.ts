@@ -51,9 +51,15 @@ export async function GET(
     const freeCount = book.freeChapterCount || 0
     const chapters = allChapters.map((ch: any) => {
       const canRead = hasPurchased || book.isFree || ch.number <= freeCount
+      // Reading-time metadata is safe to expose even for locked chapters
+      // (word counts only, never content).
+      const wordCount = typeof ch.content === 'string' && ch.content.trim()
+        ? ch.content.trim().split(/\s+/).length
+        : 0
+      const readMinutes = wordCount > 0 ? Math.max(1, Math.round(wordCount / 200)) : 0
       return canRead
-        ? ch
-        : { id: ch.id, bookId: ch.bookId, number: ch.number, title: ch.title, content: null, locked: true, createdAt: ch.createdAt, updatedAt: ch.updatedAt }
+        ? { ...ch, wordCount, readMinutes }
+        : { id: ch.id, bookId: ch.bookId, number: ch.number, title: ch.title, content: null, locked: true, wordCount, readMinutes, createdAt: ch.createdAt, updatedAt: ch.updatedAt }
     })
 
     return NextResponse.json({

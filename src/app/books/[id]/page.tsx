@@ -8,6 +8,16 @@ import Image from 'next/image'
 import { Navbar } from '@/components/Navbar'
 import styles from './page.module.css'
 
+interface Chapter {
+  id: string
+  number: number
+  title: string
+  content?: string | null
+  locked?: boolean
+  wordCount?: number
+  readMinutes?: number
+}
+
 interface Book {
   id: string
   title: string
@@ -20,9 +30,26 @@ interface Book {
   genre?: string | null
   tags?: string[]
   freeChapterCount?: number
-  chapters: { id: string; number: number; title: string; content?: string | null; locked?: boolean }[]
+  chapters: Chapter[]
   hasPurchased: boolean
   canReadFree: boolean
+}
+
+interface RecBook {
+  id: string
+  title: string
+  author: string
+  coverImage: string | null
+  price: number
+  isFree: boolean
+  genre?: string | null
+  tags?: string[]
+  chapters?: { id: string }[]
+}
+
+function formatWords(words: number): string {
+  if (words >= 1000) return `${(words / 1000).toFixed(1).replace(/\.0$/, '')}k`
+  return `${words}`
 }
 
 export default function BookPage() {
@@ -34,44 +61,88 @@ export default function BookPage() {
   const [loading, setLoading] = useState(true)
   const [purchasing, setPurchasing] = useState(false)
   const [error, setError] = useState('')
+  const [descExpanded, setDescExpanded] = useState(false)
+  const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('asc')
+  const [progressChapter, setProgressChapter] = useState<number | null>(null)
+  const [recs, setRecs] = useState<RecBook[]>([])
 
   useEffect(() => {
     setLoading(true)
     fetch(`/api/books/${id}`)
       .then((res) => res.json())
-      .then((data) => setBook(data))
+      .then((data) => setBook(data && data.title ? data : null))
       .catch(() => setBook(null))
       .finally(() => setLoading(false))
   }, [id, session])
 
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem('reading-progress')
+      if (raw) {
+        const map = JSON.parse(raw)
+        const entry = map?.[id]
+        if (entry && typeof entry.chapterNumber === 'number') {
+          setProgressChapter(entry.chapterNumber)
+        }
+      }
+    } catch {
+      setProgressChapter(null)
+    }
+  }, [id])
+
+  useEffect(() => {
+    if (!book) return
+    let cancelled = false
+    fetch('/api/books?published=true&limit=100')
+      .then((res) => res.json())
+      .then((data) => {
+        if (cancelled || !Array.isArray(data)) return
+        const mine = new Set(book.tags || [])
+        const scored = data
+          .filter((b: RecBook) => b.id !== book.id)
+          .map((b: RecBook) => {
+            let score = 0
+            if (book.genre && b.genre === book.genre) score += 2
+            for (const t of b.tags || []) if (mine.has(t)) score += 1
+            return { b, score }
+          })
+          .filter((x: { score: number }) => x.score > 0)
+          .sort((a: { score: number }, b: { score: number }) => b.score - a.score)
+          .slice(0, 8)
+          .map((x: { b: RecBook }) => x.b)
+        setRecs(scored)
+      })
+      .catch(() => {})
+    return () => {
+      cancelled = true
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [book?.id])
+
   const handlePurchase = async () => {
     if (!session) {
-      router.push('/login')
+      router.push('/auth')
       return
     }
-    
+
     setPurchasing(true)
     setError('')
-    
+
     try {
       const res = await fetch('/api/purchases', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ bookId: id }),
       })
-      
+
       const data = await res.json()
-      
+
       if (!res.ok) {
         throw new Error(data.error || 'Purchase failed')
       }
-      
-      // Update session to reflect new wallet balance
+
       await update()
-      
-      // Update book state to show as purchased
-      setBook(prev => prev ? { ...prev, hasPurchased: true } : null)
-      
+      setBook((prev) => (prev ? { ...prev, hasPurchased: true } : null))
       router.push(`/read/${id}`)
     } catch (err: any) {
       setError(err.message)
@@ -80,15 +151,25 @@ export default function BookPage() {
     }
   }
 
-  const handleReadFree = () => {
-    router.push(`/read/${id}`)
-  }
-
   if (loading) {
     return (
       <>
         <Navbar />
-        <div className={styles.loading}>Loading...</div>
+        <main className={styles.main}>
+          <div className={styles.heroWrap}>
+            <div className={styles.container}>
+              <div className={styles.heroCard}>
+                <div className={[styles.skel, styles.skelCover].join(' ')} />
+                <div className={styles.skelLines}>
+                  <div className={[styles.skel, styles.skelTitle].join(' ')} />
+                  <div className={[styles.skel, styles.skelLine].join(' ')} />
+                  <div className={[styles.skel, styles.skelLine].join(' ')} />
+                  <div className={[styles.skel, styles.skelLineShort].join(' ')} />
+                </div>
+              </div>
+            </div>
+          </div>
+        </main>
       </>
     )
   }
@@ -97,138 +178,277 @@ export default function BookPage() {
     return (
       <>
         <Navbar />
-        <div className={styles.error}>Book not found</div>
+        <main className={styles.main}>
+          <div className={styles.container}>
+            <div className={styles.notFound}>
+              <h1 className={styles.notFoundTitle}>Book not found</h1>
+              <p className={styles.notFoundText}>
+                This story may have been removed, or the link is wrong.
+              </p>
+              <Link href="/books" className="btn btn-primary">
+                Browse all books
+              </Link>
+            </div>
+          </div>
+        </main>
       </>
     )
   }
 
+  const chapters = book.chapters || []
   const canAccess = book.hasPurchased || book.canReadFree
+  const freeCount = book.freeChapterCount ?? 0
+  const totalMinutes = chapters.reduce((sum, ch) => sum + (ch.readMinutes || 0), 0)
+  const totalWords = chapters.reduce((sum, ch) => sum + (ch.wordCount || 0), 0)
+  const maxChapter = chapters.length ? Math.max(...chapters.map((c) => c.number)) : 0
+  const sortedChapters = sortOrder === 'desc' ? [...chapters].reverse() : chapters
+
+  const continueTarget =
+    progressChapter &&
+    (book.hasPurchased || book.isFree || progressChapter <= freeCount)
+      ? progressChapter
+      : null
+
+  const primaryLabel = purchasing
+    ? 'Processing…'
+    : canAccess
+      ? continueTarget
+        ? `Continue · Chapter ${continueTarget}`
+        : book.hasPurchased || book.isFree
+          ? 'Read Now'
+          : `Read Free Preview (${freeCount} chapter${freeCount === 1 ? '' : 's'})`
+      : book.isFree
+        ? 'Get Free'
+        : `Unlock for ₦${book.price}`
+
+  const primaryAction = () => {
+    if (canAccess) {
+      router.push(continueTarget ? `/read/${id}?chapter=${continueTarget}` : `/read/${id}`)
+    } else {
+      handlePurchase()
+    }
+  }
+
+  const isPreviewChapter = (ch: Chapter) =>
+    !book.isFree && !book.hasPurchased && freeCount > 0 && ch.number <= freeCount
 
   return (
     <>
       <Navbar />
       <main className={styles.main}>
-        <div className={styles.container}>
-          <div className={styles.card}>
-            <div className={styles.cover}>
-              {book.coverImage ? (
-                <Image src={book.coverImage} alt={book.title} fill />
-              ) : (
-                <span className={styles.coverPlaceholder}>
-                  {book.title.charAt(0)}
-                </span>
-              )}
+        <section className={styles.heroWrap}>
+          {book.coverImage && (
+            <div className={styles.backdrop} aria-hidden="true">
+              <Image
+                src={book.coverImage}
+                alt=""
+                fill
+                className={styles.backdropImg}
+                priority
+              />
+              <div className={styles.backdropOverlay} />
             </div>
+          )}
+          <div className={styles.container}>
+            <Link href="/books" className={styles.backLink}>
+              ← All books
+            </Link>
 
-            <div className={styles.info}>
-              <h1 className={styles.title}>{book.title}</h1>
-              <p className={styles.author}>by {book.author}</p>
-              <p className={styles.description}>{book.description}</p>
-
-              {book.tags && book.tags.length > 0 && (
-                <div className={styles.tagRow}>
-                  {book.tags.map((tag) => (
-                    <Link
-                      key={tag}
-                      href={`/books?tag=${encodeURIComponent(tag)}`}
-                      className={styles.tagChip}
-                    >
-                      {tag}
-                    </Link>
-                  ))}
-                </div>
-              )}
-
-              <div className={styles.details}>
-                <div className={styles.detail}>
-                  <span className={styles.detailLabel}>Price</span>
-                  <span className={styles.detailValue}>
-                    {book.isFree ? 'Free' : `₦${book.price}`}
-                  </span>
-                </div>
-                <div className={styles.detail}>
-                  <span className={styles.detailLabel}>Chapters</span>
-                    <span className={styles.detailValue}>
-                     {(book.chapters || []).length}
-                   </span>
-                </div>
-                <div className={styles.detail}>
-                  <span className={styles.detailLabel}>Status</span>
-                  <span className={styles.detailValue}>
-                    {book.hasPurchased ? 'Purchased' : book.isFree ? 'Free' : (book.freeChapterCount ?? 0) > 0 ? 'Free Preview' : 'Not Purchased'}
-                  </span>
-                </div>
-                {book.genre && (
-                  <div className={styles.detail}>
-                    <span className={styles.detailLabel}>Genre</span>
-                    <span className={styles.detailValue}>{book.genre}</span>
-                  </div>
-                )}
-                {!book.isFree && (book.freeChapterCount ?? 0) > 0 && (
-                  <div className={styles.detail}>
-                    <span className={styles.detailLabel}>Free Preview</span>
-                    <span className={styles.detailValue}>
-                      First {book.freeChapterCount} chapter{(book.freeChapterCount ?? 0) === 1 ? '' : 's'} free
+            <div className={styles.heroCard}>
+              <div className={styles.coverWrap}>
+                <div className={styles.cover}>
+                  {book.coverImage ? (
+                    <Image src={book.coverImage} alt={book.title} fill priority />
+                  ) : (
+                    <span className={styles.coverPlaceholder}>
+                      {book.title.charAt(0)}
                     </span>
-                  </div>
-                )}
+                  )}
+                </div>
               </div>
 
-              {error && <div className={styles.error}>{error}</div>}
+              <div className={styles.info}>
+                <div className={styles.badgeRow}>
+                  {book.genre && (
+                    <Link
+                      href={`/books?genre=${encodeURIComponent(book.genre)}`}
+                      className={styles.genrePill}
+                    >
+                      {book.genre}
+                    </Link>
+                  )}
+                  {book.isFree && <span className={styles.freePill}>Free</span>}
+                  {!book.isFree && freeCount > 0 && (
+                    <span className={styles.previewPill}>
+                      First {freeCount} chapter{freeCount === 1 ? '' : 's'} free
+                    </span>
+                  )}
+                  {book.hasPurchased && (
+                    <span className={styles.ownedPill}>✓ In your library</span>
+                  )}
+                </div>
 
-              <div className={styles.actions}>
-                {canAccess ? (
+                <h1 className={styles.title}>{book.title}</h1>
+
+                <div className={styles.authorRow}>
+                  <span className={styles.authorAvatar} aria-hidden="true">
+                    {book.author.charAt(0)}
+                  </span>
+                  <span>
+                    by <span className={styles.authorName}>{book.author}</span>
+                  </span>
+                </div>
+
+                <div className={styles.statsRow}>
+                  <div className={styles.stat}>
+                    <span className={styles.statValue}>{chapters.length}</span>
+                    <span className={styles.statLabel}>Chapters</span>
+                  </div>
+                  <div className={styles.stat}>
+                    <span className={styles.statValue}>
+                      {totalMinutes > 0 ? `≈${totalMinutes}` : '—'}
+                    </span>
+                    <span className={styles.statLabel}>Minutes</span>
+                  </div>
+                  <div className={styles.stat}>
+                    <span className={styles.statValue}>
+                      {totalWords > 0 ? formatWords(totalWords) : '—'}
+                    </span>
+                    <span className={styles.statLabel}>Words</span>
+                  </div>
+                  <div className={styles.stat}>
+                    <span className={styles.statValue}>
+                      {book.isFree ? 'Free' : `₦${book.price}`}
+                    </span>
+                    <span className={styles.statLabel}>Price</span>
+                  </div>
+                </div>
+
+                <h2 className={styles.aboutLabel}>About this book</h2>
+                <p
+                  className={[
+                    styles.description,
+                    !descExpanded ? styles.descriptionClamp : '',
+                  ].join(' ')}
+                >
+                  {book.description}
+                </p>
+                {book.description && book.description.length > 180 && (
                   <button
-                    onClick={() => router.push(`/read/${id}`)}
-                    className="btn btn-primary btn-lg"
+                    type="button"
+                    className={styles.moreBtn}
+                    onClick={() => setDescExpanded((v) => !v)}
                   >
-                    {book.hasPurchased || book.isFree
-                      ? 'Read Now'
-                      : `Read Free Preview (${book.freeChapterCount} chapter${(book.freeChapterCount ?? 0) === 1 ? '' : 's'})`}
+                    {descExpanded ? 'Show less' : 'Read more'}
                   </button>
-                ) : (
-                  <button 
-                    onClick={handlePurchase}
+                )}
+
+                {book.tags && book.tags.length > 0 && (
+                  <div className={styles.tagRow}>
+                    {book.tags.map((tag) => (
+                      <Link
+                        key={tag}
+                        href={`/books?tag=${encodeURIComponent(tag)}`}
+                        className={styles.tagChip}
+                      >
+                        {tag}
+                      </Link>
+                    ))}
+                  </div>
+                )}
+
+                {error && (
+                  <p className={styles.buyError} role="alert">
+                    {error}
+                  </p>
+                )}
+
+                <div className={styles.actions}>
+                  <button
+                    onClick={primaryAction}
                     className="btn btn-primary btn-lg"
                     disabled={purchasing}
                   >
-                    {purchasing
-                      ? 'Processing...'
-                      : book.isFree
-                        ? 'Get Free'
-                        : `Buy for ₦${book.price}`
-                    }
+                    {primaryLabel}
                   </button>
-                )}
+                  <a href="#chapters" className="btn btn-outline btn-lg">
+                    Chapters
+                  </a>
+                </div>
               </div>
             </div>
           </div>
+        </section>
 
-          <div className={styles.chapters}>
-            <h2 className={styles.chaptersTitle}>Chapters</h2>
-            {(book.chapters || []).length > 0 ? (
+        <div className={styles.container}>
+          <section className={styles.chapters} id="chapters">
+            <div className={styles.chaptersHeader}>
+              <h2 className={styles.chaptersTitle}>
+                Chapters{' '}
+                <span className={styles.chaptersCount}>({chapters.length})</span>
+              </h2>
+              <div className={styles.sortToggle} role="group" aria-label="Chapter order">
+                <button
+                  type="button"
+                  className={sortOrder === 'asc' ? styles.sortActive : ''}
+                  onClick={() => setSortOrder('asc')}
+                >
+                  Oldest first
+                </button>
+                <button
+                  type="button"
+                  className={sortOrder === 'desc' ? styles.sortActive : ''}
+                  onClick={() => setSortOrder('desc')}
+                >
+                  Newest first
+                </button>
+              </div>
+            </div>
+
+            {chapters.length > 0 ? (
               <div className={styles.chapterList}>
-                {book.chapters.map((chapter) => {
+                {sortedChapters.map((chapter) => {
                   const readable =
                     book.hasPurchased || book.isFree || !chapter.locked
-                  return (
-                    <div key={chapter.id} className={styles.chapterItem}>
-                      <span className={styles.chapterNumber}>
-                        {chapter.number}
+                  const inner = (
+                    <>
+                      <span className={styles.chapterNumber}>{chapter.number}</span>
+                      <span className={styles.chapterMain}>
+                        <span className={styles.chapterTitle}>{chapter.title}</span>
+                        <span className={styles.chapterMeta}>
+                          {chapter.readMinutes ? `~${chapter.readMinutes} min read` : ''}
+                          {isPreviewChapter(chapter) && (
+                            <span className={styles.previewTag}> · Free preview</span>
+                          )}
+                        </span>
                       </span>
-                      <span className={styles.chapterTitle}>
-                        {chapter.title}
-                      </span>
-                      {readable ? (
-                        <Link
-                          href={`/read/${id}?chapter=${chapter.number}`}
-                          className={styles.chapterLink}
-                        >
-                          Read →
-                        </Link>
-                      ) : (
-                        <span title="Purchase to unlock" aria-label="Locked">🔒</span>
+                      {chapter.number === maxChapter && chapters.length > 1 && (
+                        <span className={styles.newPill}>New</span>
                       )}
+                      {readable ? (
+                        <span className={styles.readLink}>Read →</span>
+                      ) : (
+                        <span
+                          className={styles.lockIcon}
+                          title="Unlock to read"
+                          aria-label="Locked"
+                        >
+                          🔒
+                        </span>
+                      )}
+                    </>
+                  )
+                  return readable ? (
+                    <Link
+                      key={chapter.id}
+                      href={`/read/${id}?chapter=${chapter.number}`}
+                      className={styles.chapterItem}
+                    >
+                      {inner}
+                    </Link>
+                  ) : (
+                    <div key={chapter.id} className={styles.chapterItem}>
+                      {inner}
                     </div>
                   )
                 })}
@@ -236,7 +456,70 @@ export default function BookPage() {
             ) : (
               <p className={styles.noChapters}>No chapters yet</p>
             )}
-          </div>
+          </section>
+
+          {recs.length > 0 && (
+            <section className={styles.recs}>
+              <h2 className={styles.recsTitle}>You may also like</h2>
+              <div className={styles.recRow}>
+                {recs.map((r) => (
+                  <Link key={r.id} href={`/books/${r.id}`} className={styles.recCard}>
+                    <span className={styles.recCover}>
+                      {r.coverImage ? (
+                        <Image src={r.coverImage} alt={r.title} fill />
+                      ) : (
+                        <span className={styles.recPlaceholder}>
+                          {r.title.charAt(0)}
+                        </span>
+                      )}
+                      {r.isFree && <span className={styles.recBadge}>FREE</span>}
+                    </span>
+                    <span className={styles.recBookTitle}>{r.title}</span>
+                    <span className={styles.recAuthor}>{r.author}</span>
+                    <span className={styles.recMeta}>
+                      {r.chapters ? `${r.chapters.length} chapters · ` : ''}
+                      {r.isFree ? 'Free' : `₦${r.price}`}
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            </section>
+          )}
+        </div>
+
+        <div className={styles.stickyBar}>
+          <span className={styles.stickyCover}>
+            {book.coverImage ? (
+              <Image src={book.coverImage} alt="" fill />
+            ) : (
+              <span className={styles.recPlaceholder}>{book.title.charAt(0)}</span>
+            )}
+          </span>
+          <span className={styles.stickyInfo}>
+            <span className={styles.stickyTitle}>{book.title}</span>
+            <span className={styles.stickyPrice}>
+              {book.isFree
+                ? 'Free'
+                : book.hasPurchased
+                  ? 'In your library'
+                  : `₦${book.price} · ${chapters.length} chapters`}
+            </span>
+          </span>
+          <button
+            onClick={primaryAction}
+            className="btn btn-primary"
+            disabled={purchasing}
+          >
+            {canAccess
+              ? continueTarget
+                ? `Continue`
+                : 'Read Now'
+              : purchasing
+                ? '…'
+                : book.isFree
+                  ? 'Get Free'
+                  : 'Unlock'}
+          </button>
         </div>
       </main>
     </>
