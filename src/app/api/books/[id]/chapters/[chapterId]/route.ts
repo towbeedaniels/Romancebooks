@@ -1,7 +1,9 @@
 import { NextResponse } from 'next/server'
-import { supabase } from '@/lib/supabase'
+import { sql } from '@/lib/neon'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
+
+const CHAPTER_COLUMNS = ['title', 'content', 'number'] as const
 
 export async function GET(
   request: Request,
@@ -10,54 +12,47 @@ export async function GET(
   try {
     const { chapterId } = await params
 
-    const { data: chapter, error } = await supabase
-      .from('Chapter')
-      .select('*')
-      .eq('id', chapterId)
-      .single()
+    const chapters = await sql`
+      SELECT * FROM "Chapter" WHERE id = ${chapterId}
+    `
+    if (chapters.length === 0) {
+      return NextResponse.json({ error: 'Chapter not found' }, { status: 404 })
+    }
+    const chapter = chapters[0]
 
-    if (error) throw error
+    const books = await sql`
+      SELECT "isFree", "freeChapterCount" FROM "Book" WHERE id = ${chapter.bookId}
+    `
+    const book = books[0]
+    const freeCount = book?.freeChapterCount ?? 0
+    const isPreview = !!book?.isFree || chapter.number <= freeCount
 
     const session = await getServerSession(authOptions)
-    
+
     if (!session) {
-      return NextResponse.json({ 
-        error: 'Please login to read',
-        requiresAuth: true 
-      }, { status: 401 })
+      if (isPreview) return NextResponse.json(chapter)
+      return NextResponse.json(
+        { error: 'Please login to read', requiresAuth: true },
+        { status: 401 }
+      )
     }
 
     const userId = (session.user as any).id
-    
-    const { data: purchase } = await supabase
-      .from('Purchase')
-      .select('id')
-      .eq('userId', userId)
-      .eq('bookId', chapter.bookId)
-      .single()
-    
-    if (!purchase) {
-      const { data: book } = await supabase
-        .from('Book')
-        .select('is_free')
-        .eq('id', chapter.bookId)
-        .single()
-      
-      if (!book?.is_free) {
-        return NextResponse.json({ 
-          error: 'Please purchase this book to read',
-          requiresPurchase: true 
-        }, { status: 403 })
-      }
+    const purchase = await sql`
+      SELECT id FROM "Purchase" WHERE "userId" = ${userId} AND "bookId" = ${chapter.bookId}
+    `
+
+    if (purchase.length === 0 && !isPreview) {
+      return NextResponse.json(
+        { error: 'Please purchase this book to read', requiresPurchase: true },
+        { status: 403 }
+      )
     }
 
     return NextResponse.json(chapter)
   } catch (error: any) {
     console.error('Get chapter error:', error)
-    return NextResponse.json(
-      { error: error.message },
-      { status: 500 }
-    )
+    return NextResponse.json({ error: error.message }, { status: 500 })
   }
 }
 
@@ -67,7 +62,7 @@ export async function PUT(
 ) {
   try {
     const session = await getServerSession(authOptions)
-    
+
     if (!session || (session.user as any).role !== 'ADMIN') {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
@@ -75,22 +70,31 @@ export async function PUT(
     const { chapterId } = await params
     const data = await request.json()
 
-    const { data: chapter, error } = await supabase
-      .from('Chapter')
-      .update(data)
-      .eq('id', chapterId)
-      .select()
-      .single()
+    const sets: string[] = []
+    const values: any[] = []
+    for (const col of CHAPTER_COLUMNS) {
+      if (data[col] !== undefined) {
+        values.push(data[col])
+        sets.push(`"${col}" = $${values.length}`)
+      }
+    }
+    if (sets.length === 0) {
+      return NextResponse.json({ error: 'No valid fields to update' }, { status: 400 })
+    }
+    values.push(chapterId)
 
-    if (error) throw error
+    const rows = await sql.query(
+      `UPDATE "Chapter" SET ${sets.join(', ')}, "updatedAt" = now() WHERE id = $${values.length} RETURNING *`,
+      values
+    )
 
-    return NextResponse.json(chapter)
+    if (rows.length === 0) {
+      return NextResponse.json({ error: 'Chapter not found' }, { status: 404 })
+    }
+    return NextResponse.json(rows[0])
   } catch (error: any) {
     console.error('Update chapter error:', error)
-    return NextResponse.json(
-      { error: error.message },
-      { status: 500 }
-    )
+    return NextResponse.json({ error: error.message }, { status: 500 })
   }
 }
 
@@ -100,26 +104,18 @@ export async function DELETE(
 ) {
   try {
     const session = await getServerSession(authOptions)
-    
+
     if (!session || (session.user as any).role !== 'ADMIN') {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
 
     const { chapterId } = await params
 
-    const { error } = await supabase
-      .from('Chapter')
-      .delete()
-      .eq('id', chapterId)
-
-    if (error) throw error
+    await sql`DELETE FROM "Chapter" WHERE id = ${chapterId}`
 
     return NextResponse.json({ success: true })
   } catch (error: any) {
     console.error('Delete chapter error:', error)
-    return NextResponse.json(
-      { error: error.message },
-      { status: 500 }
-    )
+    return NextResponse.json({ error: error.message }, { status: 500 })
   }
 }

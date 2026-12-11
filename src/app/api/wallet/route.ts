@@ -1,13 +1,14 @@
 import { NextResponse } from 'next/server'
-import { supabase } from '@/lib/supabase'
+import { sql } from '@/lib/neon'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { v4 as uuidv4 } from 'uuid'
+import { getOpayConfig, isOpayConfigured, createCashierPayment } from '@/lib/opay'
 
 export async function POST(request: Request) {
   try {
     const session = await getServerSession(authOptions)
-    
+
     if (!session) {
       return NextResponse.json({ error: 'Please login' }, { status: 401 })
     }
@@ -16,97 +17,98 @@ export async function POST(request: Request) {
     const { amount } = await request.json()
 
     if (amount === undefined || amount === null) {
-      return NextResponse.json(
-        { error: 'Amount is required' },
-        { status: 400 }
-      )
+      return NextResponse.json({ error: 'Amount is required' }, { status: 400 })
     }
 
-    if (typeof amount !== 'number' || amount < 100) {
+    const amountNum = typeof amount === 'string' ? parseFloat(amount) : amount
+
+    if (typeof amountNum !== 'number' || Number.isNaN(amountNum) || amountNum < 100) {
+      return NextResponse.json({ error: 'Minimum deposit is ₦100' }, { status: 400 })
+    }
+
+    // Fail fast before writing a dangling PENDING row when OPay isn't set up.
+    const cfg = getOpayConfig()
+    if (!isOpayConfigured(cfg)) {
       return NextResponse.json(
-        { error: 'Minimum deposit is ₦100' },
-        { status: 400 }
+        {
+          error:
+            'Wallet deposits are not configured yet. Please contact support or try again later.',
+        },
+        { status: 503 }
       )
     }
 
     const reference = `dep_${uuidv4()}`
-    
-    await supabase
-      .from('WalletTransaction')
-      .insert({
-        userId: userId,
-        amount,
-        type: 'DEPOSIT',
-        reference,
-        status: 'PENDING'
-      })
 
-    const depositUrl = `https://testapi.opaycheckout.com/api/v1/international/payment/create`
+    await sql`
+      INSERT INTO "WalletTransaction" ("userId", amount, type, reference, status)
+      VALUES (${userId}, ${amountNum}, 'DEPOSIT', ${reference}, 'PENDING')
+    `
 
-    const payload = {
+    const appBase = (process.env.NEXTAUTH_URL || 'http://localhost:3000').replace(/\/$/, '')
+    const users = await sql`SELECT email, name FROM "User" WHERE id = ${userId}`
+
+    const { data } = await createCashierPayment({
       reference,
-      country: 'NG',
-      amount: {
-        currency: 'NGN',
-        total: amount * 100
-      },
-      payMethod: 'OpayWalletNgQR',
-      callbackUrl: process.env.OPAY_CALLBACK_URL,
-      product: {
-        name: 'Wallet Deposit',
-        description: `Deposit ₦${amount} to RomanceBooks Wallet`
-      }
+      amountNgn: amountNum,
+      returnUrl: `${appBase}/dashboard?deposit=success`,
+      callbackUrl: cfg.callbackUrl || `${appBase}/api/wallet/callback`,
+      userId,
+      userEmail: users[0]?.email,
+      userName: users[0]?.name || undefined,
+    })
+
+    if (data.code !== '00000' || !data.data?.cashierUrl) {
+      await sql`
+        UPDATE "WalletTransaction" SET status = 'FAILED' WHERE reference = ${reference}
+      `
+      console.error('Opay cashier create failed:', data)
+      return NextResponse.json(
+        { error: data.message || 'Payment provider rejected the deposit. Please try again.' },
+        { status: 502 }
+      )
     }
 
     return NextResponse.json({
-      paymentUrl: depositUrl,
+      success: true,
+      paymentUrl: data.data.cashierUrl,
       reference,
-      payload
     })
   } catch (error: any) {
     console.error('Deposit error:', error)
-    return NextResponse.json(
-      { error: error.message },
-      { status: 500 }
-    )
+    return NextResponse.json({ error: error.message }, { status: 500 })
   }
 }
 
 export async function GET() {
   try {
     const session = await getServerSession(authOptions)
-    
+
     if (!session) {
       return NextResponse.json({ error: 'Please login' }, { status: 401 })
     }
 
     const userId = (session.user as any).id
 
-    const [transactionsRes, userRes] = await Promise.all([
-      supabase
-        .from('WalletTransaction')
-        .select('*')
-        .eq('userId', userId)
-        .order('"createdAt"', { ascending: false })
-        .limit(50),
-      supabase
-        .from('User')
-        .select('"createdAt"')
-        .eq('id', userId)
-        .single()
+    const [transactions, users] = await Promise.all([
+      sql`
+        SELECT * FROM "WalletTransaction"
+        WHERE "userId" = ${userId}
+        ORDER BY "createdAt" DESC
+        LIMIT 50
+      `,
+      sql`
+        SELECT "createdAt", "walletBalance" FROM "User" WHERE id = ${userId}
+      `,
     ])
 
-    if (transactionsRes.error) throw transactionsRes.error
-
-    return NextResponse.json({ 
-      transactions: transactionsRes.data || [],
-      user: userRes.data
+    return NextResponse.json({
+      transactions,
+      user: users[0] || null,
+      walletBalance: users[0]?.walletBalance ?? 0,
     })
   } catch (error: any) {
     console.error('Get transactions error:', error)
-    return NextResponse.json(
-      { error: error.message },
-      { status: 500 }
-    )
+    return NextResponse.json({ error: error.message }, { status: 500 })
   }
 }

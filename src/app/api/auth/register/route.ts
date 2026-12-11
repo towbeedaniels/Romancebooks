@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
-import { supabase } from '@/lib/supabase'
+import bcrypt from 'bcryptjs'
+import { sql } from '@/lib/neon'
 
 function isValidEmail(email: string): boolean {
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -31,48 +32,29 @@ export async function POST(request: Request) {
       )
     }
 
-    // Check if email exists
-    const { data: existingEmail } = await supabase
-      .from('User')
-      .select('email')
-      .eq('email', email)
-      .single()
-
-    if (existingEmail) {
+    const existingEmail = await sql`SELECT email FROM "User" WHERE email = ${email} LIMIT 1`
+    if (existingEmail.length > 0) {
       return NextResponse.json(
         { error: 'Email already exists' },
         { status: 400 }
       )
     }
 
-    // Check if username exists
-    const { data: existingUsername } = await supabase
-      .from('User')
-      .select('name')
-      .ilike('name', username)
-      .single()
-
-    if (existingUsername) {
+    const existingUsername = await sql`SELECT name FROM "User" WHERE name ILIKE ${username} LIMIT 1`
+    if (existingUsername.length > 0) {
       return NextResponse.json(
         { error: 'Username already taken' },
         { status: 400 }
       )
     }
 
-    // Create user
-    const { data: user, error } = await supabase
-      .from('User')
-      .insert({
-        email,
-        password,
-        name: username,
-        role: 'USER',
-        wallet_balance: 0
-      })
-      .select()
-      .single()
+    const hashedPassword = await bcrypt.hash(password, 10)
 
-    if (error) throw error
+    const rows = await sql`
+      INSERT INTO "User" (email, password, name, role, "walletBalance")
+      VALUES (${email}, ${hashedPassword}, ${username}, 'USER', 0)
+      RETURNING id, email, name`
+    const user = rows[0]
 
     return NextResponse.json({
       id: user.id,

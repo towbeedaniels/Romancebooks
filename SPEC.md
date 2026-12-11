@@ -13,7 +13,7 @@
 
 - **Frontend:** Next.js 14 (App Router)
 - **Backend:** Next.js API Routes
-- **Database:** PostgreSQL with Prisma ORM
+- **Database:** PostgreSQL on Neon (`@neondatabase/serverless`)
 - **Authentication:** NextAuth.js
 - **Payments:** Opay (for wallet top-ups)
 - **Styling:** CSS Modules with custom design
@@ -50,6 +50,8 @@
 ---
 
 ## 4. Database Schema
+
+> Implemented as SQL in `neon-schema.sql` (Neon Postgres). The Prisma-style blocks below document the intended shape.
 
 ### User
 ```prisma
@@ -256,7 +258,7 @@ enum TransactionStatus {
 - JWT sessions
 - Role-based authorization
 - Input validation
-- SQL injection prevention via Prisma
+- SQL injection prevention via parameterized queries
 - Rate limiting on auth endpoints
 
 ---

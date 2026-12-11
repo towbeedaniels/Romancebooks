@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { supabase } from '@/lib/supabase'
+import { sql } from '@/lib/neon'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 
@@ -7,27 +7,36 @@ export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url)
     const published = searchParams.get('published')
+    const limitParam = searchParams.get('limit')
+    const limit = limitParam ? Math.min(Math.max(parseInt(limitParam, 10) || 0, 1), 100) : null
 
-    let query = supabase
-      .from('Book')
-      .select('*, Chapter(id)')
-      .order('created_at', { ascending: false })
+    const chapterSelect = `COALESCE((
+      SELECT jsonb_agg(c ORDER BY c.number)
+      FROM (SELECT id, number, title FROM "Chapter" WHERE "bookId" = b.id) c
+    ), '[]'::jsonb) AS chapters`
 
+    let books: any[]
     if (published !== null && published !== 'all') {
-      query = query.eq('is_published', published === 'true')
+      const publishedBool = published === 'true'
+      books = limit
+        ? await sql.query(
+            `SELECT b.*, ${chapterSelect} FROM "Book" b WHERE b."isPublished" = $1 ORDER BY b."createdAt" DESC LIMIT $2`,
+            [publishedBool, limit]
+          )
+        : await sql.query(
+            `SELECT b.*, ${chapterSelect} FROM "Book" b WHERE b."isPublished" = $1 ORDER BY b."createdAt" DESC`,
+            [publishedBool]
+          )
+    } else {
+      books = limit
+        ? await sql.query(
+            `SELECT b.*, ${chapterSelect} FROM "Book" b ORDER BY b."createdAt" DESC LIMIT $1`,
+            [limit]
+          )
+        : await sql.query(`SELECT b.*, ${chapterSelect} FROM "Book" b ORDER BY b."createdAt" DESC`)
     }
 
-    const { data: books, error } = await query
-
-    if (error) throw error
-
-    const mappedBooks = (books || []).map((book: any) => ({
-      ...book,
-      chapters: book.Chapter || [],
-      Chapter: undefined
-    }))
-
-    return NextResponse.json(mappedBooks)
+    return NextResponse.json(books || [])
   } catch (error: any) {
     console.error('Get books error:', error)
     return NextResponse.json(
@@ -40,12 +49,20 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   try {
     const session = await getServerSession(authOptions)
-    
+
     if (!session || (session.user as any).role !== 'ADMIN') {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
 
-    const { title, author, description, cover_image, price, is_free } = await request.json()
+    const body = await request.json()
+    const title = body.title
+    const author = body.author
+    const description = body.description
+    const coverImage = body.coverImage ?? body.cover_image ?? null
+    const price = body.price ?? 100
+    const isFree = body.isFree ?? body.is_free ?? false
+    const genre = body.genre ?? null
+    const freeChapterCount = Math.max(parseInt(body.freeChapterCount ?? body.free_chapter_count ?? 0, 10) || 0, 0)
 
     if (!title || !author || !description) {
       return NextResponse.json(
@@ -54,21 +71,11 @@ export async function POST(request: Request) {
       )
     }
 
-    const { data: book, error } = await supabase
-      .from('Book')
-      .insert({
-        title,
-        author,
-        description,
-        cover_image,
-        price: price || 100,
-        is_free: is_free || false,
-        is_published: false
-      })
-      .select()
-      .single()
-
-    if (error) throw error
+    const rows = await sql`
+      INSERT INTO "Book" (title, author, description, "coverImage", price, "isFree", "isPublished", genre, "freeChapterCount")
+      VALUES (${title}, ${author}, ${description}, ${coverImage}, ${price || 100}, ${isFree || false}, false, ${genre}, ${freeChapterCount})
+      RETURNING *`
+    const book = rows[0]
 
     return NextResponse.json(book)
   } catch (error: any) {

@@ -21,6 +21,8 @@ interface Book {
   description: string
   price: number
   coverImage: string | null
+  genre: string | null
+  freeChapterCount: number
   isFree: boolean
   isPublished: boolean
   chapters: Chapter[]
@@ -44,6 +46,8 @@ export default function EditBookPage() {
     description: '',
     price: '100',
     coverImage: '',
+    genre: '',
+    freeChapterCount: '0',
     isFree: false,
     isPublished: false,
   })
@@ -75,6 +79,8 @@ export default function EditBookPage() {
               description: data.description || '',
               price: String(data.price || 100),
               coverImage: data.coverImage || '',
+              genre: data.genre || '',
+              freeChapterCount: String(data.freeChapterCount || 0),
               isFree: data.isFree || false,
               isPublished: data.isPublished || false,
             })
@@ -107,6 +113,8 @@ export default function EditBookPage() {
         body: JSON.stringify({
           ...formData,
           price: parseFloat(formData.price),
+          freeChapterCount: parseInt(formData.freeChapterCount, 10) || 0,
+          genre: formData.genre.trim() || null,
         }),
       })
 
@@ -286,6 +294,35 @@ export default function EditBookPage() {
               </div>
             </div>
 
+            <div className={styles.row}>
+              <div className={styles.field}>
+                <label className="label">Genre</label>
+                <input
+                  type="text"
+                  name="genre"
+                  className="input"
+                  placeholder="e.g. Romance, Thriller"
+                  value={formData.genre}
+                  onChange={handleChange}
+                />
+              </div>
+
+              <div className={styles.field}>
+                <label className="label">Free Preview Chapters</label>
+                <input
+                  type="number"
+                  name="freeChapterCount"
+                  className="input"
+                  value={formData.freeChapterCount}
+                  onChange={handleChange}
+                  min="0"
+                />
+                <p className={styles.hint}>
+                  Chapters 1–N are readable by everyone without buying the book.
+                </p>
+              </div>
+            </div>
+
             <div className={styles.checkbox}>
               <input
                 type="checkbox"
@@ -294,7 +331,7 @@ export default function EditBookPage() {
                 checked={formData.isFree}
                 onChange={handleChange}
               />
-              <label htmlFor="isFree">Free book (preview available)</label>
+              <label htmlFor="isFree">Free book (entire book free)</label>
             </div>
 
             <div className={styles.checkbox}>

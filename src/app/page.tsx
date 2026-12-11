@@ -6,53 +6,60 @@ import Image from 'next/image'
 import { useSession } from 'next-auth/react'
 import { Navbar } from '@/components/Navbar'
 import { SkeletonCard } from '@/components/ui/Skeleton'
-import { supabase } from '@/lib/supabase'
 import styles from './page.module.css'
 
 interface Book {
   id: string
   title: string
   author: string
-  cover_image: string | null
+  coverImage: string | null
   price: number
-  is_free: boolean
+  isFree: boolean
   chapters: { id: string }[]
   purchased?: boolean
 }
 
+interface ReadingProgressEntry {
+  chapterNumber: number
+  chapterTitle: string
+  bookTitle: string
+  updatedAt: string
+}
+
 async function getBooks(session: any): Promise<Book[]> {
   try {
-    const { data, error } = await supabase
-      .from('Book')
-      .select('*, Chapter(id)')
-      .eq('"isPublished"', true)
-      .order('"createdAt"', { ascending: false })
-      .limit(6)
-    
-    if (error) throw error
-    
-    // Map Chapter to chapters for all books
-    const books = (data || []).map((book: any) => ({
-      ...book,
-      chapters: book.Chapter || [],
-      Chapter: undefined
-    }))
-    
+    const booksRes = await fetch('/api/books?published=true&limit=6')
+    if (!booksRes.ok) throw new Error('Failed to load books')
+    const books: Book[] = await booksRes.json()
+
     if (session) {
-      const { data: purchases } = await supabase
-        .from('Purchase')
-        .select('bookId')
-        .eq('userId', (session.user as any).id)
-      
-      const purchasedIds = (purchases || []).map((p: any) => p.bookId)
-      
-      return books.map(book => ({
-        ...book,
-        purchased: purchasedIds.includes(book.id)
-      }))
+      const purchasesRes = await fetch('/api/purchases')
+      if (purchasesRes.ok) {
+        const purchases = await purchasesRes.json()
+        const purchasedIds = (purchases || []).map((p: any) => p.book?.id || p.bookId)
+        return books.map((book) => ({
+          ...book,
+          purchased: purchasedIds.includes(book.id),
+        }))
+      }
     }
-    
+
     return books
+  } catch {
+    return []
+  }
+}
+
+function loadReadingProgress(): { bookId: string; entry: ReadingProgressEntry }[] {
+  try {
+    const raw = localStorage.getItem('reading-progress')
+    if (!raw) return []
+    const parsed = JSON.parse(raw) as Record<string, ReadingProgressEntry>
+    return Object.entries(parsed)
+      .filter(([, e]) => e && e.bookTitle)
+      .sort((a, b) => String(b[1].updatedAt).localeCompare(String(a[1].updatedAt)))
+      .slice(0, 6)
+      .map(([bookId, entry]) => ({ bookId, entry }))
   } catch {
     return []
   }
@@ -62,6 +69,7 @@ export default function HomePage() {
   const { data: session } = useSession()
   const [books, setBooks] = useState<Book[]>([])
   const [loading, setLoading] = useState(true)
+  const [progress, setProgress] = useState<{ bookId: string; entry: ReadingProgressEntry }[]>([])
 
   useEffect(() => {
     getBooks(session).then(data => {
@@ -69,6 +77,10 @@ export default function HomePage() {
       setLoading(false)
     })
   }, [session])
+
+  useEffect(() => {
+    setProgress(loadReadingProgress())
+  }, [])
 
   return (
     <>
@@ -152,11 +164,43 @@ export default function HomePage() {
                   </svg>
                 </div>
                 <h3>Read Anywhere</h3>
-                <p>Seamless reading experience on any device. Your progress syncs automatically so you never lose your spot.</p>
+                <p>Seamless reading experience on any device. Your reading progress is saved on this device, so you can pick up right where you left off.</p>
               </div>
             </div>
           </div>
         </section>
+
+        {progress.length > 0 && (
+          <section className={styles.books}>
+            <div className={styles.container}>
+              <div className={styles.sectionHeader}>
+                <h2 className={styles.sectionTitle}>Continue Reading</h2>
+                <p className={styles.sectionSubtitle}>
+                  Pick up where you left off on this device
+                </p>
+              </div>
+              <div className={styles.bookGrid}>
+                {progress.map(({ bookId, entry }) => (
+                  <Link
+                    href={`/read/${bookId}?chapter=${entry.chapterNumber}`}
+                    key={bookId}
+                    className={styles.bookCard}
+                  >
+                    <div className={styles.bookInfo}>
+                      <h3 className={styles.bookTitle}>{entry.bookTitle}</h3>
+                      <p className={styles.bookAuthor}>
+                        Chapter {entry.chapterNumber}: {entry.chapterTitle}
+                      </p>
+                      <div className={styles.bookMeta}>
+                        <span className={styles.bookPrice}>Continue →</span>
+                      </div>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
 
         <section className={styles.books}>
           <div className={styles.container}>
@@ -183,9 +227,9 @@ export default function HomePage() {
                     style={{ animationDelay: `${index * 100}ms` }}
                   >
                     <div className={styles.bookCover}>
-                      {book.cover_image ? (
-                        <Image 
-                          src={book.cover_image} 
+                      {book.coverImage ? (
+                        <Image
+                          src={book.coverImage}
                           alt={book.title} 
                           fill
                           sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
@@ -195,7 +239,7 @@ export default function HomePage() {
                           {book.title.charAt(0)}
                         </span>
                       )}
-                      {book.is_free && (
+                      {book.isFree && (
                         <span className={styles.bookBadge}>FREE</span>
                       )}
                     </div>
@@ -204,7 +248,7 @@ export default function HomePage() {
                       <p className={styles.bookAuthor}>by {book.author}</p>
                       <div className={styles.bookMeta}>
                         <span className={styles.bookPrice}>
-                          {book.purchased ? 'Purchased' : book.is_free ? 'Free' : `₦${book.price}`}
+                          {book.purchased ? 'Purchased' : book.isFree ? 'Free' : `₦${book.price}`}
                         </span>
                         <span className={styles.bookChapters}>
                           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">

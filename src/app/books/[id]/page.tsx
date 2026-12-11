@@ -17,7 +17,9 @@ interface Book {
   price: number
   isFree: boolean
   isPublished: boolean
-  chapters: { id: string; number: number; title: string }[]
+  genre?: string | null
+  freeChapterCount?: number
+  chapters: { id: string; number: number; title: string; content?: string | null; locked?: boolean }[]
   hasPurchased: boolean
   canReadFree: boolean
 }
@@ -138,20 +140,36 @@ export default function BookPage() {
                 <div className={styles.detail}>
                   <span className={styles.detailLabel}>Status</span>
                   <span className={styles.detailValue}>
-                    {book.hasPurchased ? 'Purchased' : canAccess ? 'Free Preview' : 'Not Purchased'}
+                    {book.hasPurchased ? 'Purchased' : book.isFree ? 'Free' : (book.freeChapterCount ?? 0) > 0 ? 'Free Preview' : 'Not Purchased'}
                   </span>
                 </div>
+                {book.genre && (
+                  <div className={styles.detail}>
+                    <span className={styles.detailLabel}>Genre</span>
+                    <span className={styles.detailValue}>{book.genre}</span>
+                  </div>
+                )}
+                {!book.isFree && (book.freeChapterCount ?? 0) > 0 && (
+                  <div className={styles.detail}>
+                    <span className={styles.detailLabel}>Free Preview</span>
+                    <span className={styles.detailValue}>
+                      First {book.freeChapterCount} chapter{(book.freeChapterCount ?? 0) === 1 ? '' : 's'} free
+                    </span>
+                  </div>
+                )}
               </div>
 
               {error && <div className={styles.error}>{error}</div>}
 
               <div className={styles.actions}>
                 {canAccess ? (
-                  <button 
+                  <button
                     onClick={() => router.push(`/read/${id}`)}
                     className="btn btn-primary btn-lg"
                   >
-                    Read Now
+                    {book.hasPurchased || book.isFree
+                      ? 'Read Now'
+                      : `Read Free Preview (${book.freeChapterCount} chapter${(book.freeChapterCount ?? 0) === 1 ? '' : 's'})`}
                   </button>
                 ) : (
                   <button 
@@ -159,10 +177,10 @@ export default function BookPage() {
                     className="btn btn-primary btn-lg"
                     disabled={purchasing}
                   >
-                    {purchasing 
-                      ? 'Processing...' 
-                      : book.isFree 
-                        ? 'Get Free' 
+                    {purchasing
+                      ? 'Processing...'
+                      : book.isFree
+                        ? 'Get Free'
                         : `Buy for ₦${book.price}`
                     }
                   </button>
@@ -175,24 +193,30 @@ export default function BookPage() {
             <h2 className={styles.chaptersTitle}>Chapters</h2>
             {(book.chapters || []).length > 0 ? (
               <div className={styles.chapterList}>
-                {book.chapters.map((chapter, index) => (
-                  <div key={chapter.id} className={styles.chapterItem}>
-                    <span className={styles.chapterNumber}>
-                      {index + 1}
-                    </span>
-                    <span className={styles.chapterTitle}>
-                      {chapter.title}
-                    </span>
-                    {canAccess && (
-                      <Link 
-                        href={`/read/${id}?chapter=${chapter.number}`}
-                        className={styles.chapterLink}
-                      >
-                        Read →
-                      </Link>
-                    )}
-                  </div>
-                ))}
+                {book.chapters.map((chapter) => {
+                  const readable =
+                    book.hasPurchased || book.isFree || !chapter.locked
+                  return (
+                    <div key={chapter.id} className={styles.chapterItem}>
+                      <span className={styles.chapterNumber}>
+                        {chapter.number}
+                      </span>
+                      <span className={styles.chapterTitle}>
+                        {chapter.title}
+                      </span>
+                      {readable ? (
+                        <Link
+                          href={`/read/${id}?chapter=${chapter.number}`}
+                          className={styles.chapterLink}
+                        >
+                          Read →
+                        </Link>
+                      ) : (
+                        <span title="Purchase to unlock" aria-label="Locked">🔒</span>
+                      )}
+                    </div>
+                  )
+                })}
               </div>
             ) : (
               <p className={styles.noChapters}>No chapters yet</p>

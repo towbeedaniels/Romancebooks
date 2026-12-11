@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { supabase } from '@/lib/supabase'
+import { sql } from '@/lib/neon'
 
 export async function GET(request: Request) {
   try {
@@ -10,21 +10,13 @@ export async function GET(request: Request) {
       return NextResponse.json({ available: false, suggestions: [] })
     }
 
-    const { data: existing, error } = await supabase
-      .from('User')
-      .select('name')
-      .ilike('name', username)
-      .single()
+    const existing = await sql`SELECT name FROM "User" WHERE name ILIKE ${username} LIMIT 1`
 
-    if (error && error.code !== 'PGRST116') {
-      throw error
-    }
-
-    if (existing) {
+    if (existing.length > 0) {
       const suggestions = generateSuggestions(username)
-      return NextResponse.json({ 
-        available: false, 
-        suggestions 
+      return NextResponse.json({
+        available: false,
+        suggestions
       })
     }
 
@@ -38,7 +30,7 @@ export async function GET(request: Request) {
 function generateSuggestions(base: string): string[] {
   const suggestions: string[] = []
   const suffixes = ['123', '07', '01', 'xy', 'a', 'user', 'real', 'io', 'hub']
-  
+
   for (const suffix of suffixes) {
     if (!suggestions.includes(base + suffix)) {
       suggestions.push(base + suffix)

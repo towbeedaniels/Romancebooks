@@ -1,6 +1,7 @@
 import { NextAuthOptions } from 'next-auth'
 import CredentialsProvider from 'next-auth/providers/credentials'
-import { supabase } from './supabase'
+import bcrypt from 'bcryptjs'
+import { sql } from './neon'
 
 export const authOptions: NextAuthOptions = {
   providers: [
@@ -16,29 +17,18 @@ export const authOptions: NextAuthOptions = {
           throw new Error('Invalid credentials')
         }
 
-        let query = supabase.from('User').select('*')
-        
-        if (credentials.email) {
-          query = query.eq('email', credentials.email)
-        } else if (credentials.name) {
-          query = query.ilike('name', credentials.name)
-        }
+        const rows = credentials.email
+          ? await sql`SELECT * FROM "User" WHERE email = ${credentials.email} LIMIT 1`
+          : await sql`SELECT * FROM "User" WHERE name ILIKE ${credentials.name} LIMIT 1`
 
-        const { data: user, error } = await query.maybeSingle()
+        const user = rows[0]
 
-        if (error) {
-          throw new Error('User not found')
-        }
-        
         if (!user) {
           throw new Error('Invalid credentials')
         }
 
-        // Verify password (in production, use Supabase Auth for proper password handling)
-        // For now, we'll assume passwords are stored hashed and we're using a simple comparison
-        // In the future, migrate to Supabase Auth for secure password handling
-        const isValid = credentials.password === user.password || await comparePassword(credentials.password, user.password)
-        
+        const isValid = await verifyPassword(credentials.password, user.password)
+
         if (!isValid) {
           throw new Error('Invalid password')
         }
@@ -55,12 +45,32 @@ export const authOptions: NextAuthOptions = {
     })
   ],
   callbacks: {
-    async jwt({ token, user }) {
+    async jwt({ token, user, trigger, session }) {
       if (user) {
         token.id = user.id
         token.role = (user as any).role
         token.walletBalance = (user as any).walletBalance
         token.createdAt = (user as any).createdAt
+      } else if (trigger === 'update' && token.id) {
+        // Refresh wallet balance (and role) from the database so the navbar
+        // and dashboard don't show stale values after purchases/deposits.
+        // An explicit walletBalance passed to update() wins (dashboard
+        // passes the freshly fetched DB balance right after a deposit).
+        const explicit = (session as any)?.walletBalance
+        if (typeof explicit === 'number') {
+          token.walletBalance = explicit
+        } else {
+          try {
+            const rows = await sql`SELECT role, "walletBalance", "createdAt" FROM "User" WHERE id = ${token.id as string} LIMIT 1`
+            if (rows[0]) {
+              token.role = rows[0].role
+              token.walletBalance = rows[0].walletBalance
+              token.createdAt = rows[0].createdAt
+            }
+          } catch {
+            // Keep existing token values if the refresh fails
+          }
+        }
       }
       return token
     },
@@ -83,8 +93,11 @@ export const authOptions: NextAuthOptions = {
   secret: process.env.NEXTAUTH_SECRET
 }
 
-async function comparePassword(plainPassword: string, hashedPassword: string): Promise<boolean> {
-  // For Supabase Auth, you'd use supabase.auth.signInWithPassword
-  // For now, simple comparison (in production, use proper hashing)
-  return plainPassword === hashedPassword
+async function verifyPassword(plainPassword: string, storedPassword: string): Promise<boolean> {
+  if (/^\$2[aby]\$\d{2}\$/.test(storedPassword)) {
+    return bcrypt.compare(plainPassword, storedPassword)
+  }
+  // Legacy plaintext fallback (no rows like this in the new Neon database;
+  // registration always hashes now).
+  return plainPassword === storedPassword
 }

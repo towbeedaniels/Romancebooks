@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
 import { useSession } from 'next-auth/react'
@@ -15,8 +15,37 @@ interface Book {
   coverImage: string | null
   price: number
   isFree: boolean
+  genre?: string | null
+  freeChapterCount?: number
   chapters: { id: string; number: number; title: string }[]
   purchased?: boolean
+}
+
+type SortKey = 'newest' | 'price-asc' | 'price-desc' | 'chapters-desc' | 'title'
+
+const toolbarStyle: React.CSSProperties = {
+  display: 'flex',
+  flexWrap: 'wrap',
+  gap: '0.75rem',
+  alignItems: 'center',
+  margin: '1.5rem 0',
+}
+
+const inputStyle: React.CSSProperties = {
+  padding: '0.55rem 0.8rem',
+  borderRadius: '10px',
+  border: '1px solid var(--border, #e5e7eb)',
+  background: 'var(--input-bg, #fff)',
+  color: 'inherit',
+  fontSize: '0.95rem',
+  minWidth: '180px',
+  flex: '1 1 220px',
+}
+
+const selectStyle: React.CSSProperties = {
+  ...inputStyle,
+  flex: '0 1 auto',
+  minWidth: '150px',
 }
 
 export default function BooksPage() {
@@ -24,22 +53,26 @@ export default function BooksPage() {
   const [books, setBooks] = useState<Book[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [search, setSearch] = useState('')
+  const [genre, setGenre] = useState('all')
+  const [sort, setSort] = useState<SortKey>('newest')
+  const [freeOnly, setFreeOnly] = useState(false)
 
   useEffect(() => {
     const fetchBooks = async () => {
       try {
         const [booksRes, purchasesRes] = await Promise.all([
-          fetch('/api/books?published=all'),
+          fetch('/api/books?published=true'),
           session ? fetch('/api/purchases') : Promise.resolve(null)
         ])
 
         if (!booksRes.ok) throw new Error('Failed to load books')
         const booksData = await booksRes.json()
-        
+
         let purchasedIds: string[] = []
         if (purchasesRes && purchasesRes.ok) {
           const purchasesData = await purchasesRes.json()
-          purchasedIds = (purchasesData || []).map((p: any) => p.book?.id).filter(Boolean)
+          purchasedIds = (purchasesData || []).map((p: any) => p.book?.id || p.bookId).filter(Boolean)
         }
 
         const booksWithStatus = booksData.map((book: Book) => ({
@@ -58,6 +91,40 @@ export default function BooksPage() {
     fetchBooks()
   }, [session])
 
+  const genres = useMemo(() => {
+    const set = new Set<string>()
+    books.forEach((b) => { if (b.genre) set.add(b.genre) })
+    return Array.from(set).sort()
+  }, [books])
+
+  const visibleBooks = useMemo(() => {
+    const q = search.trim().toLowerCase()
+    let list = books.filter((b) => {
+      if (genre !== 'all' && b.genre !== genre) return false
+      if (freeOnly && !b.isFree && !(b.freeChapterCount && b.freeChapterCount > 0)) return false
+      if (q && !`${b.title} ${b.author}`.toLowerCase().includes(q)) return false
+      return true
+    })
+
+    switch (sort) {
+      case 'price-asc':
+        list = [...list].sort((a, b) => (a.isFree ? 0 : a.price) - (b.isFree ? 0 : b.price))
+        break
+      case 'price-desc':
+        list = [...list].sort((a, b) => b.price - a.price)
+        break
+      case 'chapters-desc':
+        list = [...list].sort((a, b) => (b.chapters?.length || 0) - (a.chapters?.length || 0))
+        break
+      case 'title':
+        list = [...list].sort((a, b) => a.title.localeCompare(b.title))
+        break
+      default:
+        break // 'newest': API already returns most recent first
+    }
+    return list
+  }, [books, search, genre, sort, freeOnly])
+
   return (
     <>
       <Navbar />
@@ -68,15 +135,59 @@ export default function BooksPage() {
             Discover romantic stories waiting for you
           </p>
 
+          <div style={toolbarStyle} role="search">
+            <input
+              style={inputStyle}
+              type="search"
+              placeholder="Search by title or author…"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              aria-label="Search books"
+            />
+            {genres.length > 0 && (
+              <select
+                style={selectStyle}
+                value={genre}
+                onChange={(e) => setGenre(e.target.value)}
+                aria-label="Filter by genre"
+              >
+                <option value="all">All genres</option>
+                {genres.map((g) => (
+                  <option key={g} value={g}>{g}</option>
+                ))}
+              </select>
+            )}
+            <select
+              style={selectStyle}
+              value={sort}
+              onChange={(e) => setSort(e.target.value as SortKey)}
+              aria-label="Sort books"
+            >
+              <option value="newest">Newest first</option>
+              <option value="price-asc">Price: low to high</option>
+              <option value="price-desc">Price: high to low</option>
+              <option value="chapters-desc">Most chapters</option>
+              <option value="title">Title A–Z</option>
+            </select>
+            <label style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', cursor: 'pointer' }}>
+              <input
+                type="checkbox"
+                checked={freeOnly}
+                onChange={(e) => setFreeOnly(e.target.checked)}
+              />
+              Free / preview only
+            </label>
+          </div>
+
           {loading ? (
             <div className={styles.loading}>Loading books...</div>
           ) : error ? (
             <div className={styles.error}>{error}</div>
-          ) : books.length > 0 ? (
+          ) : visibleBooks.length > 0 ? (
             <div className={styles.grid}>
-              {books.map((book) => (
-                <Link 
-                  href={`/books/${book.id}`} 
+              {visibleBooks.map((book) => (
+                <Link
+                  href={`/books/${book.id}`}
                   key={book.id}
                   className={styles.card}
                 >
@@ -91,7 +202,10 @@ export default function BooksPage() {
                   </div>
                   <div className={styles.info}>
                     <h3 className={styles.bookTitle}>{book.title}</h3>
-                    <p className={styles.bookAuthor}>{book.author}</p>
+                    <p className={styles.bookAuthor}>
+                      {book.author}
+                      {book.genre ? ` · ${book.genre}` : ''}
+                    </p>
                     <p className={styles.bookDesc}>{book.description}</p>
                     <div className={styles.meta}>
                       <span className={styles.price}>
@@ -99,11 +213,19 @@ export default function BooksPage() {
                       </span>
                       <span className={styles.chapters}>
                         {(book.chapters || []).length} chapters
+                        {!book.isFree && book.freeChapterCount ? ` · ${book.freeChapterCount} free` : ''}
                       </span>
                     </div>
                   </div>
                 </Link>
               ))}
+            </div>
+          ) : books.length > 0 ? (
+            <div className={styles.empty}>
+              <p>No books match your filters.</p>
+              <button className="btn btn-ghost btn-sm" onClick={() => { setSearch(''); setGenre('all'); setFreeOnly(false) }}>
+                Clear filters
+              </button>
             </div>
           ) : (
             <div className={styles.empty}>

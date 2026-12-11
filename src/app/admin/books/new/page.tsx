@@ -18,6 +18,8 @@ export default function NewBookPage() {
     description: '',
     price: '100',
     coverImage: '',
+    genre: '',
+    freeChapterCount: '0',
     isFree: false,
   })
 
@@ -55,6 +57,8 @@ export default function NewBookPage() {
         body: JSON.stringify({
           ...formData,
           price: parseFloat(formData.price),
+          freeChapterCount: parseInt(formData.freeChapterCount || '0', 10) || 0,
+          genre: formData.genre.trim() || null,
         }),
       })
 
@@ -154,6 +158,34 @@ export default function NewBookPage() {
               </div>
             </div>
 
+            <div className={styles.row}>
+              <div className={styles.field}>
+                <label className="label">Genre</label>
+                <input
+                  type="text"
+                  name="genre"
+                  className="input"
+                  value={formData.genre}
+                  onChange={handleChange}
+                  placeholder="e.g. Contemporary, Historical, Billionaire"
+                />
+              </div>
+
+              <div className={styles.field}>
+                <label className="label">Free Preview Chapters</label>
+                <input
+                  type="number"
+                  name="freeChapterCount"
+                  className="input"
+                  value={formData.freeChapterCount}
+                  onChange={handleChange}
+                  min="0"
+                  step="1"
+                />
+                <small>Number of opening chapters anyone can read free (0 = none).</small>
+              </div>
+            </div>
+
             <div className={styles.checkbox}>
               <input
                 type="checkbox"
@@ -162,7 +194,7 @@ export default function NewBookPage() {
                 checked={formData.isFree}
                 onChange={handleChange}
               />
-              <label htmlFor="isFree">Free book (first 2-3 chapters free preview)</label>
+              <label htmlFor="isFree">Free book (entire book free)</label>
             </div>
 
             <button

@@ -1,12 +1,12 @@
 import { NextResponse } from 'next/server'
-import { supabase } from '@/lib/supabase'
+import { sql } from '@/lib/neon'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 
 export async function POST(request: Request) {
   try {
     const session = await getServerSession(authOptions)
-    
+
     if (!session) {
       return NextResponse.json({ error: 'Please login' }, { status: 401 })
     }
@@ -15,130 +15,83 @@ export async function POST(request: Request) {
     const { bookId } = await request.json()
 
     if (!bookId) {
-      return NextResponse.json(
-        { error: 'Book ID is required' },
-        { status: 400 }
-      )
+      return NextResponse.json({ error: 'Book ID is required' }, { status: 400 })
     }
 
-    // Check if already purchased
-    const { data: existing } = await supabase
-      .from('Purchase')
-      .select('id')
-      .eq('userId', userId)
-      .eq('bookId', bookId)
-      .single()
-    
-    if (existing) {
+    const existing = await sql`
+      SELECT id FROM "Purchase" WHERE "userId" = ${userId} AND "bookId" = ${bookId}
+    `
+    if (existing.length > 0) {
       return NextResponse.json({ error: 'Already purchased' }, { status: 400 })
     }
-    
-    // Get book
-    const { data: book } = await supabase
-      .from('Book')
-      .select('*')
-      .eq('id', bookId)
-      .single()
-    
-    if (!book) {
+
+    const books = await sql`SELECT * FROM "Book" WHERE id = ${bookId}`
+    if (books.length === 0) {
       return NextResponse.json({ error: 'Book not found' }, { status: 404 })
     }
-    
-    if (book.is_free) {
-      const { data: purchase, error } = await supabase
-        .from('Purchase')
-        .insert({ userId: userId, bookId: bookId })
-        .select()
-        .single()
-      
-      if (error) throw error
-      return NextResponse.json(purchase)
-    }
-    
-    // Get user balance
-    const { data: user, error: userError } = await supabase
-      .from('User')
-      .select('walletBalance')
-      .eq('id', userId)
-      .single()
-    
-    if (userError) {
-      console.error('Get user error:', userError)
-      throw userError
-    }
-    
-    if (!user || user.walletBalance < book.price) {
-      return NextResponse.json(
-        { error: 'Insufficient balance' },
-        { status: 400 }
-      )
-    }
-    
-    // Deduct balance and create purchase
-    await supabase
-      .from('User')
-      .update({ walletBalance: user.walletBalance - book.price })
-      .eq('id', userId)
-    
-    const { data: purchase, error } = await supabase
-      .from('Purchase')
-      .insert({ userId: userId, bookId: bookId })
-      .select()
-      .single()
-    
-    if (error) throw error
-    
-    await supabase
-      .from('WalletTransaction')
-      .insert({
-        userId: userId,
-        amount: book.price,
-        type: 'PURCHASE',
-        reference: `purchase_${bookId}_${Date.now()}`,
-        status: 'COMPLETED'
-      })
+    const book = books[0]
 
-    return NextResponse.json({ success: true, price: book.price })
+    const price = Number(book.price) || 0
+
+    if (book.isFree || price === 0) {
+      const rows = await sql`
+        INSERT INTO "Purchase" ("userId", "bookId")
+        VALUES (${userId}, ${bookId})
+        RETURNING *
+      `
+      return NextResponse.json(rows[0])
+    }
+
+    const users = await sql`
+      SELECT "walletBalance" FROM "User" WHERE id = ${userId}
+    `
+    if (users.length === 0) {
+      return NextResponse.json({ error: 'User not found' }, { status: 404 })
+    }
+
+    if (users[0].walletBalance < price) {
+      return NextResponse.json({ error: 'Insufficient balance' }, { status: 400 })
+    }
+
+    const reference = `purchase_${bookId}_${Date.now()}`
+
+    // Balance deduction, purchase record and ledger entry commit together
+    // or not at all — no charged-but-unentitled (or entitled-but-uncharged) states.
+    const results = await sql.transaction([
+      sql`UPDATE "User" SET "walletBalance" = "walletBalance" - ${price}, "updatedAt" = now() WHERE id = ${userId} RETURNING *`,
+      sql`INSERT INTO "Purchase" ("userId", "bookId") VALUES (${userId}, ${bookId}) RETURNING *`,
+      sql`INSERT INTO "WalletTransaction" ("userId", amount, type, reference, status) VALUES (${userId}, ${price}, 'PURCHASE', ${reference}, 'COMPLETED') RETURNING *`,
+    ] as any)
+
+    const purchase = Array.isArray(results[1]) ? results[1][0] : results[1]
+    return NextResponse.json({ success: true, price, purchase })
   } catch (error: any) {
     console.error('Purchase error:', error)
-    return NextResponse.json(
-      { error: error.message },
-      { status: 500 }
-    )
+    return NextResponse.json({ error: error.message }, { status: 500 })
   }
 }
 
 export async function GET() {
   try {
     const session = await getServerSession(authOptions)
-    
+
     if (!session) {
       return NextResponse.json({ error: 'Please login' }, { status: 401 })
     }
-    
+
     const userId = (session.user as any).id
-    
-    const { data: purchases, error } = await supabase
-      .from('Purchase')
-      .select('*, Book(*)')
-      .eq('userId', userId)
-      .order('"createdAt"', { ascending: false })
-    
-    if (error) throw error
-    
-    // Map Book to book for frontend consistency
-    const mappedPurchases = (purchases || []).map((p: any) => ({
-      ...p,
-      book: p.Book || null,
-      Book: undefined
-    }))
-    
-    return NextResponse.json(mappedPurchases)
+
+    const purchases = await sql`
+      SELECT p.*, to_jsonb(b) AS book
+      FROM "Purchase" p
+      LEFT JOIN "Book" b ON b.id = p."bookId"
+      WHERE p."userId" = ${userId}
+      ORDER BY p."createdAt" DESC
+    `
+
+    return NextResponse.json(purchases)
   } catch (error: any) {
     console.error('Get purchases error:', error)
-    return NextResponse.json(
-      { error: error.message },
-      { status: 500 }
-    )
+    return NextResponse.json({ error: error.message }, { status: 500 })
   }
 }

@@ -10,7 +10,7 @@ export function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false)
   const [showDropdown, setShowDropdown] = useState(false)
   const [showMobileMenu, setShowMobileMenu] = useState(false)
-  const dropdownRef = useRef(null)
+  const dropdownRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > 10)
@@ -19,8 +19,8 @@ export function Navbar() {
   }, [])
 
   useEffect(() => {
-    const handleClickOutside = (event) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
         setShowDropdown(false)
       }
     }
@@ -67,7 +67,7 @@ export function Navbar() {
               <Link href="/dashboard" className={styles.wallet}>
                 <span className={styles.walletIcon}>&#128181;</span>
                 <span className={styles.walletBalance}>
-                  {Number(session?.walletBalance || 0).toFixed(0)}
+                  {Number((session.user as any)?.walletBalance || 0).toFixed(0)}
                 </span>
               </Link>
               <div className={styles.divider} />
@@ -140,7 +140,7 @@ export function Navbar() {
                 <>
                   <Link href="/dashboard" className={styles.mobileNavLink} onClick={() => setShowMobileMenu(false)}>
                     <span className={styles.walletIcon}>&#128181;</span>
-                    Wallet: {Number(session?.walletBalance || 0).toFixed(0)}
+                    Wallet: {Number((session.user as any)?.walletBalance || 0).toFixed(0)}
                   </Link>
                   <button onClick={() => { signOut(); setShowMobileMenu(false) }} className={`${styles.mobileNavLink} ${styles.mobileDanger}`}>
                     Sign Out

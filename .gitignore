@@ -19,3 +19,6 @@ yarn-error.log*
 # Testing
 !src/**/*.test.ts
 !src/**/*.spec.ts
+
+# ShipStudio metadata
+.shipstudio/

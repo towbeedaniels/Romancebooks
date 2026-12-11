@@ -1,8 +1,8 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, Suspense } from 'react'
 import { useSession } from 'next-auth/react'
-import { useRouter } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { Navbar } from '@/components/Navbar'
 import { Button } from '@/components/ui/Button'
@@ -28,9 +28,10 @@ interface Transaction {
   createdAt: string
 }
 
-export default function DashboardPage() {
+function DashboardContent() {
   const { data: session, status, update } = useSession()
   const router = useRouter()
+  const searchParams = useSearchParams()
   const { addToast } = useToast()
   const [purchases, setPurchases] = useState<Purchase[]>([])
   const [transactions, setTransactions] = useState<Transaction[]>([])
@@ -38,6 +39,11 @@ export default function DashboardPage() {
   const [walletAmount, setWalletAmount] = useState('')
   const [depositing, setDepositing] = useState(false)
   const [depositError, setDepositError] = useState('')
+  const [showAllPurchases, setShowAllPurchases] = useState(false)
+  const [showAllTransactions, setShowAllTransactions] = useState(false)
+  const [progress, setProgress] = useState<
+    { bookId: string; chapterNumber: number; chapterTitle: string; bookTitle: string }[]
+  >([])
 
   useEffect(() => {
     if (status === 'unauthenticated') {
@@ -62,6 +68,50 @@ export default function DashboardPage() {
         .finally(() => setLoading(false))
     }
   }, [status])
+
+  // Device-local reading progress (saved by the reader).
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem('reading-progress')
+      if (!raw) return
+      const parsed = JSON.parse(raw)
+      const entries = Object.entries<any>(parsed)
+        .filter(([, e]) => e && e.bookTitle)
+        .sort((a, b) => String(b[1].updatedAt).localeCompare(String(a[1].updatedAt)))
+        .slice(0, 5)
+        .map(([bookId, e]) => ({
+          bookId,
+          chapterNumber: e.chapterNumber,
+          chapterTitle: e.chapterTitle,
+          bookTitle: e.bookTitle,
+        }))
+      setProgress(entries)
+    } catch {}
+  }, [])
+
+  // Returning from the Opay cashier: refresh the real balance from the
+  // server (the webhook credits it; the JWT is refreshed from the DB).
+  useEffect(() => {
+    if (searchParams.get('deposit') !== 'success' || status !== 'authenticated') return
+    let cancelled = false
+    ;(async () => {
+      try {
+        const res = await fetch('/api/wallet')
+        const data = await res.json()
+        if (cancelled) return
+        if (data.transactions) setTransactions(data.transactions)
+        if (typeof data.walletBalance === 'number') {
+          await update({ walletBalance: data.walletBalance })
+        }
+        addToast('success', 'Welcome back! Your wallet balance has been refreshed.')
+      } catch {}
+      if (!cancelled) router.replace('/dashboard')
+    })()
+    return () => {
+      cancelled = true
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchParams, status])
 
   const handleDeposit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -88,14 +138,14 @@ export default function DashboardPage() {
         throw new Error(data.error || 'Deposit failed')
       }
 
-      const tRes = await fetch('/api/wallet')
-      const tData = await tRes.json()
-      setTransactions(tData.transactions || tData || [])
+      // Redirect to the real Opay-hosted checkout. Balance is credited by
+      // the verified webhook after payment — never optimistically here.
+      if (data.paymentUrl) {
+        window.location.href = data.paymentUrl
+        return
+      }
 
-      await update({ walletBalance: (session?.user as any)?.walletBalance + amount })
-      
-      setWalletAmount('')
-      addToast('success', 'Deposit initiated! Check your phone for payment.')
+      throw new Error('Payment provider did not return a checkout link. Please try again.')
     } catch (err: any) {
       setDepositError(err.message)
       addToast('error', err.message)
@@ -199,6 +249,31 @@ export default function DashboardPage() {
             </div>
           </div>
 
+          {progress.length > 0 && (
+            <div className={styles.section} style={{ marginBottom: 'var(--space-6)' }}>
+              <div className={styles.sectionHeader}>
+                <h2 className={styles.sectionTitle}>Continue Reading</h2>
+              </div>
+              <div className={styles.list}>
+                {progress.map((entry) => (
+                  <Link
+                    href={`/read/${entry.bookId}?chapter=${entry.chapterNumber}`}
+                    key={entry.bookId}
+                    className={styles.listItem}
+                  >
+                    <div className={styles.listInfo}>
+                      <span className={styles.listTitle}>{entry.bookTitle}</span>
+                      <span className={styles.listMeta}>
+                        Chapter {entry.chapterNumber}: {entry.chapterTitle}
+                      </span>
+                    </div>
+                    <span className={styles.listAction}>Continue →</span>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          )}
+
           <div className={styles.grid}>
             <div className={styles.section}>
               <div className={styles.sectionHeader}>
@@ -208,7 +283,7 @@ export default function DashboardPage() {
               
               {purchases.length > 0 ? (
                 <div className={styles.list}>
-                  {purchases.slice(0, 5).map((purchase) => (
+                  {(showAllPurchases ? purchases : purchases.slice(0, 5)).map((purchase) => (
                     <Link
                       href={`/read/${purchase.book.id}`}
                       key={purchase.id}
@@ -233,6 +308,15 @@ export default function DashboardPage() {
                       </span>
                     </Link>
                   ))}
+                  {purchases.length > 5 && (
+                    <button
+                      className="btn btn-ghost btn-sm"
+                      onClick={() => setShowAllPurchases(!showAllPurchases)}
+                      style={{ alignSelf: 'center' }}
+                    >
+                      {showAllPurchases ? 'Show less' : `Show all ${purchases.length} books`}
+                    </button>
+                  )}
                 </div>
               ) : (
                 <div className={styles.empty}>
@@ -283,7 +367,7 @@ export default function DashboardPage() {
                 </h3>
                 {transactions.length > 0 ? (
                   <div className={styles.list}>
-                    {transactions.slice(0, 3).map((tx) => (
+                    {(showAllTransactions ? transactions : transactions.slice(0, 3)).map((tx) => (
                       <div key={tx.id} className={styles.listItem} style={{ cursor: 'default' }}>
                         <div className={styles.listInfo}>
                           <span className={styles.listTitle}>
@@ -291,6 +375,7 @@ export default function DashboardPage() {
                           </span>
                           <span className={styles.listMeta}>
                             {new Date(tx.createdAt).toLocaleDateString()}
+                            {tx.status !== 'COMPLETED' ? ` · ${tx.status}` : ''}
                           </span>
                         </div>
                         <div className={styles.listRight}>
@@ -302,6 +387,15 @@ export default function DashboardPage() {
                         </div>
                       </div>
                     ))}
+                    {transactions.length > 3 && (
+                      <button
+                        className="btn btn-ghost btn-sm"
+                        onClick={() => setShowAllTransactions(!showAllTransactions)}
+                        style={{ alignSelf: 'center' }}
+                      >
+                        {showAllTransactions ? 'Show less' : `Show all ${transactions.length} transactions`}
+                      </button>
+                    )}
                   </div>
                 ) : (
                   <p className={styles.empty} style={{ padding: 'var(--space-4) 0' }}>No transactions yet</p>
@@ -312,5 +406,13 @@ export default function DashboardPage() {
         </div>
       </main>
     </>
+  )
+}
+
+export default function DashboardPage() {
+  return (
+    <Suspense fallback={null}>
+      <DashboardContent />
+    </Suspense>
   )
 }

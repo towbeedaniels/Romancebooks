@@ -449,6 +449,12 @@ export default function AuthPage() {
                     </div>
                   </div>
 
+                  <div style={{ textAlign: 'right', marginBottom: 12 }}>
+                    <Link href="/forgot-password" style={{ fontSize: 14, color: 'var(--primary)', fontWeight: 600 }}>
+                      Forgot password?
+                    </Link>
+                  </div>
+
                   <Button type="submit" className={styles.submitBtn} loading={loginLoading} size="lg">
                     Sign In
                   </Button>

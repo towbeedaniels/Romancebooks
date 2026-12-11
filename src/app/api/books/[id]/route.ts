@@ -1,7 +1,23 @@
 import { NextResponse } from 'next/server'
-import { supabase } from '@/lib/supabase'
+import { sql } from '@/lib/neon'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
+
+const PUT_COLUMNS: Record<string, string> = {
+  title: 'title',
+  author: 'author',
+  description: 'description',
+  coverImage: 'coverImage',
+  cover_image: 'coverImage',
+  price: 'price',
+  isFree: 'isFree',
+  is_free: 'isFree',
+  isPublished: 'isPublished',
+  is_published: 'isPublished',
+  genre: 'genre',
+  freeChapterCount: 'freeChapterCount',
+  free_chapter_count: 'freeChapterCount'
+}
 
 export async function GET(
   request: Request,
@@ -10,28 +26,34 @@ export async function GET(
   try {
     const { id } = await params
 
-    const { data: book, error } = await supabase
-      .from('Book')
-      .select('*, Chapter(*)')
-      .eq('id', id)
-      .single()
+    const bookRows = await sql`SELECT * FROM "Book" WHERE id = ${id} LIMIT 1`
+    const book = bookRows[0]
 
-    if (error) throw error
+    if (!book) {
+      return NextResponse.json({ error: 'Book not found' }, { status: 404 })
+    }
 
     const session = await getServerSession(authOptions)
     let hasPurchased = false
 
     if (session) {
       const userId = (session.user as any).id
-      const { data: purchase } = await supabase
-        .from('Purchase')
-        .select('id')
-        .eq('userId', userId)
-        .eq('bookId', id)
-        .single()
-      
-      hasPurchased = !!purchase
+      const purchase = await sql`SELECT id FROM "Purchase" WHERE "userId" = ${userId} AND "bookId" = ${id} LIMIT 1`
+      hasPurchased = purchase.length > 0
     }
+
+    const allChapters = await sql`SELECT * FROM "Chapter" WHERE "bookId" = ${id} ORDER BY number ASC`
+
+    // Paywall: chapter content is only included for chapters the caller may
+    // read (purchased book, free book, or within the free preview count).
+    // Locked chapters are returned as stubs with content: null.
+    const freeCount = book.freeChapterCount || 0
+    const chapters = allChapters.map((ch: any) => {
+      const canRead = hasPurchased || book.isFree || ch.number <= freeCount
+      return canRead
+        ? ch
+        : { id: ch.id, bookId: ch.bookId, number: ch.number, title: ch.title, content: null, locked: true, createdAt: ch.createdAt, updatedAt: ch.updatedAt }
+    })
 
     return NextResponse.json({
       id: book.id,
@@ -39,12 +61,14 @@ export async function GET(
       author: book.author,
       description: book.description,
       price: book.price,
-      coverImage: book.cover_image,
-      isFree: book.is_free,
-      isPublished: book.is_published,
-      chapters: (book as any).Chapter || [],
+      coverImage: book.coverImage,
+      isFree: book.isFree,
+      isPublished: book.isPublished,
+      genre: book.genre,
+      freeChapterCount: freeCount,
+      chapters,
       hasPurchased,
-      canReadFree: book.is_free
+      canReadFree: book.isFree || freeCount > 0
     })
   } catch (error: any) {
     console.error('Get book error:', error)
@@ -61,7 +85,7 @@ export async function PUT(
 ) {
   try {
     const session = await getServerSession(authOptions)
-    
+
     if (!session || (session.user as any).role !== 'ADMIN') {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
@@ -69,16 +93,28 @@ export async function PUT(
     const { id } = await params
     const data = await request.json()
 
-    const { data: book, error } = await supabase
-      .from('Book')
-      .update(data)
-      .eq('id', id)
-      .select()
-      .single()
+    const sets: string[] = []
+    const values: unknown[] = []
+    const seen = new Set<string>()
+    for (const [key, value] of Object.entries(data)) {
+      const col = PUT_COLUMNS[key]
+      if (!col || seen.has(col) || value === undefined) continue
+      seen.add(col)
+      values.push(value)
+      sets.push(`"${col}" = $${values.length}`)
+    }
 
-    if (error) throw error
+    if (sets.length === 0) {
+      return NextResponse.json({ error: 'No updatable fields provided' }, { status: 400 })
+    }
 
-    return NextResponse.json(book)
+    values.push(id)
+    const rows = await sql.query(
+      `UPDATE "Book" SET ${sets.join(', ')}, "updatedAt" = now() WHERE id = $${values.length} RETURNING *`,
+      values as never[]
+    )
+
+    return NextResponse.json(rows[0])
   } catch (error: any) {
     console.error('Update book error:', error)
     return NextResponse.json(
@@ -94,19 +130,14 @@ export async function DELETE(
 ) {
   try {
     const session = await getServerSession(authOptions)
-    
+
     if (!session || (session.user as any).role !== 'ADMIN') {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
 
     const { id } = await params
 
-    const { error } = await supabase
-      .from('Book')
-      .delete()
-      .eq('id', id)
-
-    if (error) throw error
+    await sql`DELETE FROM "Book" WHERE id = ${id}`
 
     return NextResponse.json({ success: true })
   } catch (error: any) {
