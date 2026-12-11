@@ -15,6 +15,9 @@ interface Book {
   coverImage: string | null
   price: number
   isFree: boolean
+  genre?: string | null
+  tags?: string[]
+  freeChapterCount?: number
   chapters: { id: string }[]
   purchased?: boolean
 }
@@ -28,7 +31,7 @@ interface ReadingProgressEntry {
 
 async function getBooks(session: any): Promise<Book[]> {
   try {
-    const booksRes = await fetch('/api/books?published=true&limit=6')
+    const booksRes = await fetch('/api/books?published=true&limit=100')
     if (!booksRes.ok) throw new Error('Failed to load books')
     const books: Book[] = await booksRes.json()
 
@@ -118,18 +121,34 @@ export default function HomePage() {
             </div>
             <div className={styles.heroStats}>
               <div className={styles.heroStat}>
-                <span className={styles.heroStatValue}>10K+</span>
-                <span className={styles.heroStatLabel}>Active Readers</span>
+                <span className={styles.heroStatValue}>{books.length || '—'}</span>
+                <span className={styles.heroStatLabel}>Books Available</span>
               </div>
               <div className={styles.heroStat}>
-                <span className={styles.heroStatValue}>500+</span>
-                <span className={styles.heroStatLabel}>Books Available</span>
+                <span className={styles.heroStatValue}>
+                  {books.reduce((n, b) => n + (b.chapters?.length || 0), 0) || '—'}
+                </span>
+                <span className={styles.heroStatLabel}>Chapters to Read</span>
               </div>
               <div className={styles.heroStat}>
                 <span className={styles.heroStatValue}>₦100</span>
                 <span className={styles.heroStatLabel}>Per Book</span>
               </div>
             </div>
+            {books.some((b) => b.coverImage) && (
+              <div className={styles.heroCollage}>
+                {books.filter((b) => b.coverImage).slice(0, 6).map((book) => (
+                  <Link
+                    key={book.id}
+                    href={`/books/${book.id}`}
+                    className={styles.heroCoverItem}
+                    aria-label={book.title}
+                  >
+                    <Image src={book.coverImage!} alt={book.title} fill sizes="160px" />
+                  </Link>
+                ))}
+              </div>
+            )}
           </div>
         </section>
 
@@ -242,10 +261,18 @@ export default function HomePage() {
                       {book.isFree && (
                         <span className={styles.bookBadge}>FREE</span>
                       )}
+                      {!book.isFree && (book.freeChapterCount ?? 0) > 0 && (
+                        <span className={styles.bookBadgePreview}>
+                          {book.freeChapterCount} FREE CH
+                        </span>
+                      )}
                     </div>
                     <div className={styles.bookInfo}>
                       <h3 className={styles.bookTitle}>{book.title}</h3>
                       <p className={styles.bookAuthor}>by {book.author}</p>
+                      {book.tags && book.tags.length > 0 && (
+                        <p className={styles.bookTags}>{book.tags.slice(0, 3).join(' · ')}</p>
+                      )}
                       <div className={styles.bookMeta}>
                         <span className={styles.bookPrice}>
                           {book.purchased ? 'Purchased' : book.isFree ? 'Free' : `₦${book.price}`}

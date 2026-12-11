@@ -34,7 +34,7 @@ export const userService = {
 }
 
 // Book operations
-const BOOK_COLUMNS = ['title', 'author', 'description', 'coverImage', 'price', 'isFree', 'isPublished', 'genre', 'freeChapterCount']
+const BOOK_COLUMNS = ['title', 'author', 'description', 'coverImage', 'price', 'isFree', 'isPublished', 'genre', 'freeChapterCount', 'tags']
 
 export const bookService = {
   async findMany(published?: boolean) {
@@ -57,10 +57,10 @@ export const bookService = {
     return { ...book, chapters }
   },
 
-  async create(bookData: { title: string; author: string; description: string; coverImage?: string | null; price?: number; isFree?: boolean; genre?: string | null; freeChapterCount?: number }) {
+  async create(bookData: { title: string; author: string; description: string; coverImage?: string | null; price?: number; isFree?: boolean; genre?: string | null; freeChapterCount?: number; tags?: string[] }) {
     const rows = await sql`
-      INSERT INTO "Book" (title, author, description, "coverImage", price, "isFree", "isPublished", genre, "freeChapterCount")
-      VALUES (${bookData.title}, ${bookData.author}, ${bookData.description}, ${bookData.coverImage ?? null}, ${bookData.price || 100}, ${bookData.isFree || false}, false, ${bookData.genre ?? null}, ${bookData.freeChapterCount || 0})
+      INSERT INTO "Book" (title, author, description, "coverImage", price, "isFree", "isPublished", genre, "freeChapterCount", tags)
+      VALUES (${bookData.title}, ${bookData.author}, ${bookData.description}, ${bookData.coverImage ?? null}, ${bookData.price || 100}, ${bookData.isFree || false}, false, ${bookData.genre ?? null}, ${bookData.freeChapterCount || 0}, ${bookData.tags || []})
       RETURNING *`
     return rows[0]
   },

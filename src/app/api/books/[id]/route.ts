@@ -16,7 +16,8 @@ const PUT_COLUMNS: Record<string, string> = {
   is_published: 'isPublished',
   genre: 'genre',
   freeChapterCount: 'freeChapterCount',
-  free_chapter_count: 'freeChapterCount'
+  free_chapter_count: 'freeChapterCount',
+  tags: 'tags'
 }
 
 export async function GET(
@@ -66,6 +67,7 @@ export async function GET(
       isPublished: book.isPublished,
       genre: book.genre,
       freeChapterCount: freeCount,
+      tags: book.tags || [],
       chapters,
       hasPurchased,
       canReadFree: book.isFree || freeCount > 0
@@ -92,6 +94,15 @@ export async function PUT(
 
     const { id } = await params
     const data = await request.json()
+
+    if (data.tags !== undefined) {
+      data.tags = (Array.isArray(data.tags)
+        ? data.tags
+        : typeof data.tags === 'string'
+          ? data.tags.split(',')
+          : []
+      ).map((t: unknown) => String(t).trim()).filter(Boolean).slice(0, 20)
+    }
 
     const sets: string[] = []
     const values: unknown[] = []

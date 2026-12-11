@@ -63,6 +63,12 @@ export async function POST(request: Request) {
     const isFree = body.isFree ?? body.is_free ?? false
     const genre = body.genre ?? null
     const freeChapterCount = Math.max(parseInt(body.freeChapterCount ?? body.free_chapter_count ?? 0, 10) || 0, 0)
+    const tags: string[] = (Array.isArray(body.tags)
+      ? body.tags
+      : typeof body.tags === 'string'
+        ? body.tags.split(',')
+        : []
+    ).map((t: unknown) => String(t).trim()).filter(Boolean).slice(0, 20)
 
     if (!title || !author || !description) {
       return NextResponse.json(
@@ -72,8 +78,8 @@ export async function POST(request: Request) {
     }
 
     const rows = await sql`
-      INSERT INTO "Book" (title, author, description, "coverImage", price, "isFree", "isPublished", genre, "freeChapterCount")
-      VALUES (${title}, ${author}, ${description}, ${coverImage}, ${price || 100}, ${isFree || false}, false, ${genre}, ${freeChapterCount})
+      INSERT INTO "Book" (title, author, description, "coverImage", price, "isFree", "isPublished", genre, "freeChapterCount", tags)
+      VALUES (${title}, ${author}, ${description}, ${coverImage}, ${price || 100}, ${isFree || false}, false, ${genre}, ${freeChapterCount}, ${tags})
       RETURNING *`
     const book = rows[0]
 

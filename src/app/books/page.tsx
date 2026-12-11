@@ -16,6 +16,7 @@ interface Book {
   price: number
   isFree: boolean
   genre?: string | null
+  tags?: string[]
   freeChapterCount?: number
   chapters: { id: string; number: number; title: string }[]
   purchased?: boolean
@@ -57,6 +58,13 @@ export default function BooksPage() {
   const [genre, setGenre] = useState('all')
   const [sort, setSort] = useState<SortKey>('newest')
   const [freeOnly, setFreeOnly] = useState(false)
+  const [selectedTag, setSelectedTag] = useState('all')
+
+  // Deep link: /books?tag=Enemies%20to%20Lovers (from book detail chips)
+  useEffect(() => {
+    const tag = new URLSearchParams(window.location.search).get('tag')
+    if (tag) setSelectedTag(tag)
+  }, [])
 
   useEffect(() => {
     const fetchBooks = async () => {
@@ -97,10 +105,17 @@ export default function BooksPage() {
     return Array.from(set).sort()
   }, [books])
 
+  const allTags = useMemo(() => {
+    const set = new Set<string>()
+    books.forEach((b) => (b.tags || []).forEach((t) => set.add(t)))
+    return Array.from(set).sort()
+  }, [books])
+
   const visibleBooks = useMemo(() => {
     const q = search.trim().toLowerCase()
     let list = books.filter((b) => {
       if (genre !== 'all' && b.genre !== genre) return false
+      if (selectedTag !== 'all' && !(b.tags || []).includes(selectedTag)) return false
       if (freeOnly && !b.isFree && !(b.freeChapterCount && b.freeChapterCount > 0)) return false
       if (q && !`${b.title} ${b.author}`.toLowerCase().includes(q)) return false
       return true
@@ -123,7 +138,7 @@ export default function BooksPage() {
         break // 'newest': API already returns most recent first
     }
     return list
-  }, [books, search, genre, sort, freeOnly])
+  }, [books, search, genre, sort, freeOnly, selectedTag])
 
   return (
     <>
@@ -135,7 +150,7 @@ export default function BooksPage() {
             Discover romantic stories waiting for you
           </p>
 
-          <div style={toolbarStyle} role="search">
+          <div style={toolbarStyle} role="search" className={styles.filterBar}>
             <input
               style={inputStyle}
               type="search"
@@ -179,6 +194,28 @@ export default function BooksPage() {
             </label>
           </div>
 
+          {allTags.length > 0 && (
+            <div className={styles.chipRow} aria-label="Filter by trope">
+              <button
+                type="button"
+                className={`${styles.chip} ${selectedTag === 'all' ? styles.chipActive : ''}`}
+                onClick={() => setSelectedTag('all')}
+              >
+                All tropes
+              </button>
+              {allTags.map((t) => (
+                <button
+                  key={t}
+                  type="button"
+                  className={`${styles.chip} ${selectedTag === t ? styles.chipActive : ''}`}
+                  onClick={() => setSelectedTag(t === selectedTag ? 'all' : t)}
+                >
+                  {t}
+                </button>
+              ))}
+            </div>
+          )}
+
           {loading ? (
             <div className={styles.loading}>Loading books...</div>
           ) : error ? (
@@ -199,6 +236,11 @@ export default function BooksPage() {
                         {book.title.charAt(0)}
                       </span>
                     )}
+                    {book.isFree ? (
+                      <span className={styles.coverBadge}>FREE</span>
+                    ) : (book.freeChapterCount ?? 0) > 0 ? (
+                      <span className={styles.coverBadge}>{book.freeChapterCount} FREE CH</span>
+                    ) : null}
                   </div>
                   <div className={styles.info}>
                     <h3 className={styles.bookTitle}>{book.title}</h3>
@@ -206,6 +248,9 @@ export default function BooksPage() {
                       {book.author}
                       {book.genre ? ` · ${book.genre}` : ''}
                     </p>
+                    {book.tags && book.tags.length > 0 && (
+                      <p className={styles.bookTags}>{book.tags.slice(0, 3).join(' · ')}</p>
+                    )}
                     <p className={styles.bookDesc}>{book.description}</p>
                     <div className={styles.meta}>
                       <span className={styles.price}>
@@ -223,7 +268,7 @@ export default function BooksPage() {
           ) : books.length > 0 ? (
             <div className={styles.empty}>
               <p>No books match your filters.</p>
-              <button className="btn btn-ghost btn-sm" onClick={() => { setSearch(''); setGenre('all'); setFreeOnly(false) }}>
+              <button className="btn btn-ghost btn-sm" onClick={() => { setSearch(''); setGenre('all'); setFreeOnly(false); setSelectedTag('all') }}>
                 Clear filters
               </button>
             </div>

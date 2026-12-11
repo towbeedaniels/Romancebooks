@@ -27,13 +27,16 @@ CREATE TABLE IF NOT EXISTS "Book" (
   "isFree" BOOLEAN NOT NULL DEFAULT false,
   genre TEXT,
   "freeChapterCount" INTEGER NOT NULL DEFAULT 0,
+  tags TEXT[] NOT NULL DEFAULT '{}',
   "createdAt" TIMESTAMPTZ NOT NULL DEFAULT now(),
   "updatedAt" TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
--- Upgrade path for databases created before genre/freeChapterCount existed
+-- Upgrade path for databases created before genre/freeChapterCount/tags existed
 ALTER TABLE "Book" ADD COLUMN IF NOT EXISTS genre TEXT;
 ALTER TABLE "Book" ADD COLUMN IF NOT EXISTS "freeChapterCount" INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE "Book" ADD COLUMN IF NOT EXISTS tags TEXT[] NOT NULL DEFAULT '{}';
+CREATE INDEX IF NOT EXISTS "Book_tags_gin_idx" ON "Book" USING GIN (tags);
 
 CREATE TABLE IF NOT EXISTS "Chapter" (
   id TEXT PRIMARY KEY DEFAULT gen_random_uuid()::text,

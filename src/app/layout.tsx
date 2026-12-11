@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { Providers } from "@/components/Providers";
+import { MobileTabBar } from "@/components/MobileTabBar";
 
 export const metadata: Metadata = {
   title: "RomanceBooks - Read Romance Novels for ₦100",
@@ -10,7 +11,6 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  maximumScale: 1,
 };
 
 export default function RootLayout({
@@ -23,6 +23,7 @@ export default function RootLayout({
       <body>
         <Providers>
           {children}
+          <MobileTabBar />
         </Providers>
       </body>
     </html>

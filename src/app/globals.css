@@ -13,6 +13,7 @@
   --background: #FFF8F5;
   --background-alt: #FEF6F3;
   --surface: #FFFFFF;
+  --white: #FFFFFF;
   --surface-elevated: #FFFFFF;
   
   --text-primary: #1A1A2E;
@@ -744,5 +745,12 @@ img {
   :root {
     --text-4xl: 1.5rem;
     --text-3xl: 1.125rem;
+  }
+}
+
+/* Room for the mobile bottom tab bar (MobileTabBar.module.css) */
+@media (max-width: 767px) {
+  body {
+    padding-bottom: 64px;
   }
 }

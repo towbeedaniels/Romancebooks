@@ -18,6 +18,7 @@ interface Book {
   isFree: boolean
   isPublished: boolean
   genre?: string | null
+  tags?: string[]
   freeChapterCount?: number
   chapters: { id: string; number: number; title: string; content?: string | null; locked?: boolean }[]
   hasPurchased: boolean
@@ -123,6 +124,20 @@ export default function BookPage() {
               <h1 className={styles.title}>{book.title}</h1>
               <p className={styles.author}>by {book.author}</p>
               <p className={styles.description}>{book.description}</p>
+
+              {book.tags && book.tags.length > 0 && (
+                <div className={styles.tagRow}>
+                  {book.tags.map((tag) => (
+                    <Link
+                      key={tag}
+                      href={`/books?tag=${encodeURIComponent(tag)}`}
+                      className={styles.tagChip}
+                    >
+                      {tag}
+                    </Link>
+                  ))}
+                </div>
+              )}
 
               <div className={styles.details}>
                 <div className={styles.detail}>

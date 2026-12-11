@@ -169,6 +169,29 @@
   font-weight: 500;
 }
 
+.tagRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.tagChip {
+  padding: 6px 12px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--primary);
+  color: var(--primary);
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--white);
+  transition: background 150ms ease, color 150ms ease;
+}
+
+.tagChip:hover {
+  background: var(--primary);
+  color: var(--white);
+}
+
 .noChapters {
   text-align: center;
   color: var(--text-secondary);
