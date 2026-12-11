@@ -45,7 +45,7 @@ export function Navbar() {
       <div className={styles.container}>
         <Link href="/" className={styles.logo}>
           <span className={styles.logoIcon}>&#10084;</span>
-          <span className={styles.logoText}>Gee<span style={{ color: 'var(--primary)' }}>Story</span></span>
+          <span className={styles.logoText} style={{ fontFamily: 'var(--font-display)' }}>Gee<span style={{ color: 'var(--primary)' }}>Story</span></span>
         </Link>
 
         <div className={styles.nav}>

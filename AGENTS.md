@@ -31,6 +31,7 @@ Recorded from code as of the Neon migration; do not invent new values.
   (sans/accessibility) — chosen for Nigerian diacritic support
   (ẹ̀ ọ́ ṣ ị ụ ƙ ɗ); text is NFC-normalized before render.
 - UI: `--font-ui` DM Sans, sans-serif
+- Display: `--font-display` Ojuju (wordmark + home section titles only)
 - Scale tokens `--text-xs` .75rem → `--text-5xl` 3rem, fluidly reduced at
   breakpoints in globals.css. Reference tokens, never raw px sizes.
 
@@ -68,6 +69,10 @@ Recorded from code as of the Neon migration; do not invent new values.
   in localStorage `reader-prefs`; legacy `{fontSize, darkMode}`
   migrates to Paper/Slate. Default line-height 1.65 so stacked
   Nigerian diacritics clear the line above.
+- Tap the article to hide/show reader chrome (header/footer), with a
+  "Tap for controls" pill. Home shows a Currently Reading card above
+  the hero and honest shelves (Quick Reads ≤3 chapters, Nigerian
+  Voices by place tags) — no fake trending/offline claims.
 
 ### Absent by design
 - No gradient chrome (generated cover art + hero glow are the exceptions).

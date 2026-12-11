@@ -87,10 +87,77 @@ export default function HomePage() {
 
   const allGenres = Array.from(new Set(books.map((b) => b.genre).filter(Boolean))) as string[]
 
+  const currentProgress = progress[0] || null
+  const currentBook = currentProgress
+    ? books.find((b) => b.id === currentProgress.bookId) || null
+    : null
+  const continueItems = currentBook ? progress.slice(1) : progress
+  const quickReads = books.filter((b) => (b.chapters?.length || 0) <= 3).slice(0, 8)
+  const nigerianVoices = books
+    .filter((b) => (b.tags || []).some((t) => /nigeria|lagos|abuja|enugu|ibadan|kaduna|lekki|calabar/i.test(t)))
+    .slice(0, 8)
+
   return (
     <>
       <Navbar />
       <main>
+        {currentBook && currentProgress && (
+          <section className={styles.currentlySection}>
+            <div className={styles.container}>
+              <div className={styles.currentlyCard}>
+                {currentBook.coverImage && (
+                  <Link href={`/books/${currentBook.id}`} className={styles.currentlyCover} aria-label={currentBook.title}>
+                    <Image src={currentBook.coverImage} alt={currentBook.title} fill sizes="64px" />
+                  </Link>
+                )}
+                <div className={styles.currentlyInfo}>
+                  <span className={styles.currentlyEyebrow}>Currently Reading</span>
+                  <h2 className={styles.currentlyTitle}>{currentBook.title}</h2>
+                  <p className={styles.currentlyMeta}>
+                    Chapter {currentProgress.entry.chapterNumber} of{' '}
+                    {currentBook.chapters?.length || currentProgress.entry.chapterNumber}:{' '}
+                    {currentProgress.entry.chapterTitle}
+                  </p>
+                  <div
+                    className={styles.progressTrack}
+                    role="progressbar"
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-valuenow={Math.min(
+                      100,
+                      Math.round(
+                        (currentProgress.entry.chapterNumber /
+                          Math.max(1, currentBook.chapters?.length || currentProgress.entry.chapterNumber)) *
+                          100
+                      )
+                    )}
+                    aria-label="Reading progress"
+                  >
+                    <div
+                      className={styles.progressFill}
+                      style={{
+                        width: `${Math.min(
+                          100,
+                          Math.round(
+                            (currentProgress.entry.chapterNumber /
+                              Math.max(1, currentBook.chapters?.length || currentProgress.entry.chapterNumber)) *
+                              100
+                          )
+                        )}%`,
+                      }}
+                    />
+                  </div>
+                </div>
+                <Link
+                  href={`/read/${currentBook.id}?chapter=${currentProgress.entry.chapterNumber}`}
+                  className="btn btn-primary"
+                >
+                  Resume →
+                </Link>
+              </div>
+            </div>
+          </section>
+        )}
         <section className={styles.hero}>
           <div className={styles.heroGlow} />
           <div className={styles.heroContent}>
@@ -212,7 +279,75 @@ export default function HomePage() {
           </section>
         )}
 
-        {progress.length > 0 && (
+        {quickReads.length > 0 && (
+          <section className={styles.books}>
+            <div className={styles.container}>
+              <div className={styles.sectionHeader}>
+                <h2 className={styles.sectionTitle}>Quick Reads</h2>
+                <p className={styles.sectionSubtitle}>
+                  Short books you can finish in one sitting — three chapters or fewer
+                </p>
+              </div>
+              <div className={styles.shelfRow}>
+                {quickReads.map((book) => (
+                  <Link key={book.id} href={`/books/${book.id}`} className={styles.shelfCard}>
+                    {book.coverImage && (
+                      <span className={styles.shelfCover}>
+                        <Image src={book.coverImage} alt={book.title} fill sizes="132px" />
+                        {book.isFree ? (
+                          <span className={styles.shelfBadge}>FREE</span>
+                        ) : (book.freeChapterCount ?? 0) > 0 ? (
+                          <span className={styles.shelfBadge}>{book.freeChapterCount} FREE CH</span>
+                        ) : null}
+                      </span>
+                    )}
+                    <span className={styles.shelfTitle}>{book.title}</span>
+                    <span className={styles.shelfMeta}>{book.author}</span>
+                    <span className={styles.shelfMeta}>
+                      {book.genre} · {book.chapters?.length || 0} chapters
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
+
+        {nigerianVoices.length > 0 && (
+          <section className={styles.books}>
+            <div className={styles.container}>
+              <div className={styles.sectionHeader}>
+                <h2 className={styles.sectionTitle}>Nigerian Voices</h2>
+                <p className={styles.sectionSubtitle}>
+                  Stories rooted in Nigeria — Lagos, Abuja, Enugu and beyond
+                </p>
+              </div>
+              <div className={styles.shelfRow}>
+                {nigerianVoices.map((book) => (
+                  <Link key={book.id} href={`/books/${book.id}`} className={styles.shelfCard}>
+                    {book.coverImage && (
+                      <span className={styles.shelfCover}>
+                        <Image src={book.coverImage} alt={book.title} fill sizes="132px" />
+                        {book.isFree ? (
+                          <span className={styles.shelfBadge}>FREE</span>
+                        ) : (book.freeChapterCount ?? 0) > 0 ? (
+                          <span className={styles.shelfBadge}>{book.freeChapterCount} FREE CH</span>
+                        ) : null}
+                      </span>
+                    )}
+                    <span className={styles.shelfTitle}>{book.title}</span>
+                    <span className={styles.shelfMeta}>{book.author}</span>
+                    <span className={styles.shelfMeta}>
+                      {book.genre} · {book.chapters?.length || 0} chapters
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
+
+        {continueItems.length > 0 && (
           <section className={styles.books}>
             <div className={styles.container}>
               <div className={styles.sectionHeader}>
@@ -222,7 +357,7 @@ export default function HomePage() {
                 </p>
               </div>
               <div className={styles.bookGrid}>
-                {progress.map(({ bookId, entry }) => (
+                {continueItems.map(({ bookId, entry }) => (
                   <Link
                     href={`/read/${bookId}?chapter=${entry.chapterNumber}`}
                     key={bookId}

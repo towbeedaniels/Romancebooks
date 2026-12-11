@@ -19,7 +19,7 @@ const TABS = [
   },
   {
     href: '/books',
-    label: 'Books',
+    label: 'Explore',
     isActive: (p: string) => p.startsWith('/books'),
     icon: (
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -30,7 +30,7 @@ const TABS = [
   },
   {
     href: '/dashboard',
-    label: 'Library',
+    label: 'My Shelf',
     isActive: (p: string) => p.startsWith('/dashboard'),
     icon: (
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

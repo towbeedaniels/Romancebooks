@@ -122,6 +122,7 @@ export default function ReadPage() {
   const [chapter, setChapter] = useState<Chapter | null>(null)
   const [loading, setLoading] = useState(true)
   const [settingsOpen, setSettingsOpen] = useState(false)
+  const [chromeVisible, setChromeVisible] = useState(true)
   const [scrollPct, setScrollPct] = useState(0)
 
   const [prefs, setPrefs] = useState<ReaderPrefs>(DEFAULT_PREFS)
@@ -288,7 +289,8 @@ export default function ReadPage() {
           transition: 'width 100ms linear',
         }}
       />
-      <header className={styles.header}>
+      {chromeVisible && (
+        <header className={styles.header}>
         <Link href={`/books/${bookId}`} className={styles.backLink}>
           ← Back to Book
         </Link>
@@ -317,9 +319,10 @@ export default function ReadPage() {
         >
           Aa
         </button>
-      </header>
+        </header>
+      )}
 
-      {settingsOpen && (
+      {chromeVisible && settingsOpen && (
         <div id="reader-settings" className={styles.panel}>
           <div className={styles.panelSection}>
             <span className={styles.sectionLabel}>Theme</span>
@@ -481,6 +484,10 @@ export default function ReadPage() {
       <article
         className={styles.content}
         style={{ fontSize: prefs.fontSize, filter: `brightness(${prefs.brightness})` }}
+        onClick={(e) => {
+          if ((e.target as HTMLElement).closest('a, button, select, input')) return
+          setChromeVisible((v) => !v)
+        }}
       >
         <h1 className={styles.chapterTitle}>{chapter.title.normalize('NFC')}</h1>
         {isLocked ? (
@@ -523,6 +530,16 @@ export default function ReadPage() {
         )}
       </article>
 
+      {!chromeVisible && (
+        <button
+          className={styles.showChromeHint}
+          onClick={() => setChromeVisible(true)}
+        >
+          Tap for controls
+        </button>
+      )}
+
+      {chromeVisible && (
       <footer className={styles.footer}>
         <button
           onClick={handlePrevChapter}
@@ -542,6 +559,7 @@ export default function ReadPage() {
           Next →
         </button>
       </footer>
+      )}
     </div>
   )
 }
