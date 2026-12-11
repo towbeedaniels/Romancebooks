@@ -5,6 +5,8 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { useSession } from 'next-auth/react'
 import { Navbar } from '@/components/Navbar'
+import { Logo } from '@/components/Logo'
+import { genreToneClass } from '@/lib/genreTone'
 import { SkeletonCard } from '@/components/ui/Skeleton'
 import styles from './page.module.css'
 
@@ -174,6 +176,9 @@ export default function HomePage() {
                 <span className={styles.heroStatLabel}>Per Book</span>
               </div>
             </div>
+            <div style={{ marginTop: 24 }}>
+              <span className="sticker">22 stories · ₦100 each</span>
+            </div>
             {books.some((b) => b.coverImage) && (
               <div className={styles.heroCollage}>
                 {books.filter((b) => b.coverImage).slice(0, 6).map((book) => (
@@ -190,6 +195,14 @@ export default function HomePage() {
             )}
           </div>
         </section>
+
+        <div className={styles.ticker} aria-hidden="true">
+          <div className={styles.tickerTrack}>
+            {[...books.slice(0, 8), ...books.slice(0, 8)].map((b, i) => (
+              <span key={i}>{b.title} · {b.chapters?.length || 0} chapters</span>
+            ))}
+          </div>
+        </div>
 
         <section className={styles.features}>
           <div className={styles.container}>
@@ -232,14 +245,14 @@ export default function HomePage() {
           <section className={styles.books}>
             <div className={styles.container}>
               <div className={styles.sectionHeader}>
-                <h2 className={styles.sectionTitle}>Browse by Genre</h2>
+                <h2 className={styles.sectionTitle}><span className={styles.sectionIndex}>01</span>Browse by Genre</h2>
                 <p className={styles.sectionSubtitle}>
                   Romance, thrillers, fantasy, business — pick your mood
                 </p>
               </div>
               <div className={styles.genreRow}>
                 {allGenres.map((g) => (
-                  <Link key={g} href={`/books?genre=${encodeURIComponent(g)}`} className={styles.genreChip}>
+                  <Link key={g} href={`/books?genre=${encodeURIComponent(g)}`} className={`${styles.genreChip} chipTone ${genreToneClass(g)}`}>
                     {g}
                   </Link>
                 ))}
@@ -252,7 +265,7 @@ export default function HomePage() {
           <section className={styles.books}>
             <div className={styles.container}>
               <div className={styles.sectionHeader}>
-                <h2 className={styles.sectionTitle}>Quick Reads</h2>
+                <h2 className={styles.sectionTitle}><span className={styles.sectionIndex}>02</span>Quick Reads</h2>
                 <p className={styles.sectionSubtitle}>
                   Short books you can finish in one sitting — three chapters or fewer
                 </p>
@@ -286,7 +299,7 @@ export default function HomePage() {
           <section className={styles.books}>
             <div className={styles.container}>
               <div className={styles.sectionHeader}>
-                <h2 className={styles.sectionTitle}>Nigerian Voices</h2>
+                <h2 className={styles.sectionTitle}><span className={styles.sectionIndex}>03</span>Nigerian Voices</h2>
                 <p className={styles.sectionSubtitle}>
                   Stories rooted in Nigeria — Lagos, Abuja, Enugu and beyond
                 </p>
@@ -320,7 +333,7 @@ export default function HomePage() {
           <section className={styles.books}>
             <div className={styles.container}>
               <div className={styles.sectionHeader}>
-                <h2 className={styles.sectionTitle}>Continue Reading</h2>
+                <h2 className={styles.sectionTitle}><span className={styles.sectionIndex}>04</span>Continue Reading</h2>
                 <p className={styles.sectionSubtitle}>
                   Pick up where you left off on this device
                 </p>
@@ -352,7 +365,7 @@ export default function HomePage() {
           <section className={styles.books}>
             <div className={styles.container}>
               <div className={styles.sectionHeader}>
-                <h2 className={styles.sectionTitle}>Downloaded</h2>
+                <h2 className={styles.sectionTitle}><span className={styles.sectionIndex}>05</span>Downloaded</h2>
                 <p className={styles.sectionSubtitle}>Saved on this device — read anytime, even without data</p>
               </div>
               <div className={styles.shelfRow}>
@@ -383,10 +396,11 @@ export default function HomePage() {
           </section>
         )}
 
+<section className={styles.books}><div className={styles.container}><div className={styles.sectionHeader}><h2 className={styles.sectionTitle}><span className={styles.sectionIndex}>—</span>Most to Read</h2><p className={styles.sectionSubtitle}>The longest stories on the shelf right now</p></div>{[...books].sort((a,b)=>(b.chapters?.length||0)-(a.chapters?.length||0)).slice(0,5).map((b,i)=>(<Link key={b.id} href={`/books/${b.id}`} className={styles.rankRow}><span className={styles.rankIndex}>{String(i+1).padStart(2,'0')}</span><span className={styles.rankTitle}>{b.title}</span><span style={{color:'var(--text-secondary)'}}>by {b.author}</span><span className={styles.rankMeta}>{b.chapters?.length||0} chapters · {b.isFree ? 'Free' : `₦${b.price}`}</span></Link>))}</div></section>
         <section className={styles.books}>
           <div className={styles.container}>
             <div className={styles.sectionHeader}>
-              <h2 className={styles.sectionTitle}>Featured Books</h2>
+              <h2 className={styles.sectionTitle}><span className={styles.sectionIndex}>06</span>Featured Books</h2>
               <p className={styles.sectionSubtitle}>
                 Explore books in every genre — romance, thrillers, fantasy, business and more
               </p>
@@ -565,7 +579,7 @@ export default function HomePage() {
                 borderRadius: 8,
                 color: 'white',
                 fontSize: 16
-              }}>❤</span>
+              }}><Logo size={26} variant="white" /></span>
               Geestory
             </div>
             <div className={styles.footerLinks}>

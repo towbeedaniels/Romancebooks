@@ -1,6 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <rect width="512" height="512" rx="112" fill="#4A6B8A"/>
-  <circle cx="512" cy="0" r="512" fill="none"/>
-  <text x="256" y="360" font-family="Georgia, 'Times New Roman', serif" font-size="300" font-weight="700" fill="#FFFFFF" text-anchor="middle">G</text>
-  <circle cx="372" cy="330" r="26" fill="#BE5A35"/>
+  <g transform="translate(76,76) scale(0.703125)">
+    <path d="M256 300 C215 255 155 240 100 258 L100 150 C155 132 215 147 256 192 Z" fill="#FFFFFF"/>
+    <path d="M256 300 C297 255 357 240 412 258 L412 150 C357 132 297 147 256 192 Z" fill="#DCE6EF"/>
+    <path d="M256 192 L256 300" stroke="#4A6B8A" stroke-width="10" stroke-linecap="round"/>
+    <path d="M256 192 C256 120 320 90 380 105" stroke="#BE5A35" stroke-width="24" stroke-linecap="round" fill="none"/>
+    <circle cx="392" cy="108" r="28" fill="#BE5A35"/>
+  </g>
 </svg>

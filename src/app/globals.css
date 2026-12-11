@@ -109,6 +109,35 @@
   --z-sticky: 200;
   --z-modal: 300;
   --z-toast: 400;
+
+  /* Lagos Print Editorial tone defaults (overridden per-genre below) */
+  --tone-bg: #F1EADD;
+  --tone-ink: #2C2C2C;
+}
+
+/* Genre tones: pastel tint + dark ink (Penguin tribune lesson) */
+.genreToneTerracotta { --tone-bg: #F6D9C8; --tone-ink: #7A2E12; }
+.genreToneSlate { --tone-bg: #DCE6EF; --tone-ink: #2C4A66; }
+.genreToneOchre { --tone-bg: #F3E2B8; --tone-ink: #6B4A0E; }
+.genreToneSage { --tone-bg: #DCE8D4; --tone-ink: #2E4A26; }
+.genreTonePlum { --tone-bg: #EBD9E4; --tone-ink: #5E2B4A; }
+.genreToneTeal { --tone-bg: #CDF0EE; --tone-ink: #0E4A48; }
+
+.chipTone {
+  background: var(--tone-bg);
+  color: var(--tone-ink);
+}
+
+.sticker {
+  display: inline-block;
+  background: var(--accent);
+  color: #fff;
+  font-family: var(--font-display);
+  font-weight: 700;
+  border-radius: 999px;
+  padding: 6px 14px;
+  transform: rotate(-2deg);
+  box-shadow: var(--shadow-md);
 }
 
 * {

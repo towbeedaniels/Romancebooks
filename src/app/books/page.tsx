@@ -6,6 +6,7 @@ import Image from 'next/image'
 import { useSession } from 'next-auth/react'
 import { Navbar } from '@/components/Navbar'
 import styles from './page.module.css'
+import { genreToneClass } from '@/lib/genreTone'
 
 interface Book {
   id: string
@@ -220,7 +221,7 @@ export default function BooksPage() {
                 <button
                   key={t}
                   type="button"
-                  className={`${styles.chip} ${selectedTag === t ? styles.chipActive : ''}`}
+                  className={`${styles.chip} chipTone ${genreToneClass(t)} ${selectedTag === t ? styles.chipActive : ''}`}
                   onClick={() => setSelectedTag(t === selectedTag ? 'all' : t)}
                 >
                   {t}
