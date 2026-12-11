@@ -2,7 +2,7 @@
   position: sticky;
   top: 0;
   z-index: var(--z-sticky);
-  background: rgba(255, 255, 255, 0.95);
+  background: rgba(247, 243, 236, 0.85);
   backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--border-light);
   transition: all var(--transition-base);

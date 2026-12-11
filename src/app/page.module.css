@@ -33,6 +33,18 @@
   50% { transform: scale(1.2); opacity: 0.8; }
 }
 
+.heroBackdrop {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.heroBackdrop img {
+  object-fit: cover;
+  filter: blur(30px) saturate(1.25) brightness(0.7);
+  transform: scale(1.25);
+}
+
 .heroContent {
   position: relative;
   z-index: 1;
@@ -396,7 +408,7 @@
 /* Footer */
 .footer {
   padding: var(--space-12) 0;
-  background: var(--secondary);
+  background: linear-gradient(135deg, #1E3448 0%, #2C4A66 55%, #232A30 100%);
   color: var(--text-tertiary);
   text-align: center;
 }

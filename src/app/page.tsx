@@ -123,6 +123,11 @@ export default function HomePage() {
       <Navbar />
       <main>
         <section className={styles.hero}>
+          {books[0]?.coverImage && (
+            <div className={styles.heroBackdrop} aria-hidden="true">
+              <Image src={books[0].coverImage} alt="" fill sizes="100vw" priority />
+            </div>
+          )}
           <div className={styles.heroGlow} />
           <div className={styles.heroContent}>
             <div className={styles.heroTag}>
