@@ -35,6 +35,10 @@ const PALETTES = {
   'death-in-the-bookshop': ['#241016', '#5E2B33', '#FFF6E8', '#E9C46A'],
   'build-wealth-nigerian-way': ['#0B3D2E', '#12805C', '#FFFFFF', '#F2C14E'],
   'the-quiet-mind': ['#3E4A3D', '#8A9B84', '#FFFFFF', '#FFF3D6'],
+  'japa-dreams': ['#123B4F', '#1F7A8C', '#FFFFFF', '#F2C14E'],
+  'petrol-and-promises': ['#3A1F0D', '#B85C1E', '#FFFFFF', '#FFD23F'],
+  'yaba-tech-love': ['#141E4D', '#2743B8', '#FFFFFF', '#4CC9F0'],
+  'last-brt-home': ['#06231B', '#0E5A3C', '#FFFFFF', '#E8B34B'],
 }
 const FALLBACK = ['#1A1A2E', '#3A3A5E', '#FFFFFF', '#E11B54']
 
@@ -96,14 +100,19 @@ ${tags}
 let made = 0
 for (const book of books) {
   const svgPath = join(outDir, `${book.slug}.svg`)
-  const jpgPath = join(outDir, `${book.slug}.jpg`)
+  const pngPath = join(outDir, `${book.slug}.png`)
+  const webpPath = join(outDir, `${book.slug}.webp`)
   writeFileSync(svgPath, coverSvg(book))
-  const res = spawnSync('sips', ['-s', 'format', 'jpeg', '-s', 'formatOptions', '82', '-Z', '900', svgPath, '--out', jpgPath], { encoding: 'utf8' })
-  if (res.status === 0 && existsSync(jpgPath)) {
+  const resPng = spawnSync('sips', ['-s', 'format', 'png', '-Z', '900', svgPath, '--out', pngPath], { encoding: 'utf8' })
+  const resWebp = resPng.status === 0 && existsSync(pngPath)
+    ? spawnSync('/opt/homebrew/bin/cwebp', ['-q', '75', '-quiet', pngPath, '-o', webpPath], { encoding: 'utf8' })
+    : null
+  if (resWebp && resWebp.status === 0 && existsSync(webpPath)) {
     unlinkSync(svgPath)
-    console.log(`cover  ${book.slug}.jpg`)
+    unlinkSync(pngPath)
+    console.log(`cover  ${book.slug}.webp`)
   } else {
-    console.log(`cover  ${book.slug}.svg (sips unavailable, keeping SVG)`)
+    console.log(`cover  ${book.slug}.svg (webp conversion unavailable, keeping SVG)`)
   }
   made++
 }

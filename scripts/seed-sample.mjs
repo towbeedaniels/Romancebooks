@@ -4,7 +4,7 @@
 //
 // Usage: npm run db:seed   (needs DATABASE_URL in .env.local)
 import { readFileSync, existsSync } from 'fs'
-import { dirname, join } from 'path'
+import { basename, dirname, join } from 'path'
 import { fileURLToPath } from 'url'
 import { neon } from '@neondatabase/serverless'
 
@@ -16,7 +16,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const { books } = JSON.parse(readFileSync(join(root, 'scripts/content/books.json'), 'utf8'))
 
 function coverPath(slug) {
-  for (const ext of ['png', 'jpg', 'jpeg', 'svg']) {
+  for (const ext of ['webp', 'png', 'jpg', 'jpeg', 'svg']) {
     if (existsSync(join(root, 'public/covers', `${slug}.${ext}`))) return `/covers/${slug}.${ext}`
   }
   return null
@@ -33,7 +33,7 @@ for (const book of books) {
   let n = 0
   for (const ch of book.chapters) {
     n++
-    const content = readFileSync(join(root, 'scripts/content', book.slug, ch.file), 'utf8').trim()
+    const content = readFileSync(join(root, 'scripts/content', book.slug, basename(ch.file)), 'utf8').trim()
     await sql`INSERT INTO "Chapter" ("bookId", number, title, content) VALUES (${row.id}, ${n}, ${ch.title}, ${content})`
     chapterCount++
   }

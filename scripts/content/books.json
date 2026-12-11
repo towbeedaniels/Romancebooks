@@ -5,17 +5,45 @@
       "title": "The Billionaire's Lagos Bride",
       "author": "Adaeze O.",
       "genre": "Billionaire Romance",
-      "tags": ["Arranged Marriage", "Billionaire", "Strong Heroine", "Lagos"],
+      "tags": [
+        "Arranged Marriage",
+        "Billionaire",
+        "Strong Heroine",
+        "Lagos"
+      ],
       "description": "To save her family's fashion house, Amara Okonkwo agrees to a marriage contract with shipping heir Damian Adewale — ninety days, separate bedrooms, no feelings. But Lagos has other plans, and the man behind the contract keeps showing up with quiet kindnesses she never agreed to feel. A slow-burn billionaire romance about power, family, and choosing love on your own terms.",
       "price": 100,
       "isFree": false,
       "freeChapterCount": 2,
       "chapters": [
-        { "title": "The Contract", "file": "chapter-1.md" },
-        { "title": "Separate Bedrooms", "file": "chapter-2.md" },
-        { "title": "The Boutique Fire", "file": "chapter-3.md" },
-        { "title": "What the Contract Didn't Cover", "file": "chapter-4.md" },
-        { "title": "Real Vows", "file": "chapter-5.md" }
+        {
+          "title": "The Contract",
+          "file": "chapter-1.md"
+        },
+        {
+          "title": "Separate Bedrooms",
+          "file": "chapter-2.md"
+        },
+        {
+          "title": "The Boutique Fire",
+          "file": "chapter-3.md"
+        },
+        {
+          "title": "What the Contract Didn't Cover",
+          "file": "chapter-4.md"
+        },
+        {
+          "title": "Real Vows",
+          "file": "chapter-5.md"
+        },
+        {
+          "title": "The Abuja Opening",
+          "file": "chapter-6.md"
+        },
+        {
+          "title": "A House on the Water",
+          "file": "chapter-7.md"
+        }
       ]
     },
     {
@@ -23,17 +51,45 @@
       "title": "Enemy in the Boardroom",
       "author": "Tunde Alabi",
       "genre": "Office Romance",
-      "tags": ["Enemies to Lovers", "Office", "Workplace Tension", "Abuja"],
+      "tags": [
+        "Enemies to Lovers",
+        "Office",
+        "Workplace Tension",
+        "Abuja"
+      ],
       "description": "Zainab Bello built her Abuja fintech team from nothing. Then consultant Tunde Bakare arrives with a mandate to cut her department in half — and a smirk she would happily wipe off his face. Forced to pitch together or lose everything, the two rivals discover the sparks between them are more dangerous than the budget review. A sharp, funny enemies-to-lovers office romance.",
       "price": 100,
       "isFree": false,
       "freeChapterCount": 2,
       "chapters": [
-        { "title": "Hostile Takeover", "file": "chapter-1.md" },
-        { "title": "Forced Teammates", "file": "chapter-2.md" },
-        { "title": "The Night Shift", "file": "chapter-3.md" },
-        { "title": "The Leak", "file": "chapter-4.md" },
-        { "title": "Partnership Terms", "file": "chapter-5.md" }
+        {
+          "title": "Hostile Takeover",
+          "file": "chapter-1.md"
+        },
+        {
+          "title": "Forced Teammates",
+          "file": "chapter-2.md"
+        },
+        {
+          "title": "The Night Shift",
+          "file": "chapter-3.md"
+        },
+        {
+          "title": "The Leak",
+          "file": "chapter-4.md"
+        },
+        {
+          "title": "Partnership Terms",
+          "file": "chapter-5.md"
+        },
+        {
+          "title": "The Salary Conversation",
+          "file": "chapter-6.md"
+        },
+        {
+          "title": "Terms of Us",
+          "file": "chapter-7.md"
+        }
       ]
     },
     {
@@ -41,16 +97,33 @@
       "title": "Second Chance in Enugu",
       "author": "Ngozi Eze",
       "genre": "Second Chance Romance",
-      "tags": ["Second Chance", "Hometown Love", "Healing", "Enugu"],
+      "tags": [
+        "Second Chance",
+        "Hometown Love",
+        "Healing",
+        "Enugu"
+      ],
       "description": "Ten years ago Chiamaka left Enugu — and Obinna — with one suitcase and no goodbye. Now she's back for her mother's seventieth, determined to survive two weeks in the hometown she escaped. Obinna never left. He's the football coach at the secondary school, still angry, still kind, and still the only person who knows why she really ran. A tender second-chance romance about coming home.",
       "price": 0,
       "isFree": true,
       "freeChapterCount": 0,
       "chapters": [
-        { "title": "The Road Home", "file": "chapter-1.md" },
-        { "title": "Market Day", "file": "chapter-2.md" },
-        { "title": "Under the Mango Tree", "file": "chapter-3.md" },
-        { "title": "Staying", "file": "chapter-4.md" }
+        {
+          "title": "The Road Home",
+          "file": "chapter-1.md"
+        },
+        {
+          "title": "Market Day",
+          "file": "chapter-2.md"
+        },
+        {
+          "title": "Under the Mango Tree",
+          "file": "chapter-3.md"
+        },
+        {
+          "title": "Staying",
+          "file": "chapter-4.md"
+        }
       ]
     },
     {
@@ -58,15 +131,29 @@
       "title": "Married to the Mafia Don",
       "author": "Zara Ahmed",
       "genre": "Mafia Romance",
-      "tags": ["Mafia Romance", "Arranged Marriage", "Possessive Hero", "Dark Romance"],
+      "tags": [
+        "Mafia Romance",
+        "Arranged Marriage",
+        "Possessive Hero",
+        "Dark Romance"
+      ],
       "description": "Sade Alao's family owes a debt she never signed for, and Damiano 'Dante' Rossi has come to collect it — in marriage. He offers her safety, luxury, and one condition: never ask about his business, never wander his world alone. But the don is gentler than his reputation, and Sade is braver than anyone expected. A dark, addictive mafia romance.",
       "price": 100,
       "isFree": false,
       "freeChapterCount": 1,
       "chapters": [
-        { "title": "The Terms of the Wedding", "file": "chapter-1.md" },
-        { "title": "His Protection", "file": "chapter-2.md" },
-        { "title": "Her Choice", "file": "chapter-3.md" }
+        {
+          "title": "The Terms of the Wedding",
+          "file": "chapter-1.md"
+        },
+        {
+          "title": "His Protection",
+          "file": "chapter-2.md"
+        },
+        {
+          "title": "Her Choice",
+          "file": "chapter-3.md"
+        }
       ]
     },
     {
@@ -74,15 +161,29 @@
       "title": "Falling for Mr. Adeyemi",
       "author": "Folake Bello",
       "genre": "Workplace Romance",
-      "tags": ["Slow Burn", "Workplace", "Mentor Romance", "Lagos"],
+      "tags": [
+        "Slow Burn",
+        "Workplace",
+        "Mentor Romance",
+        "Lagos"
+      ],
       "description": "Lolade came to Sovereign Finance to prove herself, not to fall for her manager. Femi Adeyemi is brilliant, exacting, and annoyingly thoughtful — the man who notices her portfolio before her mistakes. Professional distance is the rule they both respect... until a client trip to Port Harcourt tests every boundary. A sweet, slow-burn workplace romance.",
       "price": 100,
       "isFree": false,
       "freeChapterCount": 1,
       "chapters": [
-        { "title": "First Portfolio Review", "file": "chapter-1.md" },
-        { "title": "The Client Trip", "file": "chapter-2.md" },
-        { "title": "After Hours", "file": "chapter-3.md" }
+        {
+          "title": "First Portfolio Review",
+          "file": "chapter-1.md"
+        },
+        {
+          "title": "The Client Trip",
+          "file": "chapter-2.md"
+        },
+        {
+          "title": "After Hours",
+          "file": "chapter-3.md"
+        }
       ]
     },
     {
@@ -90,15 +191,29 @@
       "title": "The Pastor's Daughter",
       "author": "Blessing Nwosu",
       "genre": "Small Town Romance",
-      "tags": ["Forbidden Love", "Small Town", "Faith", "Slow Burn"],
+      "tags": [
+        "Forbidden Love",
+        "Small Town",
+        "Faith",
+        "Slow Burn"
+      ],
       "description": "Everyone in this small Jos town knows Ruth as Pastor Emmanuel's dutiful daughter — choir leader, teacher, keeper of everyone's expectations. Then Emmanuel returns from a decade in Abuja with a guitar, a prodigal's smile, and eyes that see the woman behind the title. A gentle, faith-filled forbidden romance about honour, calling, and a love that grows in the light.",
       "price": 100,
       "isFree": false,
       "freeChapterCount": 1,
       "chapters": [
-        { "title": "The Prodigal Returns", "file": "chapter-1.md" },
-        { "title": "Rehearsal", "file": "chapter-2.md" },
-        { "title": "In the Light", "file": "chapter-3.md" }
+        {
+          "title": "The Prodigal Returns",
+          "file": "chapter-1.md"
+        },
+        {
+          "title": "Rehearsal",
+          "file": "chapter-2.md"
+        },
+        {
+          "title": "In the Light",
+          "file": "chapter-3.md"
+        }
       ]
     },
     {
@@ -106,16 +221,33 @@
       "title": "Love, PHCN & Lagos Traffic",
       "author": "Chidi Okafor",
       "genre": "Romantic Comedy",
-      "tags": ["Rom-Com", "Meet-Cute", "City Love", "Lagos"],
+      "tags": [
+        "Rom-Com",
+        "Meet-Cute",
+        "City Love",
+        "Lagos"
+      ],
       "description": "Ife and Segun have been stuck in the same Lagos traffic jam every morning for a year — opposite sides of the road, same danfo bus stop, zero conversations. Then one legendary blackout, one shared umbrella, and one very long hold-up changes everything. A laugh-out-loud romantic comedy about NEPA wahala, yellow buses, and falling in love at fifteen kilometres per hour.",
       "price": 0,
       "isFree": true,
       "freeChapterCount": 0,
       "chapters": [
-        { "title": "The Usual Hold-Up", "file": "chapter-1.md" },
-        { "title": "Blackout", "file": "chapter-2.md" },
-        { "title": "One Umbrella", "file": "chapter-3.md" },
-        { "title": "Fifteen Kilometres Per Hour", "file": "chapter-4.md" }
+        {
+          "title": "The Usual Hold-Up",
+          "file": "chapter-1.md"
+        },
+        {
+          "title": "Blackout",
+          "file": "chapter-2.md"
+        },
+        {
+          "title": "One Umbrella",
+          "file": "chapter-3.md"
+        },
+        {
+          "title": "Fifteen Kilometres Per Hour",
+          "file": "chapter-4.md"
+        }
       ]
     },
     {
@@ -123,15 +255,29 @@
       "title": "His Secret Heir",
       "author": "Halima Yusuf",
       "genre": "Billionaire Romance",
-      "tags": ["Secret Baby", "Billionaire", "Single Mother", "Abuja"],
+      "tags": [
+        "Secret Baby",
+        "Billionaire",
+        "Single Mother",
+        "Abuja"
+      ],
       "description": "Hadiza cleaned offices at night and never told Kunle Bello the truth about the weekend they shared — or the son it gave her. Three years later, staffing a crèche launch at his Abuja headquarters, she watches him meet four-year-old Yusuf and freeze. A heart-clutching billionaire romance about secrets, pride, and the family he never knew he had.",
       "price": 100,
       "isFree": false,
       "freeChapterCount": 1,
       "chapters": [
-        { "title": "The Crèche Launch", "file": "chapter-1.md" },
-        { "title": "Proof", "file": "chapter-2.md" },
-        { "title": "A Family, Negotiated", "file": "chapter-3.md" }
+        {
+          "title": "The Crèche Launch",
+          "file": "chapter-1.md"
+        },
+        {
+          "title": "Proof",
+          "file": "chapter-2.md"
+        },
+        {
+          "title": "A Family, Negotiated",
+          "file": "chapter-3.md"
+        }
       ]
     },
     {
@@ -139,15 +285,29 @@
       "title": "Drive Me Crazy",
       "author": "Seun Bakare",
       "genre": "Road Trip Romance",
-      "tags": ["Road Trip", "Opposites Attract", "Forced Proximity", "Best Friend's Wedding"],
+      "tags": [
+        "Road Trip",
+        "Opposites Attract",
+        "Forced Proximity",
+        "Best Friend's Wedding"
+      ],
       "description": "When their Calabar flight is cancelled the night before their best friends' wedding, Temi the control freak and Kelechi the human adventure must drive nine hours together in one borrowed Corolla. He stops for every roadside suya. She has a spreadsheet for rest stops. Opposites attract — especially at ninety kilometres an hour. A breezy, bantering road-trip romance.",
       "price": 100,
       "isFree": false,
       "freeChapterCount": 1,
       "chapters": [
-        { "title": "Flight Cancelled", "file": "chapter-1.md" },
-        { "title": "The Rules of the Road", "file": "chapter-2.md" },
-        { "title": "Calabar in the Rearview", "file": "chapter-3.md" }
+        {
+          "title": "Flight Cancelled",
+          "file": "chapter-1.md"
+        },
+        {
+          "title": "The Rules of the Road",
+          "file": "chapter-2.md"
+        },
+        {
+          "title": "Calabar in the Rearview",
+          "file": "chapter-3.md"
+        }
       ]
     },
     {
@@ -155,15 +315,29 @@
       "title": "The Wedding Planner's Dilemma",
       "author": "Funmi Adeleke",
       "genre": "Wedding Romance",
-      "tags": ["Fake Dating", "Wedding", "Opposites Attract", "Lekki"],
+      "tags": [
+        "Fake Dating",
+        "Wedding",
+        "Opposites Attract",
+        "Lekki"
+      ],
       "description": "Wedding planner Brenda has one problem: the groom's brother Joshua keeps volunteering to 'help' — and looking at her like she's the main event. When Brenda needs a fake fiancé to survive her ex's surprise appearance at the engagement party, Joshua volunteers with suspicious enthusiasm. Fake dates, real sparks, one very public almost-kiss. A sparkling wedding romance.",
       "price": 100,
       "isFree": false,
       "freeChapterCount": 1,
       "chapters": [
-        { "title": "The Helpful Brother", "file": "chapter-1.md" },
-        { "title": "Terms of the Fake Engagement", "file": "chapter-2.md" },
-        { "title": "The Almost-Kiss", "file": "chapter-3.md" }
+        {
+          "title": "The Helpful Brother",
+          "file": "chapter-1.md"
+        },
+        {
+          "title": "Terms of the Fake Engagement",
+          "file": "chapter-2.md"
+        },
+        {
+          "title": "The Almost-Kiss",
+          "file": "chapter-3.md"
+        }
       ]
     },
     {
@@ -171,15 +345,29 @@
       "title": "Letters from Kaduna",
       "author": "Ibrahim Sani",
       "genre": "Long-Distance Romance",
-      "tags": ["Long Distance", "Epistolary", "Slow Burn", "Kaduna"],
+      "tags": [
+        "Long Distance",
+        "Epistolary",
+        "Slow Burn",
+        "Kaduna"
+      ],
       "description": "Aisha writes letters she never intends to send — to Yusuf, the boy who left Kaduna for Lagos work and took her favourite story with him. NIPOST delays them, a cousin delivers them, and suddenly two guarded hearts are keeping each other company in ink. An intimate, lyrical long-distance romance told through a year of letters.",
       "price": 100,
       "isFree": false,
       "freeChapterCount": 1,
       "chapters": [
-        { "title": "Letter One — Unsent", "file": "chapter-1.md" },
-        { "title": "Letters Two and Three — Replied", "file": "chapter-2.md" },
-        { "title": "The Last Letter, Delivered by Hand", "file": "chapter-3.md" }
+        {
+          "title": "Letter One — Unsent",
+          "file": "chapter-1.md"
+        },
+        {
+          "title": "Letters Two and Three — Replied",
+          "file": "chapter-2.md"
+        },
+        {
+          "title": "The Last Letter, Delivered by Hand",
+          "file": "chapter-3.md"
+        }
       ]
     },
     {
@@ -187,15 +375,29 @@
       "title": "Scarred: A Love Redeemed",
       "author": "Yetunde Adebayo",
       "genre": "Contemporary Romance",
-      "tags": ["Broken Hero", "Healing", "Strong Heroine", "Ibadan"],
+      "tags": [
+        "Broken Hero",
+        "Healing",
+        "Strong Heroine",
+        "Ibadan"
+      ],
       "description": "Dayo hides behind sunglasses and night shifts at the Ibadan security firm — convinced his scars, the visible one and the rest, make him unlovable. Nurse Tola is having none of that story. Assigned to his care after an accident, she sees the gentle man the town refuses to look at. A deeply tender healing romance about being seen at last.",
       "price": 100,
       "isFree": false,
       "freeChapterCount": 1,
       "chapters": [
-        { "title": "Night Shift", "file": "chapter-1.md" },
-        { "title": "Home Visits", "file": "chapter-2.md" },
-        { "title": "Seen", "file": "chapter-3.md" }
+        {
+          "title": "Night Shift",
+          "file": "chapter-1.md"
+        },
+        {
+          "title": "Home Visits",
+          "file": "chapter-2.md"
+        },
+        {
+          "title": "Seen",
+          "file": "chapter-3.md"
+        }
       ]
     },
     {
@@ -203,15 +405,29 @@
       "title": "The Last Witness",
       "author": "Tope Ajayi",
       "genre": "Thriller",
-      "tags": ["Thriller", "Legal Thriller", "Suspense", "Lagos"],
+      "tags": [
+        "Thriller",
+        "Legal Thriller",
+        "Suspense",
+        "Lagos"
+      ],
       "description": "A Lagos lawyer takes the case she swore she'd never touch again — defending a man the whole country has already convicted on television. But the star witness against him recorded something she never mentioned to the police. A razor-sharp courtroom thriller about evidence, pressure and who gets to tell the truth first.",
       "price": 100,
       "isFree": false,
       "freeChapterCount": 1,
       "chapters": [
-        { "title": "The Verdict", "file": "chapter-1.md" },
-        { "title": "The Leak", "file": "chapter-2.md" },
-        { "title": "On the Stand", "file": "chapter-3.md" }
+        {
+          "title": "The Verdict",
+          "file": "chapter-1.md"
+        },
+        {
+          "title": "The Leak",
+          "file": "chapter-2.md"
+        },
+        {
+          "title": "On the Stand",
+          "file": "chapter-3.md"
+        }
       ]
     },
     {
@@ -219,15 +435,29 @@
       "title": "Echoes of Tomorrow",
       "author": "Chiamaka Obi",
       "genre": "Science Fiction",
-      "tags": ["Sci-Fi", "Near Future", "Artificial Intelligence", "Lagos"],
+      "tags": [
+        "Sci-Fi",
+        "Near Future",
+        "Artificial Intelligence",
+        "Lagos"
+      ],
       "description": "Lagos, 2041. Adaeze's personal AI assistant knows her better than her family does — until it starts finishing her sentences, then her decisions. When the system flags a choice she hasn't made yet, she has to ask the question nobody in the city wants to ask: who is really in charge, the human or the machine?",
       "price": 100,
       "isFree": false,
       "freeChapterCount": 1,
       "chapters": [
-        { "title": "The Assistant", "file": "chapter-1.md" },
-        { "title": "Glitch", "file": "chapter-2.md" },
-        { "title": "Choice", "file": "chapter-3.md" }
+        {
+          "title": "The Assistant",
+          "file": "chapter-1.md"
+        },
+        {
+          "title": "Glitch",
+          "file": "chapter-2.md"
+        },
+        {
+          "title": "Choice",
+          "file": "chapter-3.md"
+        }
       ]
     },
     {
@@ -235,15 +465,29 @@
       "title": "The Ember Throne",
       "author": "Damilola Fashola",
       "genre": "Fantasy",
-      "tags": ["Fantasy", "Epic Quest", "Magic", "Royalty"],
+      "tags": [
+        "Fantasy",
+        "Epic Quest",
+        "Magic",
+        "Royalty"
+      ],
       "description": "The Ember King is dead, and the throne of Ilé-Àṣà will only accept a ruler who can carry fire without burning. Bisi, a blacksmith's daughter who has hidden her own ember-magic since childhood, is summoned to the capital — where every noble house is watching, and one of them knows her secret. An epic fantasy of fire, lineage and the courage to be seen.",
       "price": 100,
       "isFree": false,
       "freeChapterCount": 1,
       "chapters": [
-        { "title": "The Ashing", "file": "chapter-1.md" },
-        { "title": "The Road of Embers", "file": "chapter-2.md" },
-        { "title": "Coronation", "file": "chapter-3.md" }
+        {
+          "title": "The Ashing",
+          "file": "chapter-1.md"
+        },
+        {
+          "title": "The Road of Embers",
+          "file": "chapter-2.md"
+        },
+        {
+          "title": "Coronation",
+          "file": "chapter-3.md"
+        }
       ]
     },
     {
@@ -251,15 +495,29 @@
       "title": "Death in the Bookshop",
       "author": "Tola Adebisi",
       "genre": "Mystery",
-      "tags": ["Mystery", "Cozy Mystery", "Amateur Sleuth", "Ibadan"],
+      "tags": [
+        "Mystery",
+        "Cozy Mystery",
+        "Amateur Sleuth",
+        "Ibadan"
+      ],
       "description": "When beloved Ibadan bookseller Uncle Segun is found dead behind the counter of his own bookshop, everyone assumes it was his heart. Kemi, who has stocked his shelves since secondary school, notices the book in his hand — borrowed, overdue, and not his. A warm, witty cozy mystery about grief, gossip and the things books remember.",
       "price": 100,
       "isFree": false,
       "freeChapterCount": 1,
       "chapters": [
-        { "title": "A Quiet Morning", "file": "chapter-1.md" },
-        { "title": "The Wrong Shelf", "file": "chapter-2.md" },
-        { "title": "Truth in the Margins", "file": "chapter-3.md" }
+        {
+          "title": "A Quiet Morning",
+          "file": "chapter-1.md"
+        },
+        {
+          "title": "The Wrong Shelf",
+          "file": "chapter-2.md"
+        },
+        {
+          "title": "Truth in the Margins",
+          "file": "chapter-3.md"
+        }
       ]
     },
     {
@@ -267,15 +525,29 @@
       "title": "Build Wealth the Nigerian Way",
       "author": "Emeka Okonkwo",
       "genre": "Business & Money",
-      "tags": ["Business", "Personal Finance", "Savings", "Nigeria"],
+      "tags": [
+        "Business",
+        "Personal Finance",
+        "Savings",
+        "Nigeria"
+      ],
       "description": "No lectures about lattes, no imported rules that ignore how money actually moves in Nigeria. This plain-spoken guide builds wealth from where you are: the ajo and esusu discipline you already know, a second income stream, and small steady investments that survive naira rain. Practical, local, and written for real salaries.",
       "price": 100,
       "isFree": false,
       "freeChapterCount": 1,
       "chapters": [
-        { "title": "Know Your Numbers", "file": "chapter-1.md" },
-        { "title": "The Ajo Principle", "file": "chapter-2.md" },
-        { "title": "Invest Small, Start Now", "file": "chapter-3.md" }
+        {
+          "title": "Know Your Numbers",
+          "file": "chapter-1.md"
+        },
+        {
+          "title": "The Ajo Principle",
+          "file": "chapter-2.md"
+        },
+        {
+          "title": "Invest Small, Start Now",
+          "file": "chapter-3.md"
+        }
       ]
     },
     {
@@ -283,15 +555,166 @@
       "title": "The Quiet Mind",
       "author": "Bisi Alao",
       "genre": "Self-Development",
-      "tags": ["Self-Help", "Mindfulness", "Focus", "Habits"],
+      "tags": [
+        "Self-Help",
+        "Mindfulness",
+        "Focus",
+        "Habits"
+      ],
       "description": "Your mind is not broken — it is just loud, crowded and never off duty. In short, gentle chapters written for Lagos traffic, NEPA naps and 2 a.m. worries, Bisi Alao shows how small pockets of stillness rebuild focus, sleep and patience. No retreat required. Just ten honest minutes a day.",
       "price": 100,
       "isFree": false,
       "freeChapterCount": 1,
       "chapters": [
-        { "title": "The Noisy Commute", "file": "chapter-1.md" },
-        { "title": "Small Stillness", "file": "chapter-2.md" },
-        { "title": "Your Week, Reclaimed", "file": "chapter-3.md" }
+        {
+          "title": "The Noisy Commute",
+          "file": "chapter-1.md"
+        },
+        {
+          "title": "Small Stillness",
+          "file": "chapter-2.md"
+        },
+        {
+          "title": "Your Week, Reclaimed",
+          "file": "chapter-3.md"
+        }
+      ]
+    },
+    {
+      "slug": "last-brt-home",
+      "title": "Last BRT Home",
+      "author": "Bilkisu Adamu",
+      "genre": "Commute Romance",
+      "tags": [
+        "Commute Romance",
+        "Lagos",
+        "Slow Burn"
+      ],
+      "description": "Bilkisu Adamu has taken the Egbeda–Oshodi BRT every weekday for three years, through fare hikes, rain and register queues. She knows the 5:40 bus, the conductors, and one passenger in particular. A slow-burn Lagos commute romance about missed buses, second chances, and the city that raises its fares but never quite breaks its people.",
+      "price": 100,
+      "isFree": false,
+      "freeChapterCount": 1,
+      "chapters": [
+        {
+          "title": "The ₦700 Bus",
+          "file": "chapter-1.md"
+        },
+        {
+          "title": "Missed the Last Bus",
+          "file": "chapter-2.md"
+        },
+        {
+          "title": "Rain Season Rules",
+          "file": "chapter-3.md"
+        },
+        {
+          "title": "The Abuja Offer",
+          "file": "chapter-4.md"
+        },
+        {
+          "title": "Last BRT, First Home",
+          "file": "chapter-5.md"
+        }
+      ]
+    },
+    {
+      "slug": "japa-dreams",
+      "title": "Japa Dreams",
+      "author": "Funke Adeyemi",
+      "genre": "Drama",
+      "tags": [
+        "Japa",
+        "Family",
+        "Diaspora",
+        "Lagos"
+      ],
+      "description": "Funke Adeyemi has done everything right — NYSC, a Lagos job that pays in naira but bills in dollars, a master's admission in Canada. One visa refusal teaches her the price of leaving is measured in more than money. A frank, funny Nigerian drama about japa, family, and building a life you don't have to escape.",
+      "price": 100,
+      "isFree": false,
+      "freeChapterCount": 1,
+      "chapters": [
+        {
+          "title": "The Third Refusal",
+          "file": "chapter-1.md"
+        },
+        {
+          "title": "Canada, Properly",
+          "file": "chapter-2.md"
+        },
+        {
+          "title": "MMIA Goodbye",
+          "file": "chapter-3.md"
+        },
+        {
+          "title": "First Winter",
+          "file": "chapter-4.md"
+        }
+      ]
+    },
+    {
+      "slug": "petrol-and-promises",
+      "title": "Petrol & Promises",
+      "author": "Dara Oni",
+      "genre": "Contemporary Romance",
+      "tags": [
+        "Rom-Com",
+        "Lagos",
+        "Small Business"
+      ],
+      "description": "Lawyer Aisha Bello only stopped at the filling station on Allen Avenue because her tank was empty and her phone was dead. Attendant Tunde Bakare has petrol, a POS machine that almost works, and strong opinions about generator mathematics. A witty Lagos romance about queues that no longer exist, prices that never sit still, and promises made at ₦1,400 a litre.",
+      "price": 100,
+      "isFree": false,
+      "freeChapterCount": 1,
+      "chapters": [
+        {
+          "title": "No Queues, No Change",
+          "file": "chapter-1.md"
+        },
+        {
+          "title": "The Generator Brigade",
+          "file": "chapter-2.md"
+        },
+        {
+          "title": "Counsel for the Pump",
+          "file": "chapter-3.md"
+        },
+        {
+          "title": "Full Tank, Full Heart",
+          "file": "chapter-4.md"
+        }
+      ]
+    },
+    {
+      "slug": "yaba-tech-love",
+      "title": "Yaba Tech Love",
+      "author": "Adaeze Umeh",
+      "genre": "Tech Romance",
+      "tags": [
+        "Tech Romance",
+        "Yaba",
+        "Lagos"
+      ],
+      "description": "Product designer Adaeze Umeh builds payment apps by day and rewrites invoices at night — every dollar bill at ₦1,400 to the naira makes her startup's runway shorter. When fintech founder Segun Alabi offers her the contract (and the hackathon), she must decide if love is a feature worth shipping. A sharp, funny Yaba tech romance.",
+      "price": 100,
+      "isFree": false,
+      "freeChapterCount": 1,
+      "chapters": [
+        {
+          "title": "Dollar Invoice Blues",
+          "file": "chapter-1.md"
+        },
+        {
+          "title": "Hackathon Hearts",
+          "file": "chapter-2.md"
+        },
+        {
+          "title": "The Yaba Flood",
+          "file": "chapter-3.md"
+        },
+        {
+          "title": "Ship It",
+          "file": "chapter-4.md"
+        }
       ]
     }
   ]
