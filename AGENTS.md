@@ -25,7 +25,11 @@ Recorded from code as of the Neon migration; do not invent new values.
 
 ### Type
 - Headings: `--font-heading` Playfair Display, serif
-- Reading/body prose: `--font-body` Merriweather, serif (reader only)
+- Reading/body prose: `--font-body` Merriweather, serif (reader only).
+  The reader font switcher adds Charis SIL, Gentium Plus, Literata
+  (serifs) and Inter, Questrial, Andika, Atkinson Hyperlegible
+  (sans/accessibility) — chosen for Nigerian diacritic support
+  (ẹ̀ ọ́ ṣ ị ụ ƙ ɗ); text is NFC-normalized before render.
 - UI: `--font-ui` DM Sans, sans-serif
 - Scale tokens `--text-xs` .75rem → `--text-5xl` 3rem, fluidly reduced at
   breakpoints in globals.css. Reference tokens, never raw px sizes.
@@ -54,10 +58,16 @@ Recorded from code as of the Neon migration; do not invent new values.
 - `--transition-fast` 150ms / `base` 200ms / `slow` 300ms ease;
   `--transition-spring` for playful hover lifts. No page transitions.
 
-### Dark mode
-- No global theme toggle. The reader has a local `.dark` variant
-  (`read/[bookId]/page.module.css`) with its own ink values, persisted
-  with font size in localStorage `reader-prefs`.
+### Reader themes
+- No global site theme toggle. The reader has four presets (Warm
+  Paper `#FAF7F2`, Ochre Sepia `#F3E9D2`, Evening Slate `#1A1D1E`,
+  Midnight Ink `#000000`) plus Auto (match device), applied via
+  `--reader-*` CSS variables in `read/[bookId]/page.module.css`.
+- Reader settings (theme, font, size 14–26px, line-height
+  1.45/1.65/1.85, width 55/68/80ch, alignment, brightness) persist
+  in localStorage `reader-prefs`; legacy `{fontSize, darkMode}`
+  migrates to Paper/Slate. Default line-height 1.65 so stacked
+  Nigerian diacritics clear the line above.
 
 ### Absent by design
 - No gradient chrome (generated cover art + hero glow are the exceptions).

@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, type CSSProperties } from 'react'
 import { useSession } from 'next-auth/react'
 import { useRouter, useSearchParams, useParams } from 'next/navigation'
 import Link from 'next/link'
@@ -42,6 +42,74 @@ function renderInline(text: string): string {
     .replace(/(^|\W)\*([^*\n]+)\*/g, '$1<em>$2</em>')
 }
 
+/* ------------------------------------------------------------------ */
+/* Reader appearance settings                                          */
+/* ------------------------------------------------------------------ */
+
+type ThemeId = 'paper' | 'sepia' | 'slate' | 'oled'
+type ThemePref = ThemeId | 'auto'
+type LineHeightId = 'compact' | 'default' | 'relaxed'
+type WidthId = 'narrow' | 'standard' | 'wide'
+type AlignId = 'left' | 'justify'
+
+interface ReaderPrefs {
+  fontSize: number
+  theme: ThemePref
+  fontId: string
+  lineHeight: LineHeightId
+  width: WidthId
+  align: AlignId
+  brightness: number // 0.7 – 1.05
+}
+
+const DEFAULT_PREFS: ReaderPrefs = {
+  fontSize: 18,
+  theme: 'paper',
+  fontId: 'merriweather',
+  lineHeight: 'default',
+  width: 'standard',
+  align: 'left',
+  brightness: 1,
+}
+
+/** Calm, low-glare presets; chrome (header/footer) sits a shade off the canvas. */
+const THEMES: Record<ThemeId, { label: string; bg: string; text: string; accent: string; chrome: string; border: string }> = {
+  paper: { label: 'Paper', bg: '#FAF7F2', text: '#232220', accent: '#2E5A44', chrome: '#FFFDF8', border: 'rgba(0,0,0,0.12)' },
+  sepia: { label: 'Sepia', bg: '#F3E9D2', text: '#3B2F24', accent: '#9C4A27', chrome: '#EFE0C3', border: 'rgba(59,47,36,0.18)' },
+  slate: { label: 'Slate', bg: '#1A1D1E', text: '#DDD9D0', accent: '#6BA388', chrome: '#222627', border: 'rgba(255,255,255,0.14)' },
+  oled: { label: 'OLED', bg: '#000000', text: '#C8C3B8', accent: '#D48A5E', chrome: '#111111', border: 'rgba(255,255,255,0.14)' },
+}
+const THEME_ORDER: ThemeId[] = ['paper', 'sepia', 'slate', 'oled']
+
+/* Serif fonts first — Charis SIL / Gentium Plus / Literata carry Nigerian
+   diacritics (stacked tone marks, sub-dots, hooked letters) natively. */
+const FONTS: { id: string; label: string; family: string }[] = [
+  { id: 'merriweather', label: 'Merriweather', family: "'Merriweather', Georgia, serif" },
+  { id: 'charis', label: 'Charis SIL', family: "'Charis SIL', 'Noto Serif', serif" },
+  { id: 'gentium', label: 'Gentium Plus', family: "'Gentium Plus', Georgia, serif" },
+  { id: 'literata', label: 'Literata', family: "'Literata', Georgia, serif" },
+  { id: 'inter', label: 'Inter', family: "'Inter', 'Noto Sans', sans-serif" },
+  { id: 'questrial', label: 'Questrial', family: "'Questrial', 'Noto Sans', sans-serif" },
+  { id: 'andika', label: 'Andika', family: "'Andika', 'Noto Sans', sans-serif" },
+  { id: 'atkinson', label: 'Atkinson', family: "'Atkinson Hyperlegible', 'Noto Sans', sans-serif" },
+]
+
+const LINE_HEIGHTS: Record<LineHeightId, { label: string; value: number }> = {
+  compact: { label: 'Compact', value: 1.45 },
+  default: { label: 'Default', value: 1.65 },
+  relaxed: { label: 'Relaxed', value: 1.85 },
+}
+
+const WIDTHS: Record<WidthId, { label: string; maxWidth: string; padX: string }> = {
+  narrow: { label: 'Narrow · 55ch', maxWidth: '55ch', padX: '12px' },
+  standard: { label: 'Standard · 68ch', maxWidth: '68ch', padX: '22px' },
+  wide: { label: 'Wide · 80ch', maxWidth: '80ch', padX: '32px' },
+}
+
+function clampFontSize(n: number): number {
+  return Math.min(26, Math.max(14, Math.round(n)))
+}
+
 export default function ReadPage() {
   const params = useParams()
   const searchParams = useSearchParams()
@@ -53,9 +121,12 @@ export default function ReadPage() {
   const [book, setBook] = useState<Book | null>(null)
   const [chapter, setChapter] = useState<Chapter | null>(null)
   const [loading, setLoading] = useState(true)
-  const [fontSize, setFontSize] = useState(18)
-  const [darkMode, setDarkMode] = useState(false)
+  const [settingsOpen, setSettingsOpen] = useState(false)
   const [scrollPct, setScrollPct] = useState(0)
+
+  const [prefs, setPrefs] = useState<ReaderPrefs>(DEFAULT_PREFS)
+  const [prefsLoaded, setPrefsLoaded] = useState(false)
+  const [systemDark, setSystemDark] = useState(false)
 
   // Reading is allowed anonymously for free/preview chapters — the book API
   // returns locked chapters with content: null, which we render as a paywall.
@@ -69,23 +140,64 @@ export default function ReadPage() {
       .finally(() => setLoading(false))
   }, [bookId, session])
 
-  // Restore reading preferences (device-local).
+  // Restore reading preferences (device-local), migrating the legacy
+  // {fontSize, darkMode} shape to the theme preset model.
   useEffect(() => {
     try {
       const raw = localStorage.getItem(PREFS_KEY)
       if (raw) {
-        const prefs = JSON.parse(raw)
-        if (typeof prefs.fontSize === 'number') setFontSize(prefs.fontSize)
-        if (typeof prefs.darkMode === 'boolean') setDarkMode(prefs.darkMode)
+        const saved = JSON.parse(raw)
+        const next: ReaderPrefs = { ...DEFAULT_PREFS }
+        if (typeof saved.fontSize === 'number') next.fontSize = clampFontSize(saved.fontSize)
+        if (saved.theme === 'auto' || THEME_ORDER.includes(saved.theme)) next.theme = saved.theme
+        else if (typeof saved.darkMode === 'boolean') next.theme = saved.darkMode ? 'slate' : 'paper'
+        if (typeof saved.fontId === 'string' && FONTS.some((f) => f.id === saved.fontId)) next.fontId = saved.fontId
+        if (saved.lineHeight in LINE_HEIGHTS) next.lineHeight = saved.lineHeight
+        if (saved.width in WIDTHS) next.width = saved.width
+        if (saved.align === 'left' || saved.align === 'justify') next.align = saved.align
+        if (typeof saved.brightness === 'number') {
+          next.brightness = Math.min(1.05, Math.max(0.7, saved.brightness))
+        }
+        setPrefs(next)
       }
     } catch {}
+    setPrefsLoaded(true)
   }, [])
 
   useEffect(() => {
+    if (!prefsLoaded) return
     try {
-      localStorage.setItem(PREFS_KEY, JSON.stringify({ fontSize, darkMode }))
+      localStorage.setItem(PREFS_KEY, JSON.stringify(prefs))
     } catch {}
-  }, [fontSize, darkMode])
+  }, [prefs, prefsLoaded])
+
+  // "Auto" theme follows the device dark-mode setting.
+  useEffect(() => {
+    const mq = window.matchMedia('(prefers-color-scheme: dark)')
+    setSystemDark(mq.matches)
+    const onChange = (e: MediaQueryListEvent) => setSystemDark(e.matches)
+    mq.addEventListener('change', onChange)
+    return () => mq.removeEventListener('change', onChange)
+  }, [])
+
+  const resolvedTheme: ThemeId =
+    prefs.theme === 'auto' ? (systemDark ? 'slate' : 'paper') : prefs.theme
+  const theme = THEMES[resolvedTheme]
+  const width = WIDTHS[prefs.width]
+  const font = FONTS.find((f) => f.id === prefs.fontId) || FONTS[0]
+
+  const readerStyle = {
+    '--reader-bg': theme.bg,
+    '--reader-text': theme.text,
+    '--reader-accent': theme.accent,
+    '--reader-chrome': theme.chrome,
+    '--reader-border': theme.border,
+    '--reader-maxw': width.maxWidth,
+    '--reader-padx': width.padX,
+    '--reader-lh': LINE_HEIGHTS[prefs.lineHeight].value,
+    '--reader-align': prefs.align,
+    '--reader-font': font.family,
+  } as CSSProperties
 
   useEffect(() => {
     if (book && book.chapters.length > 0) {
@@ -103,7 +215,7 @@ export default function ReadPage() {
       const progress = raw ? JSON.parse(raw) : {}
       progress[bookId] = {
         chapterNumber: chapter.number,
-        chapterTitle: chapter.title,
+        chapterTitle: chapter.title.normalize('NFC'),
         bookTitle: book.title,
         updatedAt: new Date().toISOString(),
       }
@@ -143,7 +255,7 @@ export default function ReadPage() {
 
   if (loading) {
     return (
-      <div className={`${styles.reader} ${darkMode ? styles.dark : ''}`}>
+      <div className={styles.reader} style={readerStyle}>
         <div className={styles.loading}>Loading...</div>
       </div>
     )
@@ -151,7 +263,7 @@ export default function ReadPage() {
 
   if (!book || !chapter) {
     return (
-      <div className={`${styles.reader} ${darkMode ? styles.dark : ''}`}>
+      <div className={styles.reader} style={readerStyle}>
         <div className={styles.error}>Unable to load chapter</div>
       </div>
     )
@@ -163,7 +275,7 @@ export default function ReadPage() {
   const isLocked = chapter.content == null || chapter.locked === true
 
   return (
-    <div className={`${styles.reader} ${darkMode ? styles.dark : ''}`}>
+    <div className={styles.reader} style={readerStyle}>
       <div
         style={{
           position: 'fixed',
@@ -171,7 +283,7 @@ export default function ReadPage() {
           left: 0,
           height: 3,
           width: `${scrollPct}%`,
-          background: 'var(--primary)',
+          background: 'var(--reader-accent, var(--primary))',
           zIndex: 60,
           transition: 'width 100ms linear',
         }}
@@ -180,26 +292,6 @@ export default function ReadPage() {
         <Link href={`/books/${bookId}`} className={styles.backLink}>
           ← Back to Book
         </Link>
-        <div className={styles.controls}>
-          <button
-            onClick={() => setFontSize(Math.max(14, fontSize - 2))}
-            className={styles.controlBtn}
-          >
-            A-
-          </button>
-          <button
-            onClick={() => setFontSize(Math.min(28, fontSize + 2))}
-            className={styles.controlBtn}
-          >
-            A+
-          </button>
-          <button
-            onClick={() => setDarkMode(!darkMode)}
-            className={styles.controlBtn}
-          >
-            {darkMode ? '☀' : '☾'}
-          </button>
-        </div>
         <select
           value={chapter.number}
           onChange={(e) => {
@@ -207,18 +299,190 @@ export default function ReadPage() {
             router.push(`/read/${bookId}?chapter=${num}`)
           }}
           className={styles.chapterSelect}
+          aria-label="Select chapter"
         >
           {book.chapters.map((c) => (
             <option key={c.id} value={c.number}>
-              {c.title}
+              {c.title.normalize('NFC')}
               {c.content == null || c.locked ? ' 🔒' : ''}
             </option>
           ))}
         </select>
+        <button
+          onClick={() => setSettingsOpen((open) => !open)}
+          className={styles.settingsBtn}
+          aria-expanded={settingsOpen}
+          aria-controls="reader-settings"
+          aria-label="Reading settings"
+        >
+          Aa
+        </button>
       </header>
 
-      <article className={styles.content} style={{ fontSize }}>
-        <h1 className={styles.chapterTitle}>{chapter.title}</h1>
+      {settingsOpen && (
+        <div id="reader-settings" className={styles.panel}>
+          <div className={styles.panelSection}>
+            <span className={styles.sectionLabel}>Theme</span>
+            <div className={styles.swatchRow} role="radiogroup" aria-label="Reader theme">
+              {THEME_ORDER.map((id) => {
+                const t = THEMES[id]
+                const active = prefs.theme === id
+                return (
+                  <button
+                    key={id}
+                    role="radio"
+                    aria-checked={active}
+                    aria-label={`${t.label} theme`}
+                    onClick={() => setPrefs((p) => ({ ...p, theme: id }))}
+                    className={`${styles.swatch} ${active ? styles.swatchActive : ''}`}
+                    style={{ background: t.bg, color: t.text, borderColor: t.border }}
+                  >
+                    <span className={styles.swatchAa}>Aa</span>
+                    <span className={styles.swatchName}>{t.label}</span>
+                  </button>
+                )
+              })}
+            </div>
+            <div className={styles.autoRow}>
+              <button
+                role="switch"
+                aria-checked={prefs.theme === 'auto'}
+                onClick={() =>
+                  setPrefs((p) => ({ ...p, theme: p.theme === 'auto' ? resolvedTheme : 'auto' }))
+                }
+                className={`${styles.pill} ${prefs.theme === 'auto' ? styles.pillActive : ''}`}
+              >
+                Auto · match device
+              </button>
+              <span className={styles.soonNote}>
+                {prefs.theme === 'auto'
+                  ? `Currently ${THEMES[resolvedTheme].label}`
+                  : 'Follows your system light/dark setting'}
+              </span>
+            </div>
+          </div>
+
+          <div className={styles.panelSection}>
+            <span className={styles.sectionLabel}>Brightness</span>
+            <div className={styles.brightnessRow}>
+              <span aria-hidden="true">☀</span>
+              <input
+                type="range"
+                min={70}
+                max={105}
+                step={1}
+                value={Math.round(prefs.brightness * 100)}
+                onChange={(e) =>
+                  setPrefs((p) => ({ ...p, brightness: Number(e.target.value) / 100 }))
+                }
+                aria-label="Reading brightness"
+              />
+              <span className={styles.stepValue}>{Math.round(prefs.brightness * 100)}%</span>
+            </div>
+          </div>
+
+          <div className={styles.panelSection}>
+            <span className={styles.sectionLabel}>Font</span>
+            <div className={styles.chipRow} role="group" aria-label="Font family">
+              {FONTS.map((f) => (
+                <button
+                  key={f.id}
+                  aria-pressed={prefs.fontId === f.id}
+                  onClick={() => setPrefs((p) => ({ ...p, fontId: f.id }))}
+                  className={`${styles.fontChip} ${prefs.fontId === f.id ? styles.fontChipActive : ''}`}
+                  style={{ fontFamily: f.family }}
+                >
+                  {f.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className={styles.panelSection}>
+            <span className={styles.sectionLabel}>Size &amp; spacing</span>
+            <div className={styles.stepperRow}>
+              <button
+                onClick={() => setPrefs((p) => ({ ...p, fontSize: clampFontSize(p.fontSize - 1) }))}
+                className={styles.stepBtn}
+                aria-label="Decrease font size"
+              >
+                A-
+              </button>
+              <span className={styles.stepValue}>{prefs.fontSize}px</span>
+              <button
+                onClick={() => setPrefs((p) => ({ ...p, fontSize: clampFontSize(p.fontSize + 1) }))}
+                className={styles.stepBtn}
+                aria-label="Increase font size"
+              >
+                A+
+              </button>
+            </div>
+            <div className={styles.pillRow} role="group" aria-label="Line height">
+              {(Object.keys(LINE_HEIGHTS) as LineHeightId[]).map((id) => (
+                <button
+                  key={id}
+                  aria-pressed={prefs.lineHeight === id}
+                  onClick={() => setPrefs((p) => ({ ...p, lineHeight: id }))}
+                  className={`${styles.pill} ${prefs.lineHeight === id ? styles.pillActive : ''}`}
+                >
+                  {LINE_HEIGHTS[id].label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className={styles.panelSection}>
+            <span className={styles.sectionLabel}>Page width &amp; alignment</span>
+            <div className={styles.pillRow} role="group" aria-label="Page width">
+              {(Object.keys(WIDTHS) as WidthId[]).map((id) => (
+                <button
+                  key={id}
+                  aria-pressed={prefs.width === id}
+                  onClick={() => setPrefs((p) => ({ ...p, width: id }))}
+                  className={`${styles.pill} ${prefs.width === id ? styles.pillActive : ''}`}
+                >
+                  {WIDTHS[id].label}
+                </button>
+              ))}
+            </div>
+            <div className={styles.pillRow} role="group" aria-label="Text alignment">
+              <button
+                aria-pressed={prefs.align === 'left'}
+                onClick={() => setPrefs((p) => ({ ...p, align: 'left' }))}
+                className={`${styles.pill} ${prefs.align === 'left' ? styles.pillActive : ''}`}
+              >
+                Left
+              </button>
+              <button
+                aria-pressed={prefs.align === 'justify'}
+                onClick={() => setPrefs((p) => ({ ...p, align: 'justify' }))}
+                className={`${styles.pill} ${prefs.align === 'justify' ? styles.pillActive : ''}`}
+              >
+                Justified
+              </button>
+            </div>
+          </div>
+
+          <div className={styles.panelSection}>
+            <span className={styles.sectionLabel}>Reading mode</span>
+            <div className={styles.pillRow} role="group" aria-label="Reading mode">
+              <button aria-pressed="true" className={`${styles.pill} ${styles.pillActive}`}>
+                Scroll
+              </button>
+              <button disabled title="Paged mode is coming soon" className={styles.pill}>
+                Paged
+              </button>
+              <span className={styles.soonNote}>Paged mode coming soon</span>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <article
+        className={styles.content}
+        style={{ fontSize: prefs.fontSize, filter: `brightness(${prefs.brightness})` }}
+      >
+        <h1 className={styles.chapterTitle}>{chapter.title.normalize('NFC')}</h1>
         {isLocked ? (
           <div style={{ textAlign: 'center', padding: '2rem 1rem' }}>
             <div style={{ fontSize: '2.5rem', marginBottom: '1rem' }}>🔒</div>
@@ -247,11 +511,14 @@ export default function ReadPage() {
           </div>
         ) : (
           <div className={styles.text}>
-            {(chapter.content as string).split('\n').map((paragraph, i) =>
-              paragraph.trim() ? (
-                <p key={i} dangerouslySetInnerHTML={{ __html: renderInline(paragraph) }} />
-              ) : null
-            )}
+            {(chapter.content as string)
+              .normalize('NFC')
+              .split('\n')
+              .map((paragraph, i) =>
+                paragraph.trim() ? (
+                  <p key={i} dangerouslySetInnerHTML={{ __html: renderInline(paragraph) }} />
+                ) : null
+              )}
           </div>
         )}
       </article>
