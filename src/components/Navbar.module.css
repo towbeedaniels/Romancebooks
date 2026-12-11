@@ -99,7 +99,7 @@
   align-items: center;
   gap: var(--space-2);
   padding: var(--space-2) var(--space-4);
-  background: linear-gradient(135deg, var(--primary-50) 0%, rgba(225, 27, 84, 0.05) 100%);
+  background: linear-gradient(135deg, var(--primary-50) 0%, rgba(74, 107, 138, 0.05) 100%);
   border: 1px solid var(--primary-50);
   border-radius: var(--radius-full);
   font-size: var(--text-sm);

@@ -43,12 +43,12 @@
 .primary {
   background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
   color: var(--white);
-  box-shadow: 0 4px 14px rgba(225, 27, 84, 0.35);
+  box-shadow: 0 4px 14px rgba(74, 107, 138, 0.35);
 }
 
 .primary:hover:not(:disabled) {
   transform: translateY(-2px);
-  box-shadow: 0 8px 25px rgba(225, 27, 84, 0.45);
+  box-shadow: 0 8px 25px rgba(74, 107, 138, 0.45);
 }
 
 .secondary {

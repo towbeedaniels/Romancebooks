@@ -13,14 +13,15 @@ Source of truth: `src/app/globals.css` (all tokens + global classes),
 Recorded from code as of the Neon migration; do not invent new values.
 
 ### Colour
-- Brand: `--primary` #E11B54, hover `--primary-dark` #C71648, soft
-  `--primary-light` #FF4D7A, tint `--primary-50` rgba(225,27,84,0.08)
-- Ink: `--secondary`/`--text-primary` #1A1A2E, muted `--text-secondary`
-  #6B7280, faint `--text-tertiary` #9CA3AF, inverse `#FFFFFF`
-- Surface: `--background` #FFF8F5 (warm cream), `--background-alt` #FEF6F3,
-  `--surface`/`--white` #FFFFFF
-- Accent: `--accent` #F4A261 (sparing; badges/highlights only)
-- Border: `--border` #E5E7EB, `--border-light` #F3F4F6
+- Brand: `--primary` #4A6B8A (muted slate blue), hover `--primary-dark`
+  #3C5874, soft `--primary-light` #86A3BC, tint `--primary-50`
+  rgba(74,107,138,0.08)
+- Ink: `--secondary`/`--text-primary` #2C2C2C (charcoal), muted
+  `--text-secondary` #6F6A61, faint `--text-tertiary` #9A958C, inverse `#FFFFFF`
+- Surface: `--background` #F7F3EC (warm cream, low glare), `--background-alt`
+  #F1EADD, `--surface`/`--white` #FFFFFF
+- Accent: `--accent` #BE5A35 (terracotta; badges/progress only, white text)
+- Border: `--border` #E7E0D4, `--border-light` #EFE9DD
 
 ### Type
 - Headings: `--font-heading` Playfair Display, serif
@@ -36,10 +37,10 @@ Recorded from code as of the Neon migration; do not invent new values.
 ### Radii, borders, shadows
 - Radii: `--radius-sm` 4 / `md` 8 / `lg` 12 / `xl` 16 / `2xl` 24 / `full`
 - Borders: 1px `--border` everywhere; pills/badges use `--radius-full`.
-- Shadows: `--shadow-xs…2xl` soft greys; `--shadow-glow` rose, hero only.
+- Shadows: `--shadow-xs…2xl` soft greys; `--shadow-glow` slate, hero only.
 
 ### Components
-- Buttons: global `.btn` + variants (`.btn-primary` rose/white text,
+- Buttons: global `.btn` + variants (`.btn-primary` slate/white text,
   `.btn-outline`, sizes) in globals.css; primitives in `components/ui/`
   (`Button`, `Input`, `Skeleton`, `Toast`) mirror them.
 - Inputs: global `.input` + `.label`; focus ring uses `--primary`.

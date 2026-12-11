@@ -1,24 +1,24 @@
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&family=Merriweather:wght@300;400;700&family=Playfair+Display:wght@400;500;600;700&display=swap');
 
 :root {
-  /* Colors */
-  --primary: #E11B54;
-  --primary-dark: #C71648;
-  --primary-light: #FF4D7A;
-  --primary-50: rgba(225, 27, 84, 0.08);
-  --secondary: #1A1A2E;
-  --secondary-light: #2D2D44;
-  --accent: #F4A261;
-  --accent-light: #FBD9B3;
-  --background: #FFF8F5;
-  --background-alt: #FEF6F3;
+  /* Colors — Slate Blue × Terracotta on warm cream (charcoal text) */
+  --primary: #4A6B8A;
+  --primary-dark: #3C5874;
+  --primary-light: #86A3BC;
+  --primary-50: rgba(74, 107, 138, 0.08);
+  --secondary: #2C2C2C;
+  --secondary-light: #404040;
+  --accent: #BE5A35;
+  --accent-light: #EFC3AC;
+  --background: #F7F3EC;
+  --background-alt: #F1EADD;
   --surface: #FFFFFF;
   --white: #FFFFFF;
   --surface-elevated: #FFFFFF;
-  
-  --text-primary: #1A1A2E;
-  --text-secondary: #6B7280;
-  --text-tertiary: #9CA3AF;
+
+  --text-primary: #2C2C2C;
+  --text-secondary: #6F6A61;
+  --text-tertiary: #9A958C;
   --text-inverse: #FFFFFF;
   
   --success: #10B981;
@@ -30,9 +30,9 @@
   --info: #3B82F6;
   --info-light: #DBEAFE;
   
-  --border: #E5E7EB;
-  --border-light: #F3F4F6;
-  --divider: #E5E7EB;
+  --border: #E7E0D4;
+  --border-light: #EFE9DD;
+  --divider: #E7E0D4;
   
   /* Typography */
   --font-heading: 'Playfair Display', serif;
@@ -70,7 +70,7 @@
   --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -2px rgba(0, 0, 0, 0.04);
   --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
   --shadow-2xl: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
-  --shadow-glow: 0 0 40px rgba(225, 27, 84, 0.15);
+  --shadow-glow: 0 0 40px rgba(74, 107, 138, 0.15);
   
   /* Border Radius */
   --radius-sm: 4px;
@@ -415,12 +415,12 @@ img {
 .btn-primary {
   background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
   color: var(--white);
-  box-shadow: 0 4px 14px rgba(225, 27, 84, 0.35);
+  box-shadow: 0 4px 14px rgba(74, 107, 138, 0.35);
 }
 
 .btn-primary:hover {
   transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(225, 27, 84, 0.45);
+  box-shadow: 0 6px 20px rgba(74, 107, 138, 0.45);
 }
 
 .btn-primary:active {
