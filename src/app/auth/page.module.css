@@ -18,7 +18,7 @@
   height: 200%;
   background: 
     radial-gradient(circle at 20% 20%, rgba(74, 107, 138, 0.08) 0%, transparent 40%),
-    radial-gradient(circle at 80% 80%, rgba(244, 162, 97, 0.06) 0%, transparent 40%);
+    radial-gradient(circle at 80% 80%, rgba(190, 90, 53, 0.07) 0%, transparent 40%);
   animation: bgFloat 20s ease-in-out infinite;
 }
 
@@ -100,7 +100,7 @@
 }
 
 .panelHeader {
-  text-align: center;
+  text-align: left;
   margin-bottom: var(--space-8);
 }
 
@@ -110,12 +110,10 @@
   justify-content: center;
   width: 56px;
   height: 56px;
-  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+  background: var(--primary-50);
   border-radius: var(--radius-xl);
-  color: white;
-  font-size: 24px;
   margin-bottom: var(--space-6);
-  box-shadow: var(--shadow-glow);
+  box-shadow: var(--shadow-sm);
 }
 
 .title {
@@ -164,13 +162,13 @@
 }
 
 .input:hover {
-  border-color: var(--text-tertiary);
+  border-color: var(--text-secondary);
 }
 
 .input:focus {
   outline: none;
   border-color: var(--primary);
-  box-shadow: 0 0 0 4px var(--primary-50);
+  box-shadow: 0 0 0 4px rgba(74, 107, 138, 0.18);
 }
 
 .inputIcon {
@@ -178,13 +176,17 @@
   left: var(--space-4);
   top: 50%;
   transform: translateY(-50%);
-  color: var(--text-tertiary);
+  color: var(--text-secondary);
   pointer-events: none;
 }
 
 .inputIcon svg {
   width: 18px;
   height: 18px;
+}
+
+.inputWrapper:focus-within .inputIcon {
+  color: var(--primary);
 }
 
 .passwordToggle {
@@ -194,13 +196,13 @@
   transform: translateY(-50%);
   background: none;
   border: none;
-  color: var(--text-tertiary);
+  color: var(--text-secondary);
   cursor: pointer;
   padding: var(--space-1);
 }
 
 .passwordToggle:hover {
-  color: var(--text-secondary);
+  color: var(--primary);
 }
 
 .inputStatus {
@@ -213,7 +215,7 @@
 }
 
 .inputStatus.success {
-  color: var(--success);
+  color: #067647;
 }
 
 .inputStatus.error {
@@ -244,7 +246,7 @@
 
 .suggestionsLabel {
   font-size: var(--text-xs);
-  color: var(--text-tertiary);
+  color: var(--text-secondary);
 }
 
 .suggestionBtn {
@@ -265,7 +267,7 @@
 
 .error {
   background: var(--error-light);
-  color: var(--error);
+  color: var(--text-primary);
   padding: var(--space-4);
   border-radius: var(--radius-lg);
   font-size: var(--text-sm);
@@ -276,6 +278,7 @@
 
 .error svg {
   flex-shrink: 0;
+  color: var(--error);
 }
 
 .submitBtn {
@@ -315,7 +318,7 @@
   justify-content: center;
   align-items: center;
   text-align: center;
-  background: linear-gradient(135deg, var(--secondary) 0%, #3D5A75 100%);
+  background: linear-gradient(135deg, var(--secondary) 0%, var(--primary-dark) 100%);
   color: white;
   transition: transform var(--transition-slow) cubic-bezier(0.65, 0, 0.35, 1);
   z-index: 1;
@@ -326,8 +329,8 @@
   position: absolute;
   inset: 0;
   background: 
-    radial-gradient(circle at 30% 30%, rgba(74, 107, 138, 0.2) 0%, transparent 50%),
-    radial-gradient(circle at 70% 70%, rgba(244, 162, 97, 0.15) 0%, transparent 50%);
+    radial-gradient(circle at 30% 30%, rgba(134, 163, 188, 0.2) 0%, transparent 50%),
+    radial-gradient(circle at 70% 70%, rgba(190, 90, 53, 0.16) 0%, transparent 50%);
 }
 
 /* When register is active, move overlay to the left */
@@ -345,16 +348,17 @@
   font-size: var(--text-2xl);
   margin-bottom: var(--space-4);
   font-family: var(--font-heading);
+  color: var(--white);
 }
 
 .overlayText {
-  color: rgba(255, 255, 255, 0.8);
+  color: #D8D2C4;
   margin-bottom: var(--space-8);
   line-height: 1.6;
 }
 
 .overlayBtn {
-  background: white;
+  background: var(--surface);
   color: var(--secondary);
   padding: var(--space-4) var(--space-8);
   border-radius: var(--radius-lg);

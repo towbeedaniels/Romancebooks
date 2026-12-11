@@ -66,7 +66,7 @@ function ResetPasswordForm() {
   return (
     <form onSubmit={handleSubmit}>
       {error && (
-        <div style={{ background: 'rgba(239,68,68,.12)', color: '#f87171', padding: '10px 14px', borderRadius: 8, marginBottom: 16, fontSize: 14 }}>
+        <div style={{ background: 'var(--error-light)', color: 'var(--text-primary)', padding: '10px 14px', borderRadius: 8, marginBottom: 16, fontSize: 14 }}>
           {error}
         </div>
       )}
@@ -105,9 +105,9 @@ function ResetPasswordForm() {
 export default function ResetPasswordPage() {
   return (
     <main style={{ minHeight: '80vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '32px 16px' }}>
-      <div style={{ width: '100%', maxWidth: 420, background: 'var(--surface, #1e293b)', border: '1px solid var(--border, #334155)', borderRadius: 16, padding: 32 }}>
+      <div style={{ width: '100%', maxWidth: 420, background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 16, padding: 32 }}>
         <h1 style={{ fontSize: 28, marginBottom: 8 }}>Set a new password</h1>
-        <p style={{ color: 'var(--text-muted, #94a3b8)', fontSize: 14, marginBottom: 24 }}>
+        <p style={{ color: 'var(--text-secondary)', fontSize: 14, marginBottom: 24 }}>
           Choose a new password for your Geestory account.
         </p>
         <Suspense fallback={<p>Loading...</p>}>
