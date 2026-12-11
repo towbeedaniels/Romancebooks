@@ -1,0 +1,143 @@
+.gist {
+  width: 100%;
+  max-width: var(--reader-maxw, 68ch);
+  margin: 0 auto;
+  padding: 32px var(--reader-padx, 22px) 48px;
+  border-top: 1px solid var(--reader-border);
+}
+
+.gistTitle {
+  font-family: var(--font-display, var(--font-heading));
+  font-size: 24px;
+  margin-bottom: 6px;
+  color: var(--reader-text);
+}
+
+.gistNote {
+  font-size: 14px;
+  opacity: 0.75;
+  margin-bottom: 20px;
+  color: var(--reader-text);
+}
+
+.gistForm textarea {
+  width: 100%;
+  min-height: 84px;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid var(--reader-border);
+  background: var(--reader-chrome);
+  color: var(--reader-text);
+  font-family: var(--font-ui);
+  font-size: 15px;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.gistFormRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.gistCount {
+  font-size: 12px;
+  opacity: 0.65;
+  color: var(--reader-text);
+}
+
+.gistPostBtn {
+  min-height: 44px;
+  padding: 8px 20px;
+  border-radius: 999px;
+  border: 1px solid var(--reader-accent);
+  background: var(--reader-accent);
+  color: #ffffff;
+  font-family: var(--font-ui);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.gistPostBtn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.gistSignIn {
+  font-size: 15px;
+  color: var(--reader-text);
+  margin-bottom: 16px;
+}
+
+.gistSignIn a {
+  color: var(--reader-accent);
+  font-weight: 600;
+}
+
+.gistError {
+  color: #b3261e;
+  font-size: 14px;
+  margin: 12px 0;
+}
+
+.gistEmpty {
+  font-size: 14px;
+  opacity: 0.75;
+  color: var(--reader-text);
+  padding: 16px 0;
+}
+
+.gistList {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.gistItem {
+  background: var(--reader-chrome);
+  border: 1px solid var(--reader-border);
+  border-radius: 12px;
+  padding: 14px 16px;
+}
+
+.gistMeta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  opacity: 0.85;
+  color: var(--reader-text);
+  margin-bottom: 6px;
+}
+
+.gistName {
+  font-weight: 700;
+  font-size: 13px;
+  opacity: 1;
+}
+
+.gistDelete {
+  margin-left: auto;
+  background: none;
+  border: none;
+  color: var(--reader-accent);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 4px 6px;
+}
+
+.gistBody {
+  font-family: var(--font-ui);
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--reader-text);
+  white-space: pre-wrap;
+  word-break: break-word;
+}

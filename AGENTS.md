@@ -70,13 +70,19 @@ Recorded from code as of the Neon migration; do not invent new values.
   migrates to Paper/Slate. Default line-height 1.65 so stacked
   Nigerian diacritics clear the line above.
 - Tap the article to hide/show reader chrome (header/footer), with a
-  "Tap for controls" pill. Home shows a Currently Reading card above
-  the hero and honest shelves (Quick Reads ≤3 chapters, Nigerian
+  "Tap for controls" pill. Home shows a dismissible Currently Reading
+  side notification and honest shelves (Quick Reads ≤3 chapters, Nigerian
   Voices by place tags) — no fake trending/offline claims.
+- Chapter Gist Rooms: spoiler-safe discussion scoped per chapter,
+  access-gated exactly like chapter reading (locked chapters 403).
+- Standout reader extras: offline TTS listen mode (on-device voices),
+  tap-to-define Nigerian Pidgin/Yoruba/Igbo/Hausa glossary, and
+  selection → branded WhatsApp/X quote cards in the active theme.
 
 ### Absent by design
 - No gradient chrome (generated cover art + hero glow are the exceptions).
 - No fake social proof — stats on the home hero are live counts.
 - No coins/gamification/streaks; chrome stays quiet so covers lead.
+- No user EPUB uploads yet (planned paid feature, deliberately deferred).
 
 _Captured by opencode from 71e8a3b on 2026-12-11._

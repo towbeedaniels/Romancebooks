@@ -1,10 +1,14 @@
 'use client'
 
-import { useState, useEffect, type CSSProperties } from 'react'
+import { useState, useEffect, useRef, type CSSProperties } from 'react'
 import { useSession } from 'next-auth/react'
 import { useRouter, useSearchParams, useParams } from 'next/navigation'
 import Link from 'next/link'
 import styles from './page.module.css'
+import { GistRoom } from '@/components/GistRoom'
+import { ListenBar } from '@/components/ListenBar'
+import { lookupGlossaryTerm, type GlossaryEntry } from '@/lib/glossary'
+import { generateQuoteCard } from '@/lib/quoteCard'
 
 interface Chapter {
   id: string
@@ -12,6 +16,8 @@ interface Chapter {
   title: string
   content: string | null
   locked?: boolean
+  wordCount?: number
+  readMinutes?: number
 }
 
 interface Book {
@@ -128,6 +134,12 @@ export default function ReadPage() {
   const [prefs, setPrefs] = useState<ReaderPrefs>(DEFAULT_PREFS)
   const [prefsLoaded, setPrefsLoaded] = useState(false)
   const [systemDark, setSystemDark] = useState(false)
+  const [glossaryHit, setGlossaryHit] = useState<GlossaryEntry | null>(null)
+  const [quoteSel, setQuoteSel] = useState<{ text: string; x: number; y: number } | null>(null)
+  const [quoteText, setQuoteText] = useState('')
+  const [quoteImage, setQuoteImage] = useState<string | null>(null)
+  const articleRef = useRef<HTMLElement | null>(null)
+  const quoteOpenRef = useRef(false)
 
   // Reading is allowed anonymously for free/preview chapters — the book API
   // returns locked chapters with content: null, which we render as a paywall.
@@ -236,6 +248,40 @@ export default function ReadPage() {
     return () => window.removeEventListener('scroll', onScroll)
   }, [chapter])
 
+  useEffect(() => {
+    setGlossaryHit(null)
+    setQuoteSel(null)
+    setQuoteImage(null)
+    setQuoteText('')
+    quoteOpenRef.current = false
+  }, [chapter?.id])
+
+  useEffect(() => {
+    const onSelectionChange = () => {
+      if (quoteOpenRef.current) return
+      const sel = window.getSelection()
+      if (!sel || sel.isCollapsed || sel.rangeCount === 0) {
+        setQuoteSel(null)
+        return
+      }
+      const range = sel.getRangeAt(0)
+      const text = sel.toString().trim()
+      const article = articleRef.current
+      if (!article || text.length < 20 || text.length > 600 || !article.contains(range.commonAncestorContainer)) {
+        setQuoteSel(null)
+        return
+      }
+      const rect = range.getBoundingClientRect()
+      setQuoteSel({
+        text,
+        x: Math.min(Math.max(76, rect.left + rect.width / 2), window.innerWidth - 76),
+        y: Math.max(74, rect.top - 8),
+      })
+    }
+    document.addEventListener('selectionchange', onSelectionChange)
+    return () => document.removeEventListener('selectionchange', onSelectionChange)
+  }, [])
+
   const handlePrevChapter = () => {
     if (!chapter || !book) return
     const currentIndex = book.chapters.findIndex((c) => c.id === chapter.id)
@@ -310,6 +356,12 @@ export default function ReadPage() {
             </option>
           ))}
         </select>
+        {!isLocked && chapter.content && (
+          <ListenBar
+            key={chapter.id}
+            text={(chapter.content as string).replace(/\*\*/g, '').replace(/\*/g, '')}
+          />
+        )}
         <button
           onClick={() => setSettingsOpen((open) => !open)}
           className={styles.settingsBtn}
@@ -482,14 +534,45 @@ export default function ReadPage() {
       )}
 
       <article
+        ref={articleRef}
         className={styles.content}
         style={{ fontSize: prefs.fontSize, filter: `brightness(${prefs.brightness})` }}
         onClick={(e) => {
           if ((e.target as HTMLElement).closest('a, button, select, input')) return
+          try {
+            const range = (document as any).caretRangeFromPoint?.(e.clientX, e.clientY)
+            const node = range?.startContainer
+            if (node?.nodeType === 3) {
+              const txt = node.textContent || ''
+              const offset = range.startOffset as number
+              const isWord = (c: string) => /[\p{L}\p{M}'-]/u.test(c)
+              let start = offset
+              let end = offset
+              while (start > 0 && isWord(txt[start - 1])) start--
+              while (end < txt.length && isWord(txt[end])) end++
+              const hit = lookupGlossaryTerm(txt.slice(start, end))
+              if (hit) {
+                setGlossaryHit(hit)
+                setChromeVisible(true)
+                return
+              }
+            }
+          } catch {}
           setChromeVisible((v) => !v)
         }}
       >
         <h1 className={styles.chapterTitle}>{chapter.title.normalize('NFC')}</h1>
+        {!isLocked && (
+          <div className={styles.readerMeta}>
+            <span>
+              ~
+              {chapter.readMinutes ??
+                Math.max(1, Math.round(((chapter.content || '').trim().split(/\s+/).filter(Boolean).length) / 200))}{' '}
+              min read
+            </span>
+            <span>~{Math.max(1, Math.round(new TextEncoder().encode(chapter.content || '').length / 1024))} KB chapter</span>
+          </div>
+        )}
         {isLocked ? (
           <div style={{ textAlign: 'center', padding: '2rem 1rem' }}>
             <div style={{ fontSize: '2.5rem', marginBottom: '1rem' }}>🔒</div>
