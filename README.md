@@ -1,4 +1,4 @@
-# RomanceBooks - Nigeria's Romance Reading Platform
+# Geestory - Nigeria's Romance Reading Platform
 
 A micro-transaction based romance novel reading platform where users load wallet balance and read romantic stories for just ₦100 per book.
 

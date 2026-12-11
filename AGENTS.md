@@ -1,4 +1,4 @@
-# RomanceBooks
+# Geestory
 
 Next.js 14 (App Router) romance-novel store for Nigeria. Postgres on Neon
 (`@neondatabase/serverless`, `src/lib/neon.ts`), NextAuth credentials auth,

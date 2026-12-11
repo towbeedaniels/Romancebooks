@@ -108,7 +108,7 @@ export default function ResetPasswordPage() {
       <div style={{ width: '100%', maxWidth: 420, background: 'var(--surface, #1e293b)', border: '1px solid var(--border, #334155)', borderRadius: 16, padding: 32 }}>
         <h1 style={{ fontSize: 28, marginBottom: 8 }}>Set a new password</h1>
         <p style={{ color: 'var(--text-muted, #94a3b8)', fontSize: 14, marginBottom: 24 }}>
-          Choose a new password for your RomanceBooks account.
+          Choose a new password for your Geestory account.
         </p>
         <Suspense fallback={<p>Loading...</p>}>
           <ResetPasswordForm />

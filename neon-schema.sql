@@ -1,4 +1,4 @@
--- RomanceBooks schema for Neon (Postgres)
+-- Geestory schema for Neon (Postgres)
 -- Apply with: psql "$DATABASE_URL" -f neon-schema.sql
 -- or: node --env-file=.env.local scripts/create-tables.mjs
 -- Safe to re-run: creates use IF NOT EXISTS and alters add missing columns.

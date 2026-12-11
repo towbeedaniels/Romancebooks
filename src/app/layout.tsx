@@ -4,7 +4,7 @@ import { Providers } from "@/components/Providers";
 import { MobileTabBar } from "@/components/MobileTabBar";
 
 export const metadata: Metadata = {
-  title: "RomanceBooks - Read Romance Novels for ₦100",
+  title: "Geestory - Read Romance Novels for ₦100",
   description: "Nigeria's premier romance novel reading platform. Load your wallet and read romantic stories for just ₦100.",
 };
 

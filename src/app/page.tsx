@@ -337,7 +337,7 @@ export default function HomePage() {
                 color: 'white',
                 fontSize: 16
               }}>❤</span>
-              RomanceBooks
+              Geestory
             </div>
             <div className={styles.footerLinks}>
               <Link href="/books" className={styles.footerLink}>Browse Books</Link>
@@ -346,7 +346,7 @@ export default function HomePage() {
             </div>
           </div>
           <div className={styles.footerBottom}>
-            © 2026 RomanceBooks. All rights reserved.
+            © 2026 Geestory. All rights reserved.
           </div>
         </div>
       </footer>

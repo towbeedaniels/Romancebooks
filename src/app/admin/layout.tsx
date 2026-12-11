@@ -3,7 +3,7 @@ import { Providers } from "@/components/Providers";
 import styles from "./admin.module.css";
 
 export const metadata: Metadata = {
-  title: "Admin Panel - RomanceBooks",
+  title: "Admin Panel - Geestory",
   description: "Admin panel for managing romance books",
 };
 

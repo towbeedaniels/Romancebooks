@@ -64,8 +64,8 @@ export async function createCashierPayment(params: CreateCashierParams) {
       ? { callbackUrl: params.callbackUrl || cfg.callbackUrl }
       : {}),
     product: {
-      name: 'RomanceBooks Wallet Deposit',
-      description: `Deposit ₦${params.amountNgn} to RomanceBooks wallet`,
+      name: 'Geestory Wallet Deposit',
+      description: `Deposit ₦${params.amountNgn} to Geestory wallet`,
     },
     userInfo: {
       userId: params.userId,

@@ -1,8 +1,8 @@
-# RomanceBooks - Nigeria's Romance Reading Platform
+# Geestory - Nigeria's Romance Reading Platform
 
 ## 1. Project Overview
 
-**Project Name:** RomanceBooks  
+**Project Name:** Geestory  
 **Type:** Web Application (Reading Platform)  
 **Core Functionality:** A micro-transaction based romance novel reading platform where users load wallet balance (₦100 per book) and read romantic stories.  
 **Target Users:** Romance novel enthusiasts in Nigeria looking for affordable digital reading.

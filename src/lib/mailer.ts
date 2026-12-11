@@ -29,7 +29,7 @@ export async function sendPasswordResetEmail(
   resetUrl: string,
   userName?: string | null
 ): Promise<boolean> {
-  const from = process.env.SMTP_FROM || 'RomanceBooks <no-reply@romancebooks.example>'
+  const from = process.env.SMTP_FROM || 'Geestory <no-reply@geestory.example>'
 
   if (!isMailerConfigured()) {
     // Dev fallback: surface the link in server logs only.
@@ -41,15 +41,15 @@ export async function sendPasswordResetEmail(
   await transport.sendMail({
     from,
     to,
-    subject: 'Reset your RomanceBooks password',
-    text: `Hi${userName ? ` ${userName}` : ''},\n\nWe received a request to reset your RomanceBooks password.\n\nReset it here (link expires in 1 hour):\n${resetUrl}\n\nIf you didn't request this, you can ignore this email — your password won't change.\n\n— RomanceBooks`,
+    subject: 'Reset your Geestory password',
+    text: `Hi${userName ? ` ${userName}` : ''},\n\nWe received a request to reset your Geestory password.\n\nReset it here (link expires in 1 hour):\n${resetUrl}\n\nIf you didn't request this, you can ignore this email — your password won't change.\n\n— Geestory`,
     html: `<!doctype html><html><body style="font-family:system-ui,sans-serif;line-height:1.6;color:#1f2937">
       <p>Hi${userName ? ` ${userName}` : ''},</p>
-      <p>We received a request to reset your RomanceBooks password.</p>
+      <p>We received a request to reset your Geestory password.</p>
       <p><a href="${resetUrl}" style="display:inline-block;background:#db2777;color:#fff;text-decoration:none;padding:12px 20px;border-radius:8px">Reset my password</a></p>
       <p>Or copy this link into your browser (expires in 1 hour):<br>${resetUrl}</p>
       <p>If you didn't request this, you can ignore this email — your password won't change.</p>
-      <p>— RomanceBooks</p>
+      <p>— Geestory</p>
     </body></html>`,
   })
   return true
