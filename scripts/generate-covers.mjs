@@ -39,6 +39,8 @@ const PALETTES = {
   'petrol-and-promises': ['#3A1F0D', '#B85C1E', '#FFFFFF', '#FFD23F'],
   'yaba-tech-love': ['#141E4D', '#2743B8', '#FFFFFF', '#4CC9F0'],
   'last-brt-home': ['#06231B', '#0E5A3C', '#FFFFFF', '#E8B34B'],
+  'owambe-countdown': ['#BE5A35', '#8F3B1D', '#FFF6E9', '#F7C59F'],
+  'due-by-morning': ['#232A30', '#3C5874', '#F7F3EC', '#BE5A35'],
 }
 const FALLBACK = ['#1A1A2E', '#3A3A5E', '#FFFFFF', '#E11B54']
 

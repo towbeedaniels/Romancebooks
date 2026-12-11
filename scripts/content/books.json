@@ -716,6 +716,112 @@
           "file": "chapter-4.md"
         }
       ]
+    },
+    {
+      "slug": "owambe-countdown",
+      "title": "Owambe Countdown",
+      "author": "Geestory",
+      "genre": "Romance",
+      "tags": [
+        "Second Chance",
+        "Wedding",
+        "Lagos",
+        "Family Secrets"
+      ],
+      "description": "Adaeze Okafor has 21 days to pull off her sister's dream owambe wedding — and a rent shortfall, a secret UK visa appointment, and an ex who just landed in Lagos are all counting down at once. Every chapter tightens the squeeze: money, family, and the truth she cannot let out.",
+      "price": 100,
+      "isFree": false,
+      "freeChapterCount": 5,
+      "isSerial": true,
+      "chapterPrice": 100,
+      "serialCap": 800,
+      "chapters": [
+        {
+          "title": "21 Days Out",
+          "file": "chapter-1.md"
+        },
+        {
+          "title": "Rent Arithmetic",
+          "file": "chapter-2.md"
+        },
+        {
+          "title": "Biometrics Booking",
+          "file": "chapter-3.md"
+        },
+        {
+          "title": "Femi",
+          "file": "chapter-4.md"
+        },
+        {
+          "title": "Processing…",
+          "file": "chapter-5.md"
+        },
+        {
+          "title": "For the Committee",
+          "file": "chapter-6.md"
+        },
+        {
+          "title": "Tomorrow at the Fitting",
+          "file": "chapter-7.md"
+        },
+        {
+          "title": "At the Gate",
+          "file": "chapter-8.md"
+        }
+      ]
+    },
+    {
+      "slug": "due-by-morning",
+      "title": "Due by Morning",
+      "author": "Geestory",
+      "genre": "Thriller",
+      "tags": [
+        "Deadline",
+        "Lagos",
+        "Hospital",
+        "Secrets"
+      ],
+      "description": "One Lagos night. Seun Adebayo needs ₦450,000 by 7 a.m. for his mother's surgery, a regulator upload by 6 a.m. that could expose the flagged ₦18 million transfer he cleared — and every way out costs him something he cannot afford to lose.",
+      "price": 100,
+      "isFree": false,
+      "freeChapterCount": 5,
+      "isSerial": true,
+      "chapterPrice": 100,
+      "serialCap": 800,
+      "chapters": [
+        {
+          "title": "11:40 p.m.",
+          "file": "chapter-1.md"
+        },
+        {
+          "title": "The Arithmetic",
+          "file": "chapter-2.md"
+        },
+        {
+          "title": "The Click",
+          "file": "chapter-3.md"
+        },
+        {
+          "title": "The Advance Ask",
+          "file": "chapter-4.md"
+        },
+        {
+          "title": "The Buyer",
+          "file": "chapter-5.md"
+        },
+        {
+          "title": "Witness",
+          "file": "chapter-6.md"
+        },
+        {
+          "title": "Bring the File",
+          "file": "chapter-7.md"
+        },
+        {
+          "title": "99%",
+          "file": "chapter-8.md"
+        }
+      ]
     }
   ]
 }

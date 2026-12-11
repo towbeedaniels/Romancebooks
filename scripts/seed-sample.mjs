@@ -27,8 +27,8 @@ let chapterCount = 0
 for (const book of books) {
   await sql`DELETE FROM "Book" WHERE title = ${book.title}`
   const [row] = await sql`
-    INSERT INTO "Book" (title, author, description, "coverImage", price, "isPublished", "isFree", genre, "freeChapterCount", tags)
-    VALUES (${book.title}, ${book.author}, ${book.description}, ${coverPath(book.slug)}, ${book.price}, true, ${book.isFree}, ${book.genre}, ${book.freeChapterCount}, ${book.tags})
+    INSERT INTO "Book" (title, author, description, "coverImage", price, "isPublished", "isFree", genre, "freeChapterCount", tags, "isSerial", "chapterPrice", "serialCap")
+    VALUES (${book.title}, ${book.author}, ${book.description}, ${coverPath(book.slug)}, ${book.price}, true, ${book.isFree}, ${book.genre}, ${book.freeChapterCount}, ${book.tags}, ${book.isSerial ?? false}, ${book.chapterPrice ?? 100}, ${book.serialCap ?? 800})
     RETURNING id`
   let n = 0
   for (const ch of book.chapters) {
