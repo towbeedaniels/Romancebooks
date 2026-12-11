@@ -33,6 +33,23 @@
   --border: #E7E0D4;
   --border-light: #EFE9DD;
   --divider: #E7E0D4;
+
+  /* shadcn/ui tokens (aliases on our palette — values stay Geestory) */
+  --foreground: #2C2C2C;
+  --card: #FFFFFF;
+  --card-foreground: #2C2C2C;
+  --popover: #FFFFFF;
+  --popover-foreground: #2C2C2C;
+  --primary-foreground: #FFFFFF;
+  --secondary-foreground: #2C2C2C;
+  --muted: #F1EADD;
+  --muted-foreground: #6F6A61;
+  --accent-foreground: #FFFFFF;
+  --destructive: #EF4444;
+  --destructive-foreground: #FFFFFF;
+  --input: #E7E0D4;
+  --ring: #4A6B8A;
+  --radius: 0.75rem;
   
   /* Typography */
   --font-heading: 'Playfair Display', serif;

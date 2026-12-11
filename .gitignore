@@ -22,3 +22,5 @@ yarn-error.log*
 
 # ShipStudio metadata
 .shipstudio/
+.vercel
+.env*

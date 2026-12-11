@@ -95,4 +95,6 @@ Recorded from code as of the Neon migration; do not invent new values.
 
 - Reading requires an account (login-to-read): anonymous readers get chapter metadata only (titles/counts/minutes), never content — progress, purchases, Currently Reading, and notifications all hang off the signed-in account.
 
+- shadcn/ui (hybrid): token names (--foreground/--card/--primary-foreground/--muted/--destructive/--input/--ring/--radius) aliased onto our palette in globals.css; cn() in src/lib/utils.ts; Badge/Card primitives in src/components/ui; Button gains default/destructive variants. No Tailwind/preflight (CSS Modules stay).
+
 _Captured by opencode from 5853a54 on 2026-12-11._

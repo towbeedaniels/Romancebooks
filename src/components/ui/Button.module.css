@@ -105,6 +105,28 @@
   transform: translateY(-2px);
 }
 
+/* shadcn/ui variant aliases: default = primary, destructive = error */
+.default {
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+  color: var(--white);
+  box-shadow: 0 4px 14px rgba(74, 107, 138, 0.35);
+}
+
+.default:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(74, 107, 138, 0.45);
+}
+
+.destructive {
+  background: var(--destructive, var(--error));
+  color: var(--destructive-foreground, var(--white));
+}
+
+.destructive:hover:not(:disabled) {
+  background: #dc2626;
+  transform: translateY(-2px);
+}
+
 /* Sizes */
 .sm {
   padding: var(--space-2) var(--space-4);

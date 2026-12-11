@@ -1,4 +1,6 @@
 export { Button } from './Button'
 export { Input } from './Input'
+export { Badge, badgeVariants } from './Badge'
+export { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from './Card'
 export { Skeleton, SkeletonCard, SkeletonList, SkeletonTable } from './Skeleton'
 export { ToastProvider, useToast } from './Toast'

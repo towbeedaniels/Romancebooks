@@ -1,0 +1,43 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  background: var(--card, var(--surface));
+  color: var(--card-foreground, var(--text-primary));
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.cardHeader {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-6) var(--space-6) 0;
+}
+
+.cardTitle {
+  font-family: var(--font-heading);
+  font-size: var(--text-xl);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.cardDescription {
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.cardContent {
+  padding: var(--space-6);
+}
+
+.cardHeader + .cardContent {
+  padding-top: var(--space-4);
+}
+
+.cardFooter {
+  display: flex;
+  align-items: center;
+  padding: 0 var(--space-6) var(--space-6);
+}
