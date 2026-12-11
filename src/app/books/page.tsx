@@ -25,6 +25,10 @@ interface Book {
 
 type SortKey = 'newest' | 'price-asc' | 'price-desc' | 'chapters-desc' | 'title'
 
+// Tropes start collapsed to the most-used few; the rest sit behind
+// a "+N more tropes" expander so the filter row stays compact.
+const VISIBLE_TROPE_COUNT = 8
+
 const toolbarStyle: React.CSSProperties = {
   display: 'flex',
   flexWrap: 'wrap',
@@ -60,6 +64,7 @@ export default function BooksPage() {
   const [sort, setSort] = useState<SortKey>('newest')
   const [freeOnly, setFreeOnly] = useState(false)
   const [selectedTag, setSelectedTag] = useState('all')
+  const [tropesExpanded, setTropesExpanded] = useState(false)
   const [progressByBook, setProgressByBook] = useState<Record<string, any>>({})
 
   // Deep links: /books?tag=Enemies%20to%20Lovers (book detail chips)
@@ -120,10 +125,22 @@ export default function BooksPage() {
   }, [books])
 
   const allTags = useMemo(() => {
-    const set = new Set<string>()
-    books.forEach((b) => (b.tags || []).forEach((t) => set.add(t)))
-    return Array.from(set).sort()
+    const counts = new Map<string, number>()
+    books.forEach((b) => (b.tags || []).forEach((t) => counts.set(t, (counts.get(t) || 0) + 1)))
+    // Most-used tropes first so the collapsed row leads with what's
+    // actually on the shelf; ties break alphabetically for stability.
+    return Array.from(counts.entries())
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+      .map(([t]) => t)
   }, [books])
+
+  const firstTags = allTags.slice(0, VISIBLE_TROPE_COUNT)
+  const visibleTags = tropesExpanded
+    ? allTags
+    : selectedTag !== 'all' && allTags.includes(selectedTag) && !firstTags.includes(selectedTag)
+      ? [...firstTags, selectedTag]
+      : firstTags
+  const hiddenTropeCount = allTags.length - visibleTags.length
 
   const visibleBooks = useMemo(() => {
     const q = search.trim().toLowerCase()
@@ -217,16 +234,27 @@ export default function BooksPage() {
               >
                 All tropes
               </button>
-              {allTags.map((t) => (
+              {visibleTags.map((t) => (
                 <button
                   key={t}
                   type="button"
+                  aria-pressed={selectedTag === t}
                   className={`${styles.chip} chipTone ${genreToneClass(t)} ${selectedTag === t ? styles.chipActive : ''}`}
                   onClick={() => setSelectedTag(t === selectedTag ? 'all' : t)}
                 >
                   {t}
                 </button>
               ))}
+              {allTags.length > VISIBLE_TROPE_COUNT && (
+                <button
+                  type="button"
+                  className={styles.chipExpand}
+                  aria-expanded={tropesExpanded}
+                  onClick={() => setTropesExpanded((v) => !v)}
+                >
+                  {tropesExpanded ? 'Show less' : `+${hiddenTropeCount} more tropes`}
+                </button>
+              )}
             </div>
           )}
 
