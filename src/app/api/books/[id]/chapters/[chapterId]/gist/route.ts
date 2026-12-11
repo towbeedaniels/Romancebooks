@@ -14,6 +14,7 @@ async function loadChapter(bookId: string, chapterId: string) {
 }
 
 async function canRead(book: any, chapter: any, userId?: string) {
+  if (!userId) return false
   if (Boolean(book.isFree) || chapter.number <= (book.freeChapterCount || 0)) return true
   if (!userId) return false
   const purchases = await sql`SELECT id FROM "Purchase" WHERE "userId" = ${userId} AND "bookId" = ${book.id}`

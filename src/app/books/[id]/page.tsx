@@ -238,6 +238,8 @@ export default function BookPage() {
     ? 'Processing…'
     : finished
       ? 'Read again'
+      : !(session?.user as any)?.id
+        ? 'Sign in to read'
       : canAccess
       ? continueTarget
         ? `Continue · Chapter ${continueTarget}`
@@ -249,6 +251,10 @@ export default function BookPage() {
         : `Unlock for ₦${book.price}`
 
   const primaryAction = () => {
+    if (!(session?.user as any)?.id) {
+      router.push(`/auth?callbackUrl=${encodeURIComponent(`/read/${id}?chapter=${finished ? 1 : continueTarget || 1}`)}`)
+      return
+    }
     if (canAccess) {
       router.push(
         finished

@@ -316,7 +316,7 @@ export default function HomePage() {
           </section>
         )}
 
-        {continueItems.length > 0 && (
+        {!!(session?.user as any)?.id && continueItems.length > 0 && (
           <section className={styles.books}>
             <div className={styles.container}>
               <div className={styles.sectionHeader}>
@@ -488,7 +488,7 @@ export default function HomePage() {
           </div>
         </section>
 
-        {currentBook && currentProgress && !crDismissed && (
+        {!!(session?.user as any)?.id && currentBook && currentProgress && !crDismissed && (
           <aside className={styles.currentlyCard} aria-label="Currently reading">
             <button
               type="button"

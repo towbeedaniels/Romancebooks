@@ -95,7 +95,8 @@ export default function AuthPage() {
         addToast('error', 'Login failed')
       } else {
         addToast('success', 'Welcome back!')
-        router.push('/dashboard')
+        const dest = new URLSearchParams(window.location.search).get('callbackUrl')
+        router.push(dest && dest.startsWith('/') && !dest.startsWith('//') ? dest : '/dashboard')
       }
     } catch (err) {
       setLoginError('Something went wrong')
@@ -163,7 +164,8 @@ export default function AuthPage() {
       if (result?.error) {
         setIsRegister(false)
       } else {
-        router.push('/dashboard')
+        const dest = new URLSearchParams(window.location.search).get('callbackUrl')
+        router.push(dest && dest.startsWith('/') && !dest.startsWith('//') ? dest : '/dashboard')
       }
     } catch (err: any) {
       setRegisterError(err.message || 'Registration failed')

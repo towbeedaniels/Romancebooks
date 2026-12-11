@@ -18,6 +18,7 @@ interface Chapter {
   locked?: boolean
   wordCount?: number
   readMinutes?: number
+  requiresLogin?: boolean
 }
 
 interface Book {
@@ -636,10 +637,10 @@ export default function ReadPage() {
             <p style={{ marginBottom: '0.75rem' }}>
               This chapter is part of the paid book.
               {!session && status === 'unauthenticated'
-                ? ' Sign in and purchase to keep reading.'
+                ? ' You must log in to start reading — it takes a minute, and your progress will be saved automatically.'
                 : ' Purchase the book to unlock all chapters.'}
             </p>
-            {(book.freeChapterCount ?? 0) > 0 && !book.isFree && (
+            {!!session && (book.freeChapterCount ?? 0) > 0 && !book.isFree && (
               <p style={{ marginBottom: '1.5rem', fontSize: '0.95em', opacity: 0.8 }}>
                 You&apos;ve read the free preview (first {book.freeChapterCount} chapter
                 {(book.freeChapterCount ?? 0) === 1 ? '' : 's'}).
@@ -650,8 +651,8 @@ export default function ReadPage() {
                 {book.isFree ? 'Get this book' : `Unlock for ₦${book.price}`}
               </Link>
               {!session && (
-                <Link href="/auth" className="btn btn-outline btn-lg">
-                  Sign In
+                <Link href={`/auth?callbackUrl=${encodeURIComponent(`/read/${bookId}?chapter=${chapter.number}`)}`} className="btn btn-outline btn-lg">
+                  Sign in to read
                 </Link>
               )}
             </div>

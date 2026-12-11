@@ -93,4 +93,6 @@ Recorded from code as of the Neon migration; do not invent new values.
 - Gist gating: chapter gist requires the same access as reading the chapter AND `number <= max(maxChapterReached, 1)` for purchased books (free/preview always allowed).
 - Viewport notes: sticky navbar 72px desktop / 64px mobile; MobileTabBar below 768px; books filter bar sticky at top 72/64px; detail sticky buy bar sits above the tab bar at `bottom: calc(64px + safe-area)`; auth inputs keep the password eye toggle inside the field at ≤768px with 44px/40px left padding for icons.
 
+- Reading requires an account (login-to-read): anonymous readers get chapter metadata only (titles/counts/minutes), never content — progress, purchases, Currently Reading, and notifications all hang off the signed-in account.
+
 _Captured by opencode from 5853a54 on 2026-12-11._

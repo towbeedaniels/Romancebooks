@@ -30,9 +30,8 @@ export async function GET(
     const session = await getServerSession(authOptions)
 
     if (!session) {
-      if (isPreview) return NextResponse.json(chapter)
       return NextResponse.json(
-        { error: 'Please login to read', requiresAuth: true },
+        { error: 'Please login to read', requiresAuth: true, requiresLogin: true },
         { status: 401 }
       )
     }

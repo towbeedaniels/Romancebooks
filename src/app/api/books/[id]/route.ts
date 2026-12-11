@@ -35,22 +35,26 @@ export async function GET(
     }
 
     const session = await getServerSession(authOptions)
+    const userId = session ? (session.user as any).id : null
+    const requiresLogin = !userId
     let hasPurchased = false
 
-    if (session) {
-      const userId = (session.user as any).id
+    if (userId) {
       const purchase = await sql`SELECT id FROM "Purchase" WHERE "userId" = ${userId} AND "bookId" = ${id} LIMIT 1`
       hasPurchased = purchase.length > 0
     }
 
     const allChapters = await sql`SELECT * FROM "Chapter" WHERE "bookId" = ${id} ORDER BY number ASC`
 
-    // Paywall: chapter content is only included for chapters the caller may
-    // read (purchased book, free book, or within the free preview count).
-    // Locked chapters are returned as stubs with content: null.
+    // Login-to-read: anonymous callers never receive chapter content (not
+    // even free previews) so reading is tied to an account and progress can
+    // be monitored. Metadata (titles, word counts, reading times) stays
+    // public. Signed-in callers get content only for chapters they may read
+    // (purchased book, free book, or within the free preview count);
+    // locked chapters are stubs with content: null.
     const freeCount = book.freeChapterCount || 0
     const chapters = allChapters.map((ch: any) => {
-      const canRead = hasPurchased || book.isFree || ch.number <= freeCount
+      const canRead = !!userId && (hasPurchased || book.isFree || ch.number <= freeCount)
       // Reading-time metadata is safe to expose even for locked chapters
       // (word counts only, never content).
       const wordCount = typeof ch.content === 'string' && ch.content.trim()
@@ -59,7 +63,7 @@ export async function GET(
       const readMinutes = wordCount > 0 ? Math.max(1, Math.round(wordCount / 200)) : 0
       return canRead
         ? { ...ch, wordCount, readMinutes }
-        : { id: ch.id, bookId: ch.bookId, number: ch.number, title: ch.title, content: null, locked: true, wordCount, readMinutes, createdAt: ch.createdAt, updatedAt: ch.updatedAt }
+        : { id: ch.id, bookId: ch.bookId, number: ch.number, title: ch.title, content: null, locked: true, ...(requiresLogin ? { requiresLogin: true } : {}), wordCount, readMinutes, createdAt: ch.createdAt, updatedAt: ch.updatedAt }
     })
 
     return NextResponse.json({
@@ -76,6 +80,7 @@ export async function GET(
       tags: book.tags || [],
       chapters,
       hasPurchased,
+      requiresLogin,
       canReadFree: book.isFree || freeCount > 0
     })
   } catch (error: any) {
