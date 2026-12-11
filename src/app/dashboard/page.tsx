@@ -351,6 +351,18 @@ function DashboardContent() {
                     min="100"
                   />
                 </div>
+                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 10 }}>
+                  {[100, 500, 1000, 2000].map((n) => (
+                    <button key={n} type="button" className="btn btn-outline btn-sm" onClick={() => setWalletAmount(String(n))}>
+                      ₦{n}
+                    </button>
+                  ))}
+                </div>
+                {(parseInt(walletAmount) || 0) >= 100 && (
+                  <p style={{ marginTop: 8, fontSize: 'var(--text-sm)', color: 'var(--text-secondary)' }}>
+                    ≈ {Math.floor((parseInt(walletAmount) || 0) / 100)} book{Math.floor((parseInt(walletAmount) || 0) / 100) === 1 ? '' : 's'}
+                  </p>
+                )}
                 {depositError && <div className={styles.error}>{depositError}</div>}
                 <Button 
                   type="submit" 

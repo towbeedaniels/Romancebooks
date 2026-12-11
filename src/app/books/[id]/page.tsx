@@ -381,6 +381,11 @@ export default function BookPage() {
                     {descExpanded ? 'Show less' : 'Read more'}
                   </button>
                 )}
+                {freeCount > 0 && !book.isFree && (
+                  <p className={styles.markerAside}>
+                    First {freeCount} chapter{freeCount === 1 ? '' : 's'} free — start reading free{session ? `, unlock the rest for ₦${book.price} when you're hooked.` : ' — sign in to start, unlock the rest when you\'re hooked.'}
+                  </p>
+                )}
 
                 {book.tags && book.tags.length > 0 && (
                   <div className={styles.tagRow}>

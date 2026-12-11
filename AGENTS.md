@@ -97,4 +97,6 @@ Recorded from code as of the Neon migration; do not invent new values.
 
 - shadcn/ui (hybrid): token names (--foreground/--card/--primary-foreground/--muted/--destructive/--input/--ring/--radius) aliased onto our palette in globals.css; cn() in src/lib/utils.ts; Badge/Card primitives in src/components/ui; Button gains default/destructive variants. No Tailwind/preflight (CSS Modules stay).
 
+- Logo: Ìtàn Call mark (src/components/Logo.tsx) — open pages curling into a call arc + terracotta dot on slate; Lagos Print Editorial system (left-aligned oversized type, terracotta stickers, numbered sections, genre tones via .chipTone/.genreTone* + src/lib/genreTone.ts).
+
 _Captured by opencode from 5853a54 on 2026-12-11._

@@ -141,6 +141,8 @@ export default function ReadPage() {
   const [quoteImage, setQuoteImage] = useState<string | null>(null)
   const articleRef = useRef<HTMLElement | null>(null)
   const quoteOpenRef = useRef(false)
+  const [edgeFlash, setEdgeFlash] = useState<'left' | 'right' | null>(null)
+  const [showHint, setShowHint] = useState(false)
 
   // Reading is allowed anonymously for free/preview chapters — the book API
   // returns locked chapters with content: null, which we render as a paywall.
@@ -308,6 +310,12 @@ export default function ReadPage() {
     }
     document.addEventListener('selectionchange', onSelectionChange)
     return () => document.removeEventListener('selectionchange', onSelectionChange)
+  }, [])
+
+  useEffect(() => {
+    try {
+      if (!localStorage.getItem('geestory-hint-seen')) setShowHint(true)
+    } catch {}
   }, [])
 
   // Sync reading progress to the server (cross-device, gist gating)
@@ -616,6 +624,22 @@ export default function ReadPage() {
               }
             }
           } catch {}
+          if (!chromeVisible) {
+            const rect = (e.currentTarget as HTMLElement).getBoundingClientRect()
+            const x = e.clientX - rect.left
+            if (x < rect.width * 0.3) {
+              setEdgeFlash('left')
+              setTimeout(() => setEdgeFlash(null), 180)
+              handlePrevChapter()
+              return
+            }
+            if (x > rect.width * 0.7) {
+              setEdgeFlash('right')
+              setTimeout(() => setEdgeFlash(null), 180)
+              handleNextChapter()
+              return
+            }
+          }
           setChromeVisible((v) => !v)
         }}
       >
@@ -670,6 +694,71 @@ export default function ReadPage() {
           </div>
         )}
       </article>
+
+      {!isLocked && (
+        <GistRoom
+          bookId={bookId}
+          chapterId={chapter.id}
+          userId={(session?.user as any)?.id ?? null}
+          userName={session?.user?.name ?? null}
+        />
+      )}
+
+      {glossaryHit && (
+        <div className={styles.glossaryCard} role="dialog" aria-label={`Definition for ${glossaryHit.term}`}>
+          <div style={{ display: 'flex', alignItems: 'baseline', gap: 10 }}>
+            <span className={styles.glossaryTerm}>{glossaryHit.term}</span>
+            <span className={styles.glossaryPron}>{glossaryHit.pronunciation}</span>
+          </div>
+          <p className={styles.glossaryMeaning}>{glossaryHit.meaning}</p>
+          <div className={styles.glossaryMeta}>
+            <span>{glossaryHit.language}</span>
+            <button type="button" className={styles.glossaryClose} onClick={() => setGlossaryHit(null)}>Close</button>
+          </div>
+        </div>
+      )}
+
+      {quoteSel && !quoteImage && (
+        <button
+          type="button"
+          className={styles.quotePill}
+          style={{ left: quoteSel.x, top: quoteSel.y, transform: 'translate(-50%,-100%)' }}
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={() => {
+            const url = generateQuoteCard({ quote: quoteSel.text, title: book.title, author: book.author, theme })
+            setQuoteText(quoteSel.text)
+            setQuoteImage(url)
+            quoteOpenRef.current = true
+            setQuoteSel(null)
+          }}
+        >
+          ✨ Share quote
+        </button>
+      )}
+
+      {quoteImage && (
+        <div className={styles.quotePanel}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={quoteImage} alt="Quote card preview" />
+          <div className={styles.quoteActions}>
+            <a className={styles.quoteActionBtn} href={quoteImage} download="geestory-quote.png">Download</a>
+            <a className={styles.quoteActionBtn} href={'https://wa.me/?text=' + encodeURIComponent(`“${quoteText}” — ${book.title} by ${book.author} · via Geestory`)} target="_blank" rel="noopener noreferrer">WhatsApp</a>
+            <a className={styles.quoteActionBtn} href={'https://twitter.com/intent/tweet?text=' + encodeURIComponent(`“${quoteText}” — ${book.title} by ${book.author} · via Geestory`)} target="_blank" rel="noopener noreferrer">Post to X</a>
+            <button type="button" className={`${styles.quoteActionBtn} ${styles.quoteActionPrimary}`} onClick={async () => { try { const blob = await (await fetch(quoteImage)).blob(); const file = new File([blob], 'geestory-quote.png', { type: 'image/png' }); if ((navigator as any).canShare && (navigator as any).canShare({ files: [file] })) { await (navigator as any).share({ files: [file], title: book.title, text: quoteText }) } else { const a = document.createElement('a'); a.href = quoteImage; a.download = 'geestory-quote.png'; a.click() } } catch {} }}>Share</button>
+            <button type="button" className={styles.quoteActionBtn} onClick={() => { setQuoteImage(null); setQuoteText(''); quoteOpenRef.current = false }}>Close</button>
+          </div>
+        </div>
+      )}
+
+      {edgeFlash === 'left' && <div className={styles.edgeFlashLeft} aria-hidden="true" />}
+      {edgeFlash === 'right' && <div className={styles.edgeFlashRight} aria-hidden="true" />}
+
+      {showHint && chromeVisible && (
+        <div className={styles.hintPill}>
+          Tap Aa for fonts & themes · tap any word for its meaning
+          <button type="button" aria-label="Dismiss hint" onClick={() => { try { localStorage.setItem('geestory-hint-seen', '1') } catch {} setShowHint(false) }}>×</button>
+        </div>
+      )}
 
       {!chromeVisible && (
         <button

@@ -790,3 +790,10 @@ a.chapterItem:hover {
     font-size: 15px;
   }
 }
+
+.markerAside {
+  font-family: var(--font-heading);
+  font-style: italic;
+  color: var(--accent);
+  margin-top: var(--space-3);
+}
