@@ -4,13 +4,70 @@ import { Providers } from "@/components/Providers";
 import { MobileTabBar } from "@/components/MobileTabBar";
 
 export const metadata: Metadata = {
-  title: "Geestory - Read Books in Every Genre for ₦100",
-  description: "Nigeria's all-genre bookstore. Romance, thriller, fantasy, sci-fi, business and more — load your wallet and read for just ₦100 per book.",
+  metadataBase: new URL(process.env.NEXTAUTH_URL || "https://geestory.vercel.app"),
+  title: {
+    default: "Geestory — Read Nigerian Stories in Every Genre",
+    template: "%s | Geestory",
+  },
+  description:
+    "Nigeria's all-genre bookstore — romance, thrillers, fantasy, business and more. First chapters free, then ₦100 a book or ₦100 a chapter on serial stories.",
+  keywords: [
+    "Nigerian books online",
+    "romance novels Nigeria",
+    "thriller books",
+    "fantasy books",
+    "business books Nigeria",
+    "read stories online Nigeria",
+    "Lagos stories",
+    "owambe",
+  ],
+  authors: [{ name: "Geestory" }],
+  creator: "Geestory",
+  publisher: "Geestory",
+  applicationName: "Geestory",
+  openGraph: {
+    siteName: "Geestory",
+    locale: "en_NG",
+    type: "website",
+    url: "/",
+    title: "Geestory — Read Nigerian Stories in Every Genre",
+    description:
+      "Nigeria's all-genre bookstore — romance, thrillers, fantasy, business and more. First chapters free, then ₦100 a book or ₦100 a chapter on serial stories.",
+    images: [
+      {
+        url: "/opengraph-image",
+        width: 1200,
+        height: 630,
+        alt: "Geestory — Nigerian stories in every genre",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Geestory — Read Nigerian Stories in Every Genre",
+    description:
+      "Nigeria's all-genre bookstore — romance, thrillers, fantasy, business and more. First chapters free, then ₦100 a book or ₦100 a chapter on serial stories.",
+    images: ["/opengraph-image"],
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
+  },
+  alternates: {
+    canonical: "/",
+  },
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
+  themeColor: "#4A6B8A",
 };
 
 export default function RootLayout({
@@ -19,7 +76,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en-NG">
       <body>
         <Providers>
           {children}

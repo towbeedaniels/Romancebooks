@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: 'Geestory',
     short_name: 'Geestory',
     description:
-      'Read books in every genre — thrillers, romance, fantasy, sci-fi and more, for ₦100 a book.',
+      'Read books in every genre — thrillers, romance, fantasy, sci-fi and more, for ₦100 a book. Serial stories from ₦100 a chapter — first chapters free.',
     start_url: '/',
     scope: '/',
     display: 'standalone',

@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { sql } from '@/lib/neon'
 
-const BASE_URL = process.env.NEXTAUTH_URL || 'http://localhost:3000'
+const BASE_URL = process.env.NEXTAUTH_URL || 'https://geestory.vercel.app'
 
 type Props = {
   params: Promise<{ id: string }>
@@ -14,7 +14,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       SELECT title, description, "coverImage" FROM "Book" WHERE id = ${id} LIMIT 1
     `
     if (rows.length === 0) {
-      return { title: 'Book Not Found | Geestory' }
+      return { title: 'Book Not Found' }
     }
     const book = rows[0]
     const title = `${book.title} | Geestory`
@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       ? book.description.slice(0, 160)
       : `Read ${book.title} on Geestory.`
     return {
-      title,
+      title: book.title,
       description,
       openGraph: {
         title,
@@ -39,7 +39,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       },
     }
   } catch {
-    return { title: 'Geestory' }
+    return {}
   }
 }
 
