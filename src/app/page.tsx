@@ -120,19 +120,14 @@ export default function HomePage() {
     .filter((b) => (b.tags || []).some((t) => /nigeria|lagos|abuja|enugu|ibadan|kaduna|lekki|calabar/i.test(t)))
     .slice(0, 8)
 
-  const heroCover =
-    books.find((b) => /petrol|second chance/i.test(b.title || ''))?.coverImage || books[0]?.coverImage
-
   return (
     <>
       <Navbar />
       <main>
         <section className={styles.hero}>
-          {heroCover && (
-            <div className={styles.heroBackdrop} aria-hidden="true">
-              <Image src={heroCover} alt="" fill sizes="100vw" priority />
-            </div>
-          )}
+          <div className={styles.heroBackdrop} aria-hidden="true">
+            <Image src="/covers/petrol-and-promises.webp" alt="" fill sizes="100vw" priority />
+          </div>
           <div className={styles.heroGlow} />
           <div className={styles.heroContent}>
             <div className={styles.heroTopRow}>
