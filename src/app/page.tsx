@@ -92,6 +92,8 @@ export default function HomePage() {
     ? books.find((b) => b.id === currentProgress.bookId) || null
     : null
   const continueItems = currentBook ? progress.slice(1) : progress
+  const [crDismissed, setCrDismissed] = useState(false)
+  useEffect(() => { setCrDismissed(false) }, [currentProgress?.entry.updatedAt])
   const quickReads = books.filter((b) => (b.chapters?.length || 0) <= 3).slice(0, 8)
   const nigerianVoices = books
     .filter((b) => (b.tags || []).some((t) => /nigeria|lagos|abuja|enugu|ibadan|kaduna|lekki|calabar/i.test(t)))
@@ -101,63 +103,6 @@ export default function HomePage() {
     <>
       <Navbar />
       <main>
-        {currentBook && currentProgress && (
-          <section className={styles.currentlySection}>
-            <div className={styles.container}>
-              <div className={styles.currentlyCard}>
-                {currentBook.coverImage && (
-                  <Link href={`/books/${currentBook.id}`} className={styles.currentlyCover} aria-label={currentBook.title}>
-                    <Image src={currentBook.coverImage} alt={currentBook.title} fill sizes="64px" />
-                  </Link>
-                )}
-                <div className={styles.currentlyInfo}>
-                  <span className={styles.currentlyEyebrow}>Currently Reading</span>
-                  <h2 className={styles.currentlyTitle}>{currentBook.title}</h2>
-                  <p className={styles.currentlyMeta}>
-                    Chapter {currentProgress.entry.chapterNumber} of{' '}
-                    {currentBook.chapters?.length || currentProgress.entry.chapterNumber}:{' '}
-                    {currentProgress.entry.chapterTitle}
-                  </p>
-                  <div
-                    className={styles.progressTrack}
-                    role="progressbar"
-                    aria-valuemin={0}
-                    aria-valuemax={100}
-                    aria-valuenow={Math.min(
-                      100,
-                      Math.round(
-                        (currentProgress.entry.chapterNumber /
-                          Math.max(1, currentBook.chapters?.length || currentProgress.entry.chapterNumber)) *
-                          100
-                      )
-                    )}
-                    aria-label="Reading progress"
-                  >
-                    <div
-                      className={styles.progressFill}
-                      style={{
-                        width: `${Math.min(
-                          100,
-                          Math.round(
-                            (currentProgress.entry.chapterNumber /
-                              Math.max(1, currentBook.chapters?.length || currentProgress.entry.chapterNumber)) *
-                              100
-                          )
-                        )}%`,
-                      }}
-                    />
-                  </div>
-                </div>
-                <Link
-                  href={`/read/${currentBook.id}?chapter=${currentProgress.entry.chapterNumber}`}
-                  className="btn btn-primary"
-                >
-                  Resume →
-                </Link>
-              </div>
-            </div>
-          </section>
-        )}
         <section className={styles.hero}>
           <div className={styles.heroGlow} />
           <div className={styles.heroContent}>
@@ -478,6 +423,68 @@ export default function HomePage() {
             </Link>
           </div>
         </section>
+
+        {currentBook && currentProgress && !crDismissed && (
+          <aside className={styles.currentlyCard} aria-label="Currently reading">
+            <button
+              type="button"
+              className={styles.currentlyClose}
+              onClick={() => setCrDismissed(true)}
+              aria-label="Dismiss currently reading"
+            >
+              ×
+            </button>
+            {currentBook.coverImage && (
+              <Link href={`/books/${currentBook.id}`} className={styles.currentlyCover} aria-label={currentBook.title}>
+                <Image src={currentBook.coverImage} alt={currentBook.title} fill sizes="64px" />
+              </Link>
+            )}
+            <div className={styles.currentlyInfo}>
+              <span className={styles.currentlyEyebrow}>Currently Reading</span>
+              <h2 className={styles.currentlyTitle}>{currentBook.title}</h2>
+              <p className={styles.currentlyMeta}>
+                Chapter {currentProgress.entry.chapterNumber} of{' '}
+                {currentBook.chapters?.length || currentProgress.entry.chapterNumber}:{' '}
+                {currentProgress.entry.chapterTitle}
+              </p>
+              <div
+                className={styles.progressTrack}
+                role="progressbar"
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={Math.min(
+                  100,
+                  Math.round(
+                    (currentProgress.entry.chapterNumber /
+                      Math.max(1, currentBook.chapters?.length || currentProgress.entry.chapterNumber)) *
+                      100
+                  )
+                )}
+                aria-label="Reading progress"
+              >
+                <div
+                  className={styles.progressFill}
+                  style={{
+                    width: `${Math.min(
+                      100,
+                      Math.round(
+                        (currentProgress.entry.chapterNumber /
+                          Math.max(1, currentBook.chapters?.length || currentProgress.entry.chapterNumber)) *
+                          100
+                      )
+                    )}%`,
+                  }}
+                />
+              </div>
+            </div>
+            <Link
+              href={`/read/${currentBook.id}?chapter=${currentProgress.entry.chapterNumber}`}
+              className="btn btn-primary"
+            >
+              Resume →
+            </Link>
+          </aside>
+        )}
       </main>
 
       <footer className={styles.footer}>
