@@ -1,6 +1,6 @@
 # Geestory
 
-Next.js 14 (App Router) romance-novel store for Nigeria. Postgres on Neon
+Next.js 14 (App Router) all-genre bookstore for Nigeria. Postgres on Neon
 (`@neondatabase/serverless`, `src/lib/neon.ts`), NextAuth credentials auth,
 Opay cashier deposits. Run `npm run dev`; `npm run db:setup` applies
 `neon-schema.sql`; `npm run db:seed` seeds the 12-book sample shelf from

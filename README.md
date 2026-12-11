@@ -1,6 +1,6 @@
-# Geestory - Nigeria's Romance Reading Platform
+# Geestory - Nigeria's All-Genre Bookstore
 
-A micro-transaction based romance novel reading platform where users load wallet balance and read romantic stories for just ₦100 per book.
+A micro-transaction based bookstore for every genre — romance, thriller, mystery, fantasy, sci-fi, business, self-help and more — where users load wallet balance and read for just ₦100 per book.
 
 ## Features
 

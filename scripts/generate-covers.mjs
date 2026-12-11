@@ -29,6 +29,12 @@ const PALETTES = {
   'wedding-planners-dilemma': ['#123524', '#2E7D5B', '#FFFFFF', '#F7CAD9'],
   'letters-from-kaduna': ['#2C1437', '#5E2750', '#FFFFFF', '#E9C46A'],
   'scarred-love-redeemed': ['#22301E', '#556B2F', '#FFFFFF', '#EDE0D4'],
+  'the-last-witness': ['#161616', '#4A0E0E', '#FFFFFF', '#E4572E'],
+  'echoes-of-tomorrow': ['#0D1B4C', '#1E5AA8', '#FFFFFF', '#4CC9F0'],
+  'the-ember-throne': ['#0E2C1E', '#1F6B4A', '#FFFFFF', '#E8B34B'],
+  'death-in-the-bookshop': ['#241016', '#5E2B33', '#FFF6E8', '#E9C46A'],
+  'build-wealth-nigerian-way': ['#0B3D2E', '#12805C', '#FFFFFF', '#F2C14E'],
+  'the-quiet-mind': ['#3E4A3D', '#8A9B84', '#FFFFFF', '#FFF3D6'],
 }
 const FALLBACK = ['#1A1A2E', '#3A3A5E', '#FFFFFF', '#E11B54']
 

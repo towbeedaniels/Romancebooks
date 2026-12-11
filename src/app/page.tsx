@@ -85,6 +85,8 @@ export default function HomePage() {
     setProgress(loadReadingProgress())
   }, [])
 
+  const allGenres = Array.from(new Set(books.map((b) => b.genre).filter(Boolean))) as string[]
+
   return (
     <>
       <Navbar />
@@ -94,17 +96,18 @@ export default function HomePage() {
           <div className={styles.heroContent}>
             <div className={styles.heroTag}>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+                <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+                <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
               </svg>
-              Nigeria&apos;s Favorite Romance Platform
+              Stories for Every Mood · All Genres in One Place
             </div>
             <h1 className={styles.heroTitle}>
               Your Next Favorite<br />
-              <span className={styles.heroAccent}>Romance Story</span>
+              <span className={styles.heroAccent}>Great Story</span>
             </h1>
             <p className={styles.heroSubtitle}>
-              Dive into captivating romance novels for just ₦100. 
-              Load your wallet and start reading instantly. No subscriptions, just pure storytelling.
+              Thrillers, romance, fantasy, sci-fi, business and more — captivating stories for just ₦100.
+              No monthly subscription — load your wallet, pay once per book, and start reading instantly.
             </p>
             <div className={styles.heroCta}>
               <Link href="/auth" className="btn btn-primary btn-lg">
@@ -173,7 +176,7 @@ export default function HomePage() {
                   </svg>
                 </div>
                 <h3>Curated Collections</h3>
-                <p>Discover handpicked romance stories from popular authors. New books added weekly to keep you engaged.</p>
+                <p>Discover handpicked stories in every genre — from pulse-pounding thrillers to practical money guides. New books added weekly to keep you engaged.</p>
               </div>
               <div className={styles.feature}>
                 <div className={styles.featureIcon}>
@@ -188,6 +191,26 @@ export default function HomePage() {
             </div>
           </div>
         </section>
+
+        {allGenres.length > 0 && (
+          <section className={styles.books}>
+            <div className={styles.container}>
+              <div className={styles.sectionHeader}>
+                <h2 className={styles.sectionTitle}>Browse by Genre</h2>
+                <p className={styles.sectionSubtitle}>
+                  Romance, thrillers, fantasy, business — pick your mood
+                </p>
+              </div>
+              <div className={styles.genreRow}>
+                {allGenres.map((g) => (
+                  <Link key={g} href={`/books?genre=${encodeURIComponent(g)}`} className={styles.genreChip}>
+                    {g}
+                  </Link>
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
 
         {progress.length > 0 && (
           <section className={styles.books}>
@@ -226,7 +249,7 @@ export default function HomePage() {
             <div className={styles.sectionHeader}>
               <h2 className={styles.sectionTitle}>Featured Books</h2>
               <p className={styles.sectionSubtitle}>
-                Explore our collection of captivating romance stories
+                Explore books in every genre — romance, thrillers, fantasy, business and more
               </p>
             </div>
             
@@ -313,7 +336,7 @@ export default function HomePage() {
           <div className={styles.container} style={{ textAlign: 'center' }}>
             <h2 style={{ color: 'white', marginBottom: 'var(--space-4)' }}>Ready to Start Reading?</h2>
             <p style={{ color: 'var(--text-tertiary)', marginBottom: 'var(--space-8)' }}>
-              Join thousands of romance lovers in Nigeria
+              Join thousands of readers across Nigeria
             </p>
             <Link href="/auth" className="btn btn-primary btn-lg">
               Create Free Account

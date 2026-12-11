@@ -737,3 +737,25 @@
     font-size: var(--text-sm);
   }
 }
+
+.genreRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  justify-content: center;
+}
+
+.genreChip {
+  padding: var(--space-2) var(--space-5);
+  border: 1px solid var(--primary);
+  color: var(--primary);
+  border-radius: var(--radius-full);
+  font-weight: 600;
+  font-size: var(--text-sm);
+  transition: all var(--transition-fast);
+}
+
+.genreChip:hover {
+  background: var(--primary);
+  color: var(--white);
+}

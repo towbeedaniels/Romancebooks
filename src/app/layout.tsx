@@ -4,8 +4,8 @@ import { Providers } from "@/components/Providers";
 import { MobileTabBar } from "@/components/MobileTabBar";
 
 export const metadata: Metadata = {
-  title: "Geestory - Read Romance Novels for ₦100",
-  description: "Nigeria's premier romance novel reading platform. Load your wallet and read romantic stories for just ₦100.",
+  title: "Geestory - Read Books in Every Genre for ₦100",
+  description: "Nigeria's all-genre bookstore. Romance, thriller, fantasy, sci-fi, business and more — load your wallet and read for just ₦100 per book.",
 };
 
 export const viewport: Viewport = {

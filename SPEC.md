@@ -1,11 +1,11 @@
-# Geestory - Nigeria's Romance Reading Platform
+# Geestory - Nigeria's All-Genre Bookstore
 
 ## 1. Project Overview
 
 **Project Name:** Geestory  
 **Type:** Web Application (Reading Platform)  
-**Core Functionality:** A micro-transaction based romance novel reading platform where users load wallet balance (₦100 per book) and read romantic stories.  
-**Target Users:** Romance novel enthusiasts in Nigeria looking for affordable digital reading.
+**Core Functionality:** A micro-transaction based bookstore where users load wallet balance (₦100 per book) and read stories in every genre — romance, thriller, fantasy, sci-fi, business, self-help and more.  
+**Target Users:** Book lovers in Nigeria looking for affordable digital reading across every genre.
 
 ---
 

@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { signIn } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
@@ -27,6 +27,20 @@ export default function AuthPage() {
   })
   const [registerLoading, setRegisterLoading] = useState(false)
   const [registerError, setRegisterError] = useState('')
+
+  // Social providers actually configured on the server (their buttons stay
+  // hidden until GOOGLE_*/FACEBOOK_* credentials exist in .env.local).
+  const [oauthProviders, setOauthProviders] = useState<string[]>([])
+  useEffect(() => {
+    fetch('/api/auth/providers')
+      .then((res) => res.json())
+      .then((data) => {
+        if (data && typeof data === 'object') {
+          setOauthProviders(Object.keys(data).filter((id) => id === 'google' || id === 'facebook'))
+        }
+      })
+      .catch(() => {})
+  }, [])
   const [usernameStatus, setUsernameStatus] = useState<'idle' | 'checking' | 'available' | 'taken'>('idle')
   const [usernameSuggestions, setUsernameSuggestions] = useState<string[]>([])
 
@@ -182,10 +196,40 @@ export default function AuthPage() {
                 </h1>
                 <p className={styles.subtitle}>
                   {isRegister 
-                    ? 'Join thousands of romance readers' 
+                    ? 'Join thousands of readers across Nigeria' 
                     : 'Sign in to continue reading'}
                 </p>
               </div>
+
+              {oauthProviders.length > 0 && (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 20 }}>
+                  {oauthProviders.includes('google') && (
+                    <button
+                      type="button"
+                      onClick={() => signIn('google', { callbackUrl: '/dashboard' })}
+                      style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, height: 46, borderRadius: 12, border: '1px solid var(--border)', background: 'var(--surface)', fontWeight: 600, fontSize: 15, cursor: 'pointer', color: 'var(--text-primary)' }}
+                    >
+                      <span style={{ fontWeight: 800, color: '#EA4335', fontSize: 18 }}>G</span>
+                      Continue with Google
+                    </button>
+                  )}
+                  {oauthProviders.includes('facebook') && (
+                    <button
+                      type="button"
+                      onClick={() => signIn('facebook', { callbackUrl: '/dashboard' })}
+                      style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, height: 46, borderRadius: 12, border: '1px solid var(--border)', background: 'var(--surface)', fontWeight: 600, fontSize: 15, cursor: 'pointer', color: 'var(--text-primary)' }}
+                    >
+                      <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 20, height: 20, borderRadius: 6, background: '#1877F2', color: '#fff', fontWeight: 800, fontSize: 14 }}>f</span>
+                      Continue with Facebook
+                    </button>
+                  )}
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 12, color: 'var(--text-tertiary)', fontSize: 13, marginTop: 2 }}>
+                    <span style={{ flex: 1, height: 1, background: 'var(--border)' }} />
+                    or with email
+                    <span style={{ flex: 1, height: 1, background: 'var(--border)' }} />
+                  </div>
+                </div>
+              )}
 
               {isRegister ? (
                 <form className={styles.form} onSubmit={handleRegister}>
@@ -484,7 +528,7 @@ export default function AuthPage() {
                 <>
                   <h2 className={styles.overlayTitle}>New Here?</h2>
                   <p className={styles.overlayText}>
-                    Create an account to discover amazing romance stories and start your reading journey.
+                    Create an account to discover amazing stories in every genre and start your reading journey.
                   </p>
                   <button 
                     type="button"

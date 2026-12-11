@@ -4,7 +4,7 @@ import styles from "./admin.module.css";
 
 export const metadata: Metadata = {
   title: "Admin Panel - Geestory",
-  description: "Admin panel for managing romance books",
+  description: "Admin panel for managing books and sales",
 };
 
 export default function AdminLayout({

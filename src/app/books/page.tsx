@@ -60,10 +60,14 @@ export default function BooksPage() {
   const [freeOnly, setFreeOnly] = useState(false)
   const [selectedTag, setSelectedTag] = useState('all')
 
-  // Deep link: /books?tag=Enemies%20to%20Lovers (from book detail chips)
+  // Deep links: /books?tag=Enemies%20to%20Lovers (book detail chips)
+  // and /books?genre=Thriller (home genre shelf)
   useEffect(() => {
-    const tag = new URLSearchParams(window.location.search).get('tag')
+    const params = new URLSearchParams(window.location.search)
+    const tag = params.get('tag')
     if (tag) setSelectedTag(tag)
+    const genreParam = params.get('genre')
+    if (genreParam) setGenre(genreParam)
   }, [])
 
   useEffect(() => {

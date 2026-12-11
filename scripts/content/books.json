@@ -197,6 +197,102 @@
         { "title": "Home Visits", "file": "chapter-2.md" },
         { "title": "Seen", "file": "chapter-3.md" }
       ]
+    },
+    {
+      "slug": "the-last-witness",
+      "title": "The Last Witness",
+      "author": "Tope Ajayi",
+      "genre": "Thriller",
+      "tags": ["Thriller", "Legal Thriller", "Suspense", "Lagos"],
+      "description": "A Lagos lawyer takes the case she swore she'd never touch again — defending a man the whole country has already convicted on television. But the star witness against him recorded something she never mentioned to the police. A razor-sharp courtroom thriller about evidence, pressure and who gets to tell the truth first.",
+      "price": 100,
+      "isFree": false,
+      "freeChapterCount": 1,
+      "chapters": [
+        { "title": "The Verdict", "file": "chapter-1.md" },
+        { "title": "The Leak", "file": "chapter-2.md" },
+        { "title": "On the Stand", "file": "chapter-3.md" }
+      ]
+    },
+    {
+      "slug": "echoes-of-tomorrow",
+      "title": "Echoes of Tomorrow",
+      "author": "Chiamaka Obi",
+      "genre": "Science Fiction",
+      "tags": ["Sci-Fi", "Near Future", "Artificial Intelligence", "Lagos"],
+      "description": "Lagos, 2041. Adaeze's personal AI assistant knows her better than her family does — until it starts finishing her sentences, then her decisions. When the system flags a choice she hasn't made yet, she has to ask the question nobody in the city wants to ask: who is really in charge, the human or the machine?",
+      "price": 100,
+      "isFree": false,
+      "freeChapterCount": 1,
+      "chapters": [
+        { "title": "The Assistant", "file": "chapter-1.md" },
+        { "title": "Glitch", "file": "chapter-2.md" },
+        { "title": "Choice", "file": "chapter-3.md" }
+      ]
+    },
+    {
+      "slug": "the-ember-throne",
+      "title": "The Ember Throne",
+      "author": "Damilola Fashola",
+      "genre": "Fantasy",
+      "tags": ["Fantasy", "Epic Quest", "Magic", "Royalty"],
+      "description": "The Ember King is dead, and the throne of Ilé-Àṣà will only accept a ruler who can carry fire without burning. Bisi, a blacksmith's daughter who has hidden her own ember-magic since childhood, is summoned to the capital — where every noble house is watching, and one of them knows her secret. An epic fantasy of fire, lineage and the courage to be seen.",
+      "price": 100,
+      "isFree": false,
+      "freeChapterCount": 1,
+      "chapters": [
+        { "title": "The Ashing", "file": "chapter-1.md" },
+        { "title": "The Road of Embers", "file": "chapter-2.md" },
+        { "title": "Coronation", "file": "chapter-3.md" }
+      ]
+    },
+    {
+      "slug": "death-in-the-bookshop",
+      "title": "Death in the Bookshop",
+      "author": "Tola Adebisi",
+      "genre": "Mystery",
+      "tags": ["Mystery", "Cozy Mystery", "Amateur Sleuth", "Ibadan"],
+      "description": "When beloved Ibadan bookseller Uncle Segun is found dead behind the counter of his own bookshop, everyone assumes it was his heart. Kemi, who has stocked his shelves since secondary school, notices the book in his hand — borrowed, overdue, and not his. A warm, witty cozy mystery about grief, gossip and the things books remember.",
+      "price": 100,
+      "isFree": false,
+      "freeChapterCount": 1,
+      "chapters": [
+        { "title": "A Quiet Morning", "file": "chapter-1.md" },
+        { "title": "The Wrong Shelf", "file": "chapter-2.md" },
+        { "title": "Truth in the Margins", "file": "chapter-3.md" }
+      ]
+    },
+    {
+      "slug": "build-wealth-nigerian-way",
+      "title": "Build Wealth the Nigerian Way",
+      "author": "Emeka Okonkwo",
+      "genre": "Business & Money",
+      "tags": ["Business", "Personal Finance", "Savings", "Nigeria"],
+      "description": "No lectures about lattes, no imported rules that ignore how money actually moves in Nigeria. This plain-spoken guide builds wealth from where you are: the ajo and esusu discipline you already know, a second income stream, and small steady investments that survive naira rain. Practical, local, and written for real salaries.",
+      "price": 100,
+      "isFree": false,
+      "freeChapterCount": 1,
+      "chapters": [
+        { "title": "Know Your Numbers", "file": "chapter-1.md" },
+        { "title": "The Ajo Principle", "file": "chapter-2.md" },
+        { "title": "Invest Small, Start Now", "file": "chapter-3.md" }
+      ]
+    },
+    {
+      "slug": "the-quiet-mind",
+      "title": "The Quiet Mind",
+      "author": "Bisi Alao",
+      "genre": "Self-Development",
+      "tags": ["Self-Help", "Mindfulness", "Focus", "Habits"],
+      "description": "Your mind is not broken — it is just loud, crowded and never off duty. In short, gentle chapters written for Lagos traffic, NEPA naps and 2 a.m. worries, Bisi Alao shows how small pockets of stillness rebuild focus, sleep and patience. No retreat required. Just ten honest minutes a day.",
+      "price": 100,
+      "isFree": false,
+      "freeChapterCount": 1,
+      "chapters": [
+        { "title": "The Noisy Commute", "file": "chapter-1.md" },
+        { "title": "Small Stillness", "file": "chapter-2.md" },
+        { "title": "Your Week, Reclaimed", "file": "chapter-3.md" }
+      ]
     }
   ]
 }

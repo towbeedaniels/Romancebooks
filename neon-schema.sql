@@ -9,12 +9,15 @@ CREATE TABLE IF NOT EXISTS "User" (
   id TEXT PRIMARY KEY DEFAULT gen_random_uuid()::text,
   email TEXT NOT NULL UNIQUE,
   name TEXT,
-  password TEXT NOT NULL,
+  password TEXT,
   role TEXT NOT NULL DEFAULT 'USER' CHECK (role IN ('USER', 'ADMIN')),
   "walletBalance" DOUBLE PRECISION NOT NULL DEFAULT 0,
   "createdAt" TIMESTAMPTZ NOT NULL DEFAULT now(),
   "updatedAt" TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+
+-- Social-login accounts (Google/Facebook) have no password
+ALTER TABLE "User" ALTER COLUMN password DROP NOT NULL;
 
 CREATE TABLE IF NOT EXISTS "Book" (
   id TEXT PRIMARY KEY DEFAULT gen_random_uuid()::text,
