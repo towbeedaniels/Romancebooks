@@ -471,7 +471,8 @@
 
   .input {
     padding: var(--space-3);
-    padding-left: var(--space-10);
+    padding-left: 44px;
+    padding-right: var(--space-10);
     font-size: var(--text-sm);
   }
 
@@ -482,11 +483,14 @@
 
   .inputWrapper {
     flex-direction: column;
+    position: relative;
   }
 
   .passwordToggle {
-    position: static;
-    transform: none;
+    position: absolute;
+    right: var(--space-3);
+    top: 50%;
+    transform: translateY(-50%);
     padding: var(--space-2);
   }
 
@@ -540,7 +544,8 @@
 
   .input {
     padding: var(--space-3);
-    padding-left: var(--space-9);
+    padding-left: 40px;
+    padding-right: var(--space-9);
   }
 
   .inputIcon {

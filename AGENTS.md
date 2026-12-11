@@ -85,4 +85,12 @@ Recorded from code as of the Neon migration; do not invent new values.
 - No coins/gamification/streaks; chrome stays quiet so covers lead.
 - No user EPUB uploads yet (planned paid feature, deliberately deferred).
 
-_Captured by opencode from 71e8a3b on 2026-12-11._
+### Offline, PWA & progress
+- PWA: manifest at `/manifest.webmanifest` (`src/app/manifest.ts`) + Serwist service worker (`src/sw.ts` → `public/sw.js`, prod-only via `next.config.mjs` withSerwistInit disabled in development); runtime CacheFirst for `/covers/` and Google Fonts.
+- Offline library: Dexie/IndexedDB (`geestory-offline`, `src/lib/offline.ts`) via detail-page "Save offline" — stores readable chapters only for unpaid books (free previews); reader falls back to the cache when the API is unreachable; home shows a "Downloaded" shelf.
+- Progress sync: `ReadingProgress` on Neon (chapterNumber, paragraph anchor, percent, maxChapterReached, readThrough) via debounced PUT (800ms) from the reader when signed in; localStorage stays the instant layer. `readThrough` (set at ≥90% scroll) drives ✓ Read / Continue / Finished badges on detail, books list, and home.
+- New-chapter notifications: `GET /api/notifications` returns readable chapters beyond `maxChapterReached`; navbar bell shows the total as a badge with a dropdown. No web-push yet.
+- Gist gating: chapter gist requires the same access as reading the chapter AND `number <= max(maxChapterReached, 1)` for purchased books (free/preview always allowed).
+- Viewport notes: sticky navbar 72px desktop / 64px mobile; MobileTabBar below 768px; books filter bar sticky at top 72/64px; detail sticky buy bar sits above the tab bar at `bottom: calc(64px + safe-area)`; auth inputs keep the password eye toggle inside the field at ≤768px with 44px/40px left padding for icons.
+
+_Captured by opencode from 5853a54 on 2026-12-11._

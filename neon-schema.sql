@@ -96,3 +96,21 @@ CREATE INDEX IF NOT EXISTS "Chapter_bookId_idx" ON "Chapter" ("bookId");
 CREATE INDEX IF NOT EXISTS "Purchase_userId_idx" ON "Purchase" ("userId");
 CREATE INDEX IF NOT EXISTS "Purchase_bookId_idx" ON "Purchase" ("bookId");
 CREATE INDEX IF NOT EXISTS "WalletTransaction_userId_idx" ON "WalletTransaction" ("userId");
+
+-- Cross-device reading progress + spoiler gating: anchor is a paragraph
+-- index within the chapter; maxChapterReached gates gist rooms.
+CREATE TABLE IF NOT EXISTS "ReadingProgress" (
+  id TEXT PRIMARY KEY DEFAULT gen_random_uuid()::text,
+  "userId" TEXT NOT NULL REFERENCES "User"(id) ON DELETE CASCADE,
+  "bookId" TEXT NOT NULL REFERENCES "Book"(id) ON DELETE CASCADE,
+  "chapterNumber" INTEGER NOT NULL,
+  anchor INTEGER NOT NULL DEFAULT 0,
+  percent DOUBLE PRECISION NOT NULL DEFAULT 0,
+  "maxChapterReached" INTEGER NOT NULL DEFAULT 0,
+  "createdAt" TIMESTAMPTZ NOT NULL DEFAULT now(),
+  "updatedAt" TIMESTAMPTZ NOT NULL DEFAULT now(),
+  UNIQUE ("userId", "bookId")
+);
+CREATE INDEX IF NOT EXISTS "ReadingProgress_userId_idx" ON "ReadingProgress" ("userId");
+ALTER TABLE "ReadingProgress" ADD COLUMN IF NOT EXISTS "maxChapterReached" INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE "ReadingProgress" ADD COLUMN IF NOT EXISTS "readThrough" INTEGER NOT NULL DEFAULT 0;

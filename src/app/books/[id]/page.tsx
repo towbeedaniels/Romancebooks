@@ -65,6 +65,27 @@ export default function BookPage() {
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('asc')
   const [progressChapter, setProgressChapter] = useState<number | null>(null)
   const [recs, setRecs] = useState<RecBook[]>([])
+  const [progressByBook, setProgressByBook] = useState<Record<string, any>>({})
+  const [savedInfo, setSavedInfo] = useState<{ chapters: number; bytes: number } | null>(null)
+  const [savingOffline, setSavingOffline] = useState(false)
+
+  useEffect(() => {
+    if (!(session?.user as any)?.id) return
+    fetch('/api/progress')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (d?.progress) setProgressByBook(Object.fromEntries(d.progress.map((r: any) => [r.bookId, r])))
+      })
+      .catch(() => {})
+  }, [session])
+
+  useEffect(() => {
+    if (!book?.id) return
+    import('@/lib/offline')
+      .then((m) => m.offlineBookInfo(book.id))
+      .then(setSavedInfo)
+      .catch(() => {})
+  }, [book?.id])
 
   useEffect(() => {
     setLoading(true)
@@ -209,9 +230,15 @@ export default function BookPage() {
       ? progressChapter
       : null
 
+  const prog = book ? progressByBook[book.id] : null
+  const finished =
+    !!prog && chapters.length > 0 && (prog.readThrough || 0) >= chapters.length
+
   const primaryLabel = purchasing
     ? 'Processing…'
-    : canAccess
+    : finished
+      ? 'Read again'
+      : canAccess
       ? continueTarget
         ? `Continue · Chapter ${continueTarget}`
         : book.hasPurchased || book.isFree
@@ -223,7 +250,13 @@ export default function BookPage() {
 
   const primaryAction = () => {
     if (canAccess) {
-      router.push(continueTarget ? `/read/${id}?chapter=${continueTarget}` : `/read/${id}`)
+      router.push(
+        finished
+          ? `/read/${id}?chapter=1`
+          : continueTarget
+            ? `/read/${id}?chapter=${continueTarget}`
+            : `/read/${id}`
+      )
     } else {
       handlePurchase()
     }
@@ -375,6 +408,36 @@ export default function BookPage() {
                     Chapters
                   </a>
                 </div>
+                <div style={{ marginTop: 12 }}>
+                  <button
+                    type="button"
+                    className="btn btn-outline"
+                    disabled={savingOffline}
+                    onClick={async () => {
+                      setSavingOffline(true)
+                      try {
+                        const m = await import('@/lib/offline')
+                        if (savedInfo) {
+                          await m.deleteOfflineBook(book.id)
+                          setSavedInfo(null)
+                        } else {
+                          await m.saveBookOffline(book.id)
+                          setSavedInfo(await m.offlineBookInfo(book.id))
+                        }
+                      } catch (e: any) {
+                        setError(e?.message || 'Could not save offline')
+                      } finally {
+                        setSavingOffline(false)
+                      }
+                    }}
+                  >
+                    {savingOffline
+                      ? 'Saving…'
+                      : savedInfo
+                        ? `Downloaded ✓ · ~${Math.max(1, Math.round(savedInfo.bytes / 1024))} KB · ${savedInfo.chapters} chapters on this device`
+                        : 'Save offline'}
+                  </button>
+                </div>
               </div>
             </div>
           </div>
@@ -422,9 +485,21 @@ export default function BookPage() {
                           )}
                         </span>
                       </span>
-                      {chapter.number === maxChapter && chapters.length > 1 && (
-                        <span className={styles.newPill}>New</span>
+                      {prog && chapter.number <= (prog.readThrough || 0) && (
+                        <span className={styles.newPill}>✓ Read</span>
                       )}
+                      {prog &&
+                        chapter.number === chapters.length &&
+                        prog.maxChapterReached >= 1 &&
+                        chapter.number > prog.maxChapterReached && (
+                          <span className={styles.newPill}>New chapter</span>
+                        )}
+                      {prog &&
+                        chapter.number === prog.chapterNumber &&
+                        chapter.number > (prog.readThrough || 0) &&
+                        chapter.number <= (prog.maxChapterReached || 0) && (
+                          <span className={styles.previewTag}>Continue</span>
+                        )}
                       {readable ? (
                         <span className={styles.readLink}>Read →</span>
                       ) : (

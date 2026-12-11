@@ -623,6 +623,25 @@ a.chapterItem:hover {
 
 /* ---------- Responsive ---------- */
 
+@media (max-width: 1024px) {
+  .cover {
+    width: 176px;
+  }
+
+  .skelCover {
+    width: 176px;
+  }
+
+  .heroCard {
+    gap: 22px;
+    padding: 24px;
+  }
+
+  .title {
+    font-size: clamp(26px, 3.4vw, 34px);
+  }
+}
+
 @media (max-width: 768px) {
   .main {
     padding-bottom: 176px;

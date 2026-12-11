@@ -9,12 +9,14 @@ if (!process.env.DATABASE_URL) {
 const sql = neon(process.env.DATABASE_URL)
 const schema = await readFile(new URL('../neon-schema.sql', import.meta.url), 'utf8')
 
-const statements = schema
+// Strip full-line SQL comments BEFORE splitting: comments may contain
+// semicolons (e.g. "gating: anchor …; maxChapterReached …") which would
+// otherwise split a comment into a bogus statement fragment.
+const schemaNoComments = schema.replace(/^--.*$/gm, '')
+
+const statements = schemaNoComments
   .split(';')
   .map((s) => s.trim())
-  .filter(Boolean)
-  // Strip leading SQL comments from each chunk so they don't trip the parser
-  .map((s) => s.replace(/^--[^\n]*\n/gm, '').trim())
   .filter(Boolean)
 
 for (const statement of statements) {

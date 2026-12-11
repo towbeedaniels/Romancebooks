@@ -59,6 +59,7 @@ export default function BooksPage() {
   const [sort, setSort] = useState<SortKey>('newest')
   const [freeOnly, setFreeOnly] = useState(false)
   const [selectedTag, setSelectedTag] = useState('all')
+  const [progressByBook, setProgressByBook] = useState<Record<string, any>>({})
 
   // Deep links: /books?tag=Enemies%20to%20Lovers (book detail chips)
   // and /books?genre=Thriller (home genre shelf)
@@ -73,9 +74,10 @@ export default function BooksPage() {
   useEffect(() => {
     const fetchBooks = async () => {
       try {
-        const [booksRes, purchasesRes] = await Promise.all([
+        const [booksRes, purchasesRes, progressRes] = await Promise.all([
           fetch('/api/books?published=true'),
-          session ? fetch('/api/purchases') : Promise.resolve(null)
+          session ? fetch('/api/purchases') : Promise.resolve(null),
+          session ? fetch('/api/progress') : Promise.resolve(null)
         ])
 
         if (!booksRes.ok) throw new Error('Failed to load books')
@@ -86,6 +88,13 @@ export default function BooksPage() {
           const purchasesData = await purchasesRes.json()
           purchasedIds = (purchasesData || []).map((p: any) => p.book?.id || p.bookId).filter(Boolean)
         }
+
+        let progressRows: any[] = []
+        if (progressRes && progressRes.ok) {
+          const pd = await progressRes.json()
+          progressRows = pd.progress || []
+        }
+        setProgressByBook(Object.fromEntries(progressRows.map((r: any) => [r.bookId, r])))
 
         const booksWithStatus = booksData.map((book: Book) => ({
           ...book,
@@ -151,7 +160,7 @@ export default function BooksPage() {
         <div className={styles.container}>
           <h1 className={styles.title}>Browse Books</h1>
           <p className={styles.subtitle}>
-            Discover romantic stories waiting for you
+            Discover stories waiting for you — every genre, ₦100 a book
           </p>
 
           <div style={toolbarStyle} role="search" className={styles.filterBar}>
@@ -255,6 +264,11 @@ export default function BooksPage() {
                     {book.tags && book.tags.length > 0 && (
                       <p className={styles.bookTags}>{book.tags.slice(0, 3).join(' · ')}</p>
                     )}
+                    {progressByBook[book.id] && (progressByBook[book.id].readThrough || 0) > 0 && (progressByBook[book.id].readThrough || 0) >= (book.chapters?.length || 0) && (book.chapters?.length || 0) > 0 ? (
+                      <span style={{ display: 'inline-block', marginTop: 6, padding: '2px 8px', borderRadius: 999, background: 'var(--primary-50)', color: 'var(--primary)', fontSize: 'var(--text-xs)', fontWeight: 600 }}>Finished ✓</span>
+                    ) : progressByBook[book.id] && ((progressByBook[book.id].readThrough || 0) > 0 || progressByBook[book.id].chapterNumber > 1) ? (
+                      <span style={{ display: 'inline-block', marginTop: 6, padding: '2px 8px', borderRadius: 999, background: 'var(--primary-50)', color: 'var(--primary)', fontSize: 'var(--text-xs)', fontWeight: 600 }}>Continue · Ch {progressByBook[book.id].chapterNumber} of {book.chapters?.length || 0}</span>
+                    ) : null}
                     <p className={styles.bookDesc}>{book.description}</p>
                     <div className={styles.meta}>
                       <span className={styles.price}>

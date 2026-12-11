@@ -144,13 +144,40 @@ export default function ReadPage() {
   // Reading is allowed anonymously for free/preview chapters — the book API
   // returns locked chapters with content: null, which we render as a paywall.
   useEffect(() => {
-    fetch(`/api/books/${bookId}`)
-      .then((res) => res.json())
-      .then((data) => {
+    ;(async () => {
+      try {
+        const res = await fetch(`/api/books/${bookId}`)
+        if (!res.ok) throw new Error('bad')
+        const data = await res.json()
         if (data && data.id) setBook({ ...data, chapters: data.chapters || [] })
-      })
-      .catch(() => setBook(null))
-      .finally(() => setLoading(false))
+      } catch {
+        try {
+          const { getOfflineBook } = await import('@/lib/offline')
+          const off = await getOfflineBook(bookId)
+          if (off)
+            setBook({
+              id: off.book.id,
+              title: off.book.title,
+              author: off.book.author,
+              price: 0,
+              isFree: true,
+              freeChapterCount: off.chapters.length,
+              hasPurchased: true,
+              chapters: off.chapters.map((c) => ({
+                id: c.chapterId,
+                number: c.number,
+                title: c.title,
+                content: c.content,
+                locked: false,
+                wordCount: c.wordCount,
+                readMinutes: c.readMinutes,
+              })),
+            } as any)
+        } catch {}
+      } finally {
+        setLoading(false)
+      }
+    })()
   }, [bookId, session])
 
   // Restore reading preferences (device-local), migrating the legacy
@@ -281,6 +308,36 @@ export default function ReadPage() {
     document.addEventListener('selectionchange', onSelectionChange)
     return () => document.removeEventListener('selectionchange', onSelectionChange)
   }, [])
+
+  // Sync reading progress to the server (cross-device, gist gating)
+  useEffect(() => {
+    if (!(session?.user as any)?.id || !chapter?.content) return
+    const timer = setTimeout(() => {
+      let anchor = 0
+      const paras = articleRef.current?.querySelectorAll('p')
+      if (paras) {
+        for (let i = 0; i < paras.length; i++) {
+          const el = paras[i] as HTMLElement
+          if (el.offsetTop + el.offsetHeight > window.scrollY + 150) {
+            anchor = i
+            break
+          }
+        }
+      }
+      fetch('/api/progress', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          bookId,
+          chapterNumber: chapter.number,
+          anchor,
+          percent: scrollPct,
+          readThrough: scrollPct >= 90 ? chapter.number : 0,
+        }),
+      }).catch(() => {})
+    }, 800)
+    return () => clearTimeout(timer)
+  }, [session, chapter?.id, scrollPct])
 
   const handlePrevChapter = () => {
     if (!chapter || !book) return

@@ -11,6 +11,22 @@ export function Navbar() {
   const [showDropdown, setShowDropdown] = useState(false)
   const [showMobileMenu, setShowMobileMenu] = useState(false)
   const dropdownRef = useRef<HTMLDivElement>(null)
+  const [notifItems, setNotifItems] = useState<any[]>([])
+  const [totalNew, setTotalNew] = useState(0)
+  const [showBell, setShowBell] = useState(false)
+
+  useEffect(() => {
+    if (!(session?.user as any)?.id) return
+    fetch('/api/notifications')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (d) {
+          setNotifItems(d.notifications || [])
+          setTotalNew(d.totalNewChapters || 0)
+        }
+      })
+      .catch(() => {})
+  }, [session])
 
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > 10)
@@ -64,7 +80,7 @@ export function Navbar() {
             <span className={styles.loading}>Loading...</span>
           ) : session ? (
             <>
-              <Link href="/dashboard" className={styles.wallet}>
+              <div className={styles.bellWrap}><button type="button" className={styles.bellBtn} aria-label="New chapters" onClick={()=>setShowBell(v=>!v)}>🔔{totalNew>0 && <span className={styles.bellBadge}>{totalNew}</span>}</button>{showBell && (<div className={styles.bellPanel}>{notifItems.length===0 ? <p className={styles.bellEmpty}>No new chapters right now. We’ll let you know when your books update.</p> : notifItems.map((n:any)=>(<Link key={n.bookId} href={`/read/${n.bookId}?chapter=${n.latestNumber}`} className={styles.bellItem} onClick={()=>setShowBell(false)}><strong>{n.count} new chapter{n.count===1?'':'s'}</strong> in {n.title}</Link>))}</div>)}</div><Link href="/dashboard" className={styles.wallet}>
                 <span className={styles.walletIcon}>&#128181;</span>
                 <span className={styles.walletBalance}>
                   {Number((session.user as any)?.walletBalance || 0).toFixed(0)}

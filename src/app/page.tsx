@@ -73,6 +73,8 @@ export default function HomePage() {
   const [books, setBooks] = useState<Book[]>([])
   const [loading, setLoading] = useState(true)
   const [progress, setProgress] = useState<{ bookId: string; entry: ReadingProgressEntry }[]>([])
+  const [progressByBook, setProgressByBook] = useState<Record<string, any>>({})
+  const [downloadedBooks, setDownloadedBooks] = useState<any[]>([])
 
   useEffect(() => {
     getBooks(session).then(data => {
@@ -83,6 +85,23 @@ export default function HomePage() {
 
   useEffect(() => {
     setProgress(loadReadingProgress())
+  }, [])
+
+  useEffect(() => {
+    if (!(session?.user as any)?.id) return
+    fetch('/api/progress')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (d?.progress) setProgressByBook(Object.fromEntries(d.progress.map((r: any) => [r.bookId, r])))
+      })
+      .catch(() => {})
+  }, [session])
+
+  useEffect(() => {
+    import('@/lib/offline')
+      .then((m) => m.listOfflineBooks())
+      .then(setDownloadedBooks)
+      .catch(() => {})
   }, [])
 
   const allGenres = Array.from(new Set(books.map((b) => b.genre).filter(Boolean))) as string[]
@@ -324,6 +343,41 @@ export default function HomePage() {
           </section>
         )}
 
+        {downloadedBooks.length > 0 && (
+          <section className={styles.books}>
+            <div className={styles.container}>
+              <div className={styles.sectionHeader}>
+                <h2 className={styles.sectionTitle}>Downloaded</h2>
+                <p className={styles.sectionSubtitle}>Saved on this device — read anytime, even without data</p>
+              </div>
+              <div className={styles.shelfRow}>
+                {downloadedBooks.map((b: any) => (
+                  <div key={b.id} className={styles.shelfCard}>
+                    <Link href={`/read/${b.id}`}>
+                      <div className={styles.shelfCover}>
+                        {b.coverImage ? <Image src={b.coverImage} alt={b.title} fill sizes="132px" /> : null}
+                      </div>
+                      <h3 className={styles.shelfTitle}>{b.title}</h3>
+                      <p className={styles.shelfMeta}>{b.author}</p>
+                    </Link>
+                    <button
+                      type="button"
+                      className="btn btn-outline btn-sm"
+                      onClick={async () => {
+                        const m = await import('@/lib/offline')
+                        await m.deleteOfflineBook(b.id)
+                        setDownloadedBooks((prev) => prev.filter((x) => x.id !== b.id))
+                      }}
+                    >
+                      Remove
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
+
         <section className={styles.books}>
           <div className={styles.container}>
             <div className={styles.sectionHeader}>
@@ -373,6 +427,11 @@ export default function HomePage() {
                     <div className={styles.bookInfo}>
                       <h3 className={styles.bookTitle}>{book.title}</h3>
                       <p className={styles.bookAuthor}>by {book.author}</p>
+                      {progressByBook[book.id] && (progressByBook[book.id].readThrough || 0) > 0 && (progressByBook[book.id].readThrough || 0) >= (book.chapters?.length || 0) && (book.chapters?.length || 0) > 0 ? (
+                        <span style={{ display: 'inline-block', marginTop: 6, padding: '2px 8px', borderRadius: 999, background: 'var(--primary-50)', color: 'var(--primary)', fontSize: 'var(--text-xs)', fontWeight: 600 }}>Finished ✓</span>
+                      ) : progressByBook[book.id] && ((progressByBook[book.id].readThrough || 0) > 0 || progressByBook[book.id].chapterNumber > 1) ? (
+                        <span style={{ display: 'inline-block', marginTop: 6, padding: '2px 8px', borderRadius: 999, background: 'var(--primary-50)', color: 'var(--primary)', fontSize: 'var(--text-xs)', fontWeight: 600 }}>Continue · Ch {progressByBook[book.id].chapterNumber} of {book.chapters?.length || 0}</span>
+                      ) : null}
                       {book.tags && book.tags.length > 0 && (
                         <p className={styles.bookTags}>{book.tags.slice(0, 3).join(' · ')}</p>
                       )}
