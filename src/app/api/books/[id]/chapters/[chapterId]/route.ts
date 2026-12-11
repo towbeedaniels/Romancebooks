@@ -21,7 +21,7 @@ export async function GET(
     const chapter = chapters[0]
 
     const books = await sql`
-      SELECT "isFree", "freeChapterCount" FROM "Book" WHERE id = ${chapter.bookId}
+      SELECT "isFree", "freeChapterCount", "isSerial" FROM "Book" WHERE id = ${chapter.bookId}
     `
     const book = books[0]
     const freeCount = book?.freeChapterCount ?? 0
@@ -41,9 +41,20 @@ export async function GET(
       SELECT id FROM "Purchase" WHERE "userId" = ${userId} AND "bookId" = ${chapter.bookId}
     `
 
+    let chapterOwned = false
     if (purchase.length === 0 && !isPreview) {
+      const chapterPurchases = await sql`
+        SELECT id FROM "ChapterPurchase" WHERE "userId" = ${userId} AND "chapterId" = ${chapterId}
+      `
+      chapterOwned = chapterPurchases.length > 0
+    }
+
+    if (purchase.length === 0 && !chapterOwned && !isPreview) {
       return NextResponse.json(
-        { error: 'Please purchase this book to read', requiresPurchase: true },
+        {
+          error: book?.isSerial ? 'Unlock this chapter to keep reading' : 'Please purchase this book to read',
+          requiresPurchase: true,
+        },
         { status: 403 }
       )
     }

@@ -17,7 +17,13 @@ const PUT_COLUMNS: Record<string, string> = {
   genre: 'genre',
   freeChapterCount: 'freeChapterCount',
   free_chapter_count: 'freeChapterCount',
-  tags: 'tags'
+  tags: 'tags',
+  isSerial: 'isSerial',
+  is_serial: 'isSerial',
+  chapterPrice: 'chapterPrice',
+  chapter_price: 'chapterPrice',
+  serialCap: 'serialCap',
+  serial_cap: 'serialCap'
 }
 
 export async function GET(
@@ -38,11 +44,20 @@ export async function GET(
     const userId = session ? (session.user as any).id : null
     const requiresLogin = !userId
     let hasPurchased = false
+    let ownedChapterNumbers: number[] = []
+    let paidForSerial = 0
 
     if (userId) {
       const purchase = await sql`SELECT id FROM "Purchase" WHERE "userId" = ${userId} AND "bookId" = ${id} LIMIT 1`
       hasPurchased = purchase.length > 0
+
+      if (book.isSerial) {
+        const owned = await sql`SELECT number, "pricePaid" FROM "ChapterPurchase" WHERE "userId" = ${userId} AND "bookId" = ${id}`
+        ownedChapterNumbers = owned.map((o: any) => o.number)
+        paidForSerial = owned.reduce((sum: number, o: any) => sum + (Number(o.pricePaid) || 0), 0)
+      }
     }
+    const ownedSet = new Set(ownedChapterNumbers)
 
     const allChapters = await sql`SELECT * FROM "Chapter" WHERE "bookId" = ${id} ORDER BY number ASC`
 
@@ -54,7 +69,7 @@ export async function GET(
     // locked chapters are stubs with content: null.
     const freeCount = book.freeChapterCount || 0
     const chapters = allChapters.map((ch: any) => {
-      const canRead = !!userId && (hasPurchased || book.isFree || ch.number <= freeCount)
+      const canRead = !!userId && (hasPurchased || book.isFree || ch.number <= freeCount || ownedSet.has(ch.number))
       // Reading-time metadata is safe to expose even for locked chapters
       // (word counts only, never content).
       const wordCount = typeof ch.content === 'string' && ch.content.trim()
@@ -77,6 +92,11 @@ export async function GET(
       isPublished: book.isPublished,
       genre: book.genre,
       freeChapterCount: freeCount,
+      isSerial: !!book.isSerial,
+      chapterPrice: Number(book.chapterPrice) || 100,
+      serialCap: Number(book.serialCap) || 800,
+      ownedChapterNumbers,
+      paidForSerial,
       tags: book.tags || [],
       chapters,
       hasPurchased,

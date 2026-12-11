@@ -39,6 +39,12 @@ CREATE TABLE IF NOT EXISTS "Book" (
 ALTER TABLE "Book" ADD COLUMN IF NOT EXISTS genre TEXT;
 ALTER TABLE "Book" ADD COLUMN IF NOT EXISTS "freeChapterCount" INTEGER NOT NULL DEFAULT 0;
 ALTER TABLE "Book" ADD COLUMN IF NOT EXISTS tags TEXT[] NOT NULL DEFAULT '{}';
+-- Serials: pay-per-chapter books (first freeChapterCount chapters free, then
+-- chapterPrice per chapter with a whole-serial spend cap; see
+-- docs/suspense-engine.md). Non-serial books keep the one-price Purchase.
+ALTER TABLE "Book" ADD COLUMN IF NOT EXISTS "isSerial" BOOLEAN NOT NULL DEFAULT false;
+ALTER TABLE "Book" ADD COLUMN IF NOT EXISTS "chapterPrice" DOUBLE PRECISION NOT NULL DEFAULT 100;
+ALTER TABLE "Book" ADD COLUMN IF NOT EXISTS "serialCap" DOUBLE PRECISION NOT NULL DEFAULT 800;
 CREATE INDEX IF NOT EXISTS "Book_tags_gin_idx" ON "Book" USING GIN (tags);
 
 CREATE TABLE IF NOT EXISTS "Chapter" (
@@ -71,6 +77,21 @@ CREATE TABLE IF NOT EXISTS "Purchase" (
   "createdAt" TIMESTAMPTZ NOT NULL DEFAULT now(),
   UNIQUE ("userId", "bookId")
 );
+
+-- Per-chapter unlocks for serials: one row per unlocked chapter. pricePaid
+-- sums to what the reader actually paid (last row absorbs the serial cap).
+CREATE TABLE IF NOT EXISTS "ChapterPurchase" (
+  id TEXT PRIMARY KEY DEFAULT gen_random_uuid()::text,
+  "userId" TEXT NOT NULL REFERENCES "User"(id) ON DELETE CASCADE,
+  "bookId" TEXT NOT NULL REFERENCES "Book"(id) ON DELETE CASCADE,
+  "chapterId" TEXT NOT NULL REFERENCES "Chapter"(id) ON DELETE CASCADE,
+  number INTEGER NOT NULL,
+  "pricePaid" DOUBLE PRECISION NOT NULL DEFAULT 0,
+  "createdAt" TIMESTAMPTZ NOT NULL DEFAULT now(),
+  UNIQUE ("userId", "chapterId")
+);
+CREATE INDEX IF NOT EXISTS "ChapterPurchase_userId_idx" ON "ChapterPurchase" ("userId");
+CREATE INDEX IF NOT EXISTS "ChapterPurchase_bookId_idx" ON "ChapterPurchase" ("bookId");
 
 CREATE TABLE IF NOT EXISTS "WalletTransaction" (
   id TEXT PRIMARY KEY DEFAULT gen_random_uuid()::text,

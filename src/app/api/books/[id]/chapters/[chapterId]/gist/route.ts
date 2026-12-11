@@ -18,7 +18,10 @@ async function canRead(book: any, chapter: any, userId?: string) {
   if (Boolean(book.isFree) || chapter.number <= (book.freeChapterCount || 0)) return true
   if (!userId) return false
   const purchases = await sql`SELECT id FROM "Purchase" WHERE "userId" = ${userId} AND "bookId" = ${book.id}`
-  if (purchases.length === 0) return false
+  if (purchases.length === 0) {
+    const chapterPurchases = await sql`SELECT id FROM "ChapterPurchase" WHERE "userId" = ${userId} AND "chapterId" = ${chapter.id}`
+    if (chapterPurchases.length === 0) return false
+  }
   const progress = await sql`SELECT "maxChapterReached" FROM "ReadingProgress" WHERE "userId" = ${userId} AND "bookId" = ${book.id}`
   const maxReached = progress[0]?.maxChapterReached || 0
   return chapter.number <= Math.max(maxReached, 1)
