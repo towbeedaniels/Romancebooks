@@ -29,6 +29,11 @@ interface Book {
   isFree: boolean
   freeChapterCount?: number
   hasPurchased?: boolean
+  isSerial?: boolean
+  chapterPrice?: number
+  serialCap?: number
+  ownedChapterNumbers?: number[]
+  paidForSerial?: number
   chapters: Chapter[]
 }
 
@@ -143,6 +148,8 @@ export default function ReadPage() {
   const quoteOpenRef = useRef(false)
   const [edgeFlash, setEdgeFlash] = useState<'left' | 'right' | null>(null)
   const [showHint, setShowHint] = useState(false)
+  const [serialBusy, setSerialBusy] = useState(false)
+  const [serialError, setSerialError] = useState('')
 
   // Reading is allowed anonymously for free/preview chapters — the book API
   // returns locked chapters with content: null, which we render as a paywall.
@@ -382,10 +389,45 @@ export default function ReadPage() {
     )
   }
 
+  const handleSerialUnlock = async (mode: 'next' | 'bundle' | 'full') => {
+    if (serialBusy) return
+    setSerialBusy(true)
+    setSerialError('')
+    try {
+      const res = await fetch('/api/chapter-purchases', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ bookId, mode }),
+      })
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok) throw new Error(data.error || 'Unlock failed')
+      const bookRes = await fetch(`/api/books/${bookId}`)
+      if (bookRes.ok) {
+        const fresh = await bookRes.json()
+        const freshBook = { ...fresh, chapters: fresh.chapters || [] }
+        setBook(freshBook)
+        const freshChapter = freshBook.chapters.find((c: any) => c.number === chapter.number)
+        if (freshChapter) setChapter(freshChapter)
+      }
+    } catch (err: any) {
+      setSerialError(err.message)
+    } finally {
+      setSerialBusy(false)
+    }
+  }
+
   const currentIndex = book.chapters.findIndex((c) => c.id === chapter.id)
   const hasPrev = currentIndex > 0
   const hasNext = currentIndex < book.chapters.length - 1
   const isLocked = chapter.content == null || chapter.locked === true
+  const serialChapterPrice = book.chapterPrice || 100
+  const serialRemainingCap =
+    (book.serialCap || 0) > 0
+      ? Math.max((book.serialCap || 0) - (book.paidForSerial || 0), 0)
+      : Number.POSITIVE_INFINITY
+  const serialRemainingLocked = book.chapters.filter(
+    (c) => c.number > (book.freeChapterCount || 0) && !(book.ownedChapterNumbers || []).includes(c.number)
+  ).length
 
   return (
     <div className={styles.reader} style={readerStyle}>
@@ -662,6 +704,8 @@ export default function ReadPage() {
               This chapter is part of the paid book.
               {!session && status === 'unauthenticated'
                 ? ' You must log in to start reading — it takes a minute, and your progress will be saved automatically.'
+                : book.isSerial && !!session
+                ? ` Unlock this chapter for ₦${book.chapterPrice || 100} to keep reading.`
                 : ' Purchase the book to unlock all chapters.'}
             </p>
             {!!session && (book.freeChapterCount ?? 0) > 0 && !book.isFree && (

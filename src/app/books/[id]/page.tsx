@@ -33,6 +33,11 @@ interface Book {
   chapters: Chapter[]
   hasPurchased: boolean
   canReadFree: boolean
+  isSerial?: boolean
+  chapterPrice?: number
+  serialCap?: number
+  ownedChapterNumbers?: number[]
+  paidForSerial?: number
 }
 
 interface RecBook {
@@ -45,6 +50,8 @@ interface RecBook {
   genre?: string | null
   tags?: string[]
   chapters?: { id: string }[]
+  isSerial?: boolean
+  chapterPrice?: number
 }
 
 function formatWords(words: number): string {
@@ -172,6 +179,44 @@ export default function BookPage() {
     }
   }
 
+  const handleSerialUnlock = async (mode: 'next' | 'bundle' | 'full') => {
+    if (!session) {
+      router.push('/auth')
+      return
+    }
+    setPurchasing(true)
+    setError('')
+    try {
+      const res = await fetch('/api/chapter-purchases', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ bookId: id, mode }),
+      })
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok) {
+        throw new Error(data.error || 'Unlock failed')
+      }
+      await update()
+      const bookRes = await fetch(`/api/books/${id}`)
+      if (bookRes.ok) {
+        const fresh = await bookRes.json()
+        setBook((prev) =>
+          prev
+            ? {
+                ...prev,
+                ownedChapterNumbers: fresh.ownedChapterNumbers ?? prev.ownedChapterNumbers,
+                paidForSerial: fresh.paidForSerial ?? prev.paidForSerial,
+              }
+            : prev
+        )
+      }
+    } catch (err: any) {
+      setError(err.message)
+    } finally {
+      setPurchasing(false)
+    }
+  }
+
   if (loading) {
     return (
       <>
@@ -219,6 +264,12 @@ export default function BookPage() {
   const chapters = book.chapters || []
   const canAccess = book.hasPurchased || book.canReadFree
   const freeCount = book.freeChapterCount ?? 0
+  const ownedNums = book.ownedChapterNumbers || []
+  const chapterPrice = book.chapterPrice || 100
+  const serialCap = book.serialCap || 0
+  const paidForSerial = book.paidForSerial || 0
+  const remainingCap = serialCap > 0 ? Math.max(serialCap - paidForSerial, 0) : Number.POSITIVE_INFINITY
+  const lockedRemaining = chapters.filter((ch) => ch.number > freeCount && !ownedNums.includes(ch.number)).length
   const totalMinutes = chapters.reduce((sum, ch) => sum + (ch.readMinutes || 0), 0)
   const totalWords = chapters.reduce((sum, ch) => sum + (ch.wordCount || 0), 0)
   const maxChapter = chapters.length ? Math.max(...chapters.map((c) => c.number)) : 0
@@ -226,7 +277,7 @@ export default function BookPage() {
 
   const continueTarget =
     progressChapter &&
-    (book.hasPurchased || book.isFree || progressChapter <= freeCount)
+    (book.hasPurchased || book.isFree || progressChapter <= freeCount || ownedNums.includes(progressChapter))
       ? progressChapter
       : null
 
@@ -248,7 +299,7 @@ export default function BookPage() {
           : `Read Free Preview (${freeCount} chapter${freeCount === 1 ? '' : 's'})`
       : book.isFree
         ? 'Get Free'
-        : `Unlock for ₦${book.price}`
+        : book.isSerial ? `Unlock next chapter · ₦${chapterPrice}` : `Unlock for ₦${book.price}`
 
   const primaryAction = () => {
     if (!(session?.user as any)?.id) {
@@ -263,6 +314,8 @@ export default function BookPage() {
             ? `/read/${id}?chapter=${continueTarget}`
             : `/read/${id}`
       )
+    } else if (book.isSerial) {
+      handleSerialUnlock('next')
     } else {
       handlePurchase()
     }
@@ -325,6 +378,12 @@ export default function BookPage() {
                   {book.hasPurchased && (
                     <span className={styles.ownedPill}>✓ In your library</span>
                   )}
+                  {book.isSerial && !book.isFree && (
+                    <span className={styles.previewPill}>₦{chapterPrice}/chapter</span>
+                  )}
+                  {book.isSerial && paidForSerial > 0 && !book.hasPurchased && (
+                    <span className={styles.ownedPill}>✓ {ownedNums.length} chapter{ownedNums.length === 1 ? '' : 's'} unlocked</span>
+                  )}
                 </div>
 
                 <h1 className={styles.title}>{book.title}</h1>
@@ -348,9 +407,9 @@ export default function BookPage() {
                   </div>
                   <div className={styles.stat}>
                     <span className={styles.statValue}>
-                      {book.isFree ? 'Free' : `₦${book.price}`}
+                      {book.isFree ? 'Free' : book.isSerial ? `₦${chapterPrice}/ch` : `₦${book.price}`}
                     </span>
-                    <span className={styles.statLabel}>Price</span>
+                    <span className={styles.statLabel}>{book.isSerial ? 'Per chapter' : 'Price'}</span>
                   </div>
                 </div>
 
@@ -374,7 +433,7 @@ export default function BookPage() {
                 )}
                 {freeCount > 0 && !book.isFree && (
                   <p className={styles.markerAside}>
-                    First {freeCount} chapter{freeCount === 1 ? '' : 's'} free — start reading free{session ? `, unlock the rest for ₦${book.price} when you're hooked.` : ' — sign in to start, unlock the rest when you\'re hooked.'}
+                    First {freeCount} chapter{freeCount === 1 ? '' : 's'} free — start reading free{book.isSerial ? (session ? `, then ₦${chapterPrice} per chapter — never more than ₦${serialCap} for the full serial.` : ` — sign in to start, then ₦${chapterPrice} per chapter.`) : (session ? `, unlock the rest for ₦${book.price} when you're hooked.` : ' — sign in to start, unlock the rest when you\'re hooked.')}
                   </p>
                 )}
 
@@ -410,6 +469,22 @@ export default function BookPage() {
                     Chapters
                   </a>
                 </div>
+                {book.isSerial && !book.hasPurchased && !book.isFree && (
+                  <div className={styles.serialPanel}>
+                    <h3 className={styles.serialTitle}>Keep reading, chapter by chapter</h3>
+                    <p className={styles.serialSub}>
+                      First {freeCount} chapters free · ₦{chapterPrice} per chapter · full serial capped at ₦{serialCap} total{paidForSerial > 0 ? ` · ₦${paidForSerial} paid so far` : ''}
+                    </p>
+                    <div className={styles.serialBtns}>
+                      <button type="button" className="btn btn-primary" disabled={purchasing || lockedRemaining === 0} onClick={() => handleSerialUnlock('next')}>Unlock next chapter · ₦{Math.min(chapterPrice, remainingCap)}</button>
+                      <button type="button" className="btn btn-outline" disabled={purchasing || lockedRemaining === 0} onClick={() => handleSerialUnlock('bundle')}>Next 5 chapters · ₦{Math.min(5 * chapterPrice, remainingCap)}</button>
+                      <button type="button" className="btn btn-outline" disabled={purchasing || lockedRemaining === 0} onClick={() => handleSerialUnlock('full')}>Full serial · ₦{Math.min(lockedRemaining * chapterPrice, remainingCap)}</button>
+                    </div>
+                    {session && (
+                      <Link href="/dashboard" className={styles.serialTopUp}>Top up your wallet →</Link>
+                    )}
+                  </div>
+                )}
                 <div style={{ marginTop: 12 }}>
                   <button
                     type="button"
@@ -474,7 +549,7 @@ export default function BookPage() {
               <div className={styles.chapterList}>
                 {sortedChapters.map((chapter) => {
                   const readable =
-                    book.hasPurchased || book.isFree || !chapter.locked
+                    book.hasPurchased || book.isFree || !chapter.locked || ownedNums.includes(chapter.number)
                   const inner = (
                     <>
                       <span className={styles.chapterNumber}>{chapter.number}</span>
@@ -554,7 +629,7 @@ export default function BookPage() {
                     <span className={styles.recBookTitle}>{r.title}</span>
                     <span className={styles.recMeta}>
                       {r.chapters ? `${r.chapters.length} chapters · ` : ''}
-                      {r.isFree ? 'Free' : `₦${r.price}`}
+                      {r.isFree ? 'Free' : r.isSerial ? `₦${r.chapterPrice || 100}/chapter` : `₦${r.price}`}
                     </span>
                   </Link>
                 ))}
@@ -578,7 +653,7 @@ export default function BookPage() {
                 ? 'Free'
                 : book.hasPurchased
                   ? 'In your library'
-                  : `₦${book.price} · ${chapters.length} chapters`}
+                  : book.isSerial ? `₦${chapterPrice}/chapter · ${chapters.length} chapters` : `₦${book.price} · ${chapters.length} chapters`}
             </span>
           </span>
           <button

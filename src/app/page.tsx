@@ -22,6 +22,8 @@ interface Book {
   freeChapterCount?: number
   chapters: { id: string }[]
   purchased?: boolean
+  isSerial?: boolean
+  chapterPrice?: number
 }
 
 interface ReadingProgressEntry {
@@ -373,7 +375,7 @@ export default function HomePage() {
           </section>
         )}
 
-<section className={styles.books}><div className={styles.container}><div className={styles.sectionHeader}><h2 className={styles.sectionTitle}><span className={styles.sectionIndex}>—</span>Most to Read</h2><p className={styles.sectionSubtitle}>The longest stories on the shelf right now</p></div>{[...books].sort((a,b)=>(b.chapters?.length||0)-(a.chapters?.length||0)).slice(0,5).map((b,i)=>(<Link key={b.id} href={`/books/${b.id}`} className={styles.rankRow}><span className={styles.rankIndex}>{String(i+1).padStart(2,'0')}</span><span className={styles.rankTitle}>{b.title}</span><span className={styles.rankMeta}>{b.chapters?.length||0} chapters · {b.isFree ? 'Free' : `₦${b.price}`}</span></Link>))}</div></section>
+<section className={styles.books}><div className={styles.container}><div className={styles.sectionHeader}><h2 className={styles.sectionTitle}><span className={styles.sectionIndex}>—</span>Most to Read</h2><p className={styles.sectionSubtitle}>The longest stories on the shelf right now</p></div>{[...books].sort((a,b)=>(b.chapters?.length||0)-(a.chapters?.length||0)).slice(0,5).map((b,i)=>(<Link key={b.id} href={`/books/${b.id}`} className={styles.rankRow}><span className={styles.rankIndex}>{String(i+1).padStart(2,'0')}</span><span className={styles.rankTitle}>{b.title}</span><span className={styles.rankMeta}>{b.chapters?.length||0} chapters · {b.isFree ? 'Free' : b.isSerial ? `₦${b.chapterPrice || 100}/chapter` : `₦${b.price}`}</span></Link>))}</div></section>
         <section className={styles.books}>
           <div className={styles.container}>
             <div className={styles.sectionHeader}>
@@ -432,7 +434,7 @@ export default function HomePage() {
                       )}
                       <div className={styles.bookMeta}>
                         <span className={styles.bookPrice}>
-                          {book.purchased ? 'Purchased' : book.isFree ? 'Free' : `₦${book.price}`}
+                          {book.purchased ? 'Purchased' : book.isFree ? 'Free' : book.isSerial ? `₦${book.chapterPrice || 100}/chapter` : `₦${book.price}`}
                         </span>
                         <span className={styles.bookChapters}>
                           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">

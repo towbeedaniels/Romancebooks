@@ -21,6 +21,8 @@ interface Book {
   freeChapterCount?: number
   chapters: { id: string; number: number; title: string }[]
   purchased?: boolean
+  isSerial?: boolean
+  chapterPrice?: number
 }
 
 type SortKey = 'newest' | 'price-asc' | 'price-desc' | 'chapters-desc' | 'title'
@@ -300,7 +302,7 @@ export default function BooksPage() {
                     <p className={styles.bookDesc}>{book.description}</p>
                     <div className={styles.meta}>
                       <span className={styles.price}>
-                        {book.purchased ? 'Purchased' : book.isFree ? 'Free' : `₦${book.price}`}
+                        {book.purchased ? 'Purchased' : book.isFree ? 'Free' : book.isSerial ? `₦${book.chapterPrice || 100}/chapter` : `₦${book.price}`}
                       </span>
                       <span className={styles.chapters}>
                         {(book.chapters || []).length} chapters
