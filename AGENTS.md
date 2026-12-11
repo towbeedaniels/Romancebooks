@@ -99,4 +99,6 @@ Recorded from code as of the Neon migration; do not invent new values.
 
 - Logo: Ìtàn Call mark (src/components/Logo.tsx) — open pages curling into a call arc + terracotta dot on slate; Lagos Print Editorial system (left-aligned oversized type, terracotta stickers, numbered sections, genre tones via .chipTone/.genreTone* + src/lib/genreTone.ts).
 
+- Iconography: 24px grid, 2px stroke, round caps/joins; outline at rest, filled when selected; slate stroke by default, terracotta when active. Hero-on-dark text is warm light `#D8D2C4`. Colour discipline: 60% cream / 30% slate / 10% terracotta — terracotta is for actions and badges only.
+
 _Captured by opencode from 5853a54 on 2026-12-11._

@@ -725,7 +725,7 @@ export default function ReadPage() {
           style={{ left: quoteSel.x, top: quoteSel.y, transform: 'translate(-50%,-100%)' }}
           onMouseDown={(e) => e.preventDefault()}
           onClick={() => {
-            const url = generateQuoteCard({ quote: quoteSel.text, title: book.title, author: book.author, theme })
+            const url = generateQuoteCard({ quote: quoteSel.text, title: book.title, author: 'Geestory', theme })
             setQuoteText(quoteSel.text)
             setQuoteImage(url)
             quoteOpenRef.current = true
@@ -742,8 +742,8 @@ export default function ReadPage() {
           <img src={quoteImage} alt="Quote card preview" />
           <div className={styles.quoteActions}>
             <a className={styles.quoteActionBtn} href={quoteImage} download="geestory-quote.png">Download</a>
-            <a className={styles.quoteActionBtn} href={'https://wa.me/?text=' + encodeURIComponent(`“${quoteText}” — ${book.title} by ${book.author} · via Geestory`)} target="_blank" rel="noopener noreferrer">WhatsApp</a>
-            <a className={styles.quoteActionBtn} href={'https://twitter.com/intent/tweet?text=' + encodeURIComponent(`“${quoteText}” — ${book.title} by ${book.author} · via Geestory`)} target="_blank" rel="noopener noreferrer">Post to X</a>
+            <a className={styles.quoteActionBtn} href={'https://wa.me/?text=' + encodeURIComponent(`“${quoteText}” — ${book.title} · via Geestory`)} target="_blank" rel="noopener noreferrer">WhatsApp</a>
+            <a className={styles.quoteActionBtn} href={'https://twitter.com/intent/tweet?text=' + encodeURIComponent(`“${quoteText}” — ${book.title} · via Geestory`)} target="_blank" rel="noopener noreferrer">Post to X</a>
             <button type="button" className={`${styles.quoteActionBtn} ${styles.quoteActionPrimary}`} onClick={async () => { try { const blob = await (await fetch(quoteImage)).blob(); const file = new File([blob], 'geestory-quote.png', { type: 'image/png' }); if ((navigator as any).canShare && (navigator as any).canShare({ files: [file] })) { await (navigator as any).share({ files: [file], title: book.title, text: quoteText }) } else { const a = document.createElement('a'); a.href = quoteImage; a.download = 'geestory-quote.png'; a.click() } } catch {} }}>Share</button>
             <button type="button" className={styles.quoteActionBtn} onClick={() => { setQuoteImage(null); setQuoteText(''); quoteOpenRef.current = false }}>Close</button>
           </div>

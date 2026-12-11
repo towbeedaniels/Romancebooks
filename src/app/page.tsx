@@ -120,24 +120,30 @@ export default function HomePage() {
     .filter((b) => (b.tags || []).some((t) => /nigeria|lagos|abuja|enugu|ibadan|kaduna|lekki|calabar/i.test(t)))
     .slice(0, 8)
 
+  const heroCover =
+    books.find((b) => /petrol|second chance/i.test(b.title || ''))?.coverImage || books[0]?.coverImage
+
   return (
     <>
       <Navbar />
       <main>
         <section className={styles.hero}>
-          {books[0]?.coverImage && (
+          {heroCover && (
             <div className={styles.heroBackdrop} aria-hidden="true">
-              <Image src={books[0].coverImage} alt="" fill sizes="100vw" priority />
+              <Image src={heroCover} alt="" fill sizes="100vw" priority />
             </div>
           )}
           <div className={styles.heroGlow} />
           <div className={styles.heroContent}>
+            <div className={styles.heroTopRow}>
             <div className={styles.heroTag}>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
                 <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
               </svg>
               Stories for Every Mood · All Genres in One Place
+            </div>
+            <span className="sticker">22 stories · ₦100 each</span>
             </div>
             <h1 className={styles.heroTitle}>
               Your Next Favorite<br />
@@ -160,25 +166,6 @@ export default function HomePage() {
                 Browse Collection
               </Link>
             </div>
-            <div className={styles.heroStats}>
-              <div className={styles.heroStat}>
-                <span className={styles.heroStatValue}>{books.length || '—'}</span>
-                <span className={styles.heroStatLabel}>Books Available</span>
-              </div>
-              <div className={styles.heroStat}>
-                <span className={styles.heroStatValue}>
-                  {books.reduce((n, b) => n + (b.chapters?.length || 0), 0) || '—'}
-                </span>
-                <span className={styles.heroStatLabel}>Chapters to Read</span>
-              </div>
-              <div className={styles.heroStat}>
-                <span className={styles.heroStatValue}>₦100</span>
-                <span className={styles.heroStatLabel}>Per Book</span>
-              </div>
-            </div>
-            <div style={{ marginTop: 24 }}>
-              <span className="sticker">22 stories · ₦100 each</span>
-            </div>
             {books.some((b) => b.coverImage) && (
               <div className={styles.heroCollage}>
                 {books.filter((b) => b.coverImage).slice(0, 6).map((book) => (
@@ -196,22 +183,16 @@ export default function HomePage() {
           </div>
         </section>
 
-        <div className={styles.ticker} aria-hidden="true">
-          <div className={styles.tickerTrack}>
-            {[...books.slice(0, 8), ...books.slice(0, 8)].map((b, i) => (
-              <span key={i}>{b.title} · {b.chapters?.length || 0} chapters</span>
-            ))}
-          </div>
-        </div>
-
         <section className={styles.features}>
           <div className={styles.container}>
             <div className={styles.featuresGrid}>
               <div className={styles.feature}>
                 <div className={styles.featureIcon}>
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <rect x="1" y="4" width="22" height="16" rx="2" ry="2" />
-                    <line x1="1" y1="10" x2="23" y2="10" />
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <rect x="3" y="6" width="18" height="13" rx="3" />
+                    <path d="M3 10h18" />
+                    <circle cx="17.2" cy="14.6" r="1.4" fill="var(--accent)" stroke="none" />
+                    <circle cx="18.6" cy="4.9" r="2.7" fill="var(--accent)" stroke="#FFFFFF" strokeWidth="1.4" />
                   </svg>
                 </div>
                 <h3>Easy Wallet Top-up</h3>
@@ -219,9 +200,11 @@ export default function HomePage() {
               </div>
               <div className={styles.feature}>
                 <div className={styles.featureIcon}>
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
-                    <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <rect x="3" y="16.5" width="18" height="4" rx="1.5" />
+                    <rect x="5" y="11.5" width="16" height="4" rx="1.5" />
+                    <path d="M8.5 5h9A1.5 1.5 0 0 1 19 6.5v4H7V6.5A1.5 1.5 0 0 1 8.5 5z" />
+                    <path d="M16.5 5v4.4l-1.9-1.4-1.9 1.4V5z" fill="var(--accent)" stroke="none" />
                   </svg>
                 </div>
                 <h3>Curated Collections</h3>
@@ -229,13 +212,15 @@ export default function HomePage() {
               </div>
               <div className={styles.feature}>
                 <div className={styles.featureIcon}>
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <rect x="5" y="2" width="14" height="20" rx="2" ry="2" />
-                    <line x1="12" y1="18" x2="12.01" y2="18" />
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <rect x="6" y="2.5" width="12" height="19" rx="2.5" />
+                    <path d="M12 7.2c-1.1-.9-2.6-1.2-4-1v6c1.4-.2 2.9.1 4 1 1.1-.9 2.6-1.2 4-1v-6c-1.4-.2-2.9.1-4 1z" />
+                    <path d="M12 7.2v6" />
+                    <circle cx="12" cy="18.3" r="1.3" fill="var(--accent)" stroke="none" />
                   </svg>
                 </div>
                 <h3>Read Anywhere</h3>
-                <p>Seamless reading experience on any device. Your reading progress is saved on this device, so you can pick up right where you left off.</p>
+                <p>Seamless reading experience on any device. Your reading progress is saved to your account, so you can pick up right where you left off.</p>
               </div>
             </div>
           </div>
@@ -284,7 +269,6 @@ export default function HomePage() {
                       </span>
                     )}
                     <span className={styles.shelfTitle}>{book.title}</span>
-                    <span className={styles.shelfMeta}>{book.author}</span>
                     <span className={styles.shelfMeta}>
                       {book.genre} · {book.chapters?.length || 0} chapters
                     </span>
@@ -318,7 +302,6 @@ export default function HomePage() {
                       </span>
                     )}
                     <span className={styles.shelfTitle}>{book.title}</span>
-                    <span className={styles.shelfMeta}>{book.author}</span>
                     <span className={styles.shelfMeta}>
                       {book.genre} · {book.chapters?.length || 0} chapters
                     </span>
@@ -335,7 +318,7 @@ export default function HomePage() {
               <div className={styles.sectionHeader}>
                 <h2 className={styles.sectionTitle}><span className={styles.sectionIndex}>04</span>Continue Reading</h2>
                 <p className={styles.sectionSubtitle}>
-                  Pick up where you left off on this device
+                  Pick up where you left off, on any device
                 </p>
               </div>
               <div className={styles.bookGrid}>
@@ -376,7 +359,6 @@ export default function HomePage() {
                         {b.coverImage ? <Image src={b.coverImage} alt={b.title} fill sizes="132px" /> : null}
                       </div>
                       <h3 className={styles.shelfTitle}>{b.title}</h3>
-                      <p className={styles.shelfMeta}>{b.author}</p>
                     </Link>
                     <button
                       type="button"
@@ -396,7 +378,7 @@ export default function HomePage() {
           </section>
         )}
 
-<section className={styles.books}><div className={styles.container}><div className={styles.sectionHeader}><h2 className={styles.sectionTitle}><span className={styles.sectionIndex}>—</span>Most to Read</h2><p className={styles.sectionSubtitle}>The longest stories on the shelf right now</p></div>{[...books].sort((a,b)=>(b.chapters?.length||0)-(a.chapters?.length||0)).slice(0,5).map((b,i)=>(<Link key={b.id} href={`/books/${b.id}`} className={styles.rankRow}><span className={styles.rankIndex}>{String(i+1).padStart(2,'0')}</span><span className={styles.rankTitle}>{b.title}</span><span style={{color:'var(--text-secondary)'}}>by {b.author}</span><span className={styles.rankMeta}>{b.chapters?.length||0} chapters · {b.isFree ? 'Free' : `₦${b.price}`}</span></Link>))}</div></section>
+<section className={styles.books}><div className={styles.container}><div className={styles.sectionHeader}><h2 className={styles.sectionTitle}><span className={styles.sectionIndex}>—</span>Most to Read</h2><p className={styles.sectionSubtitle}>The longest stories on the shelf right now</p></div>{[...books].sort((a,b)=>(b.chapters?.length||0)-(a.chapters?.length||0)).slice(0,5).map((b,i)=>(<Link key={b.id} href={`/books/${b.id}`} className={styles.rankRow}><span className={styles.rankIndex}>{String(i+1).padStart(2,'0')}</span><span className={styles.rankTitle}>{b.title}</span><span className={styles.rankMeta}>{b.chapters?.length||0} chapters · {b.isFree ? 'Free' : `₦${b.price}`}</span></Link>))}</div></section>
         <section className={styles.books}>
           <div className={styles.container}>
             <div className={styles.sectionHeader}>
@@ -445,7 +427,6 @@ export default function HomePage() {
                     </div>
                     <div className={styles.bookInfo}>
                       <h3 className={styles.bookTitle}>{book.title}</h3>
-                      <p className={styles.bookAuthor}>by {book.author}</p>
                       {progressByBook[book.id] && (progressByBook[book.id].readThrough || 0) > 0 && (progressByBook[book.id].readThrough || 0) >= (book.chapters?.length || 0) && (book.chapters?.length || 0) > 0 ? (
                         <span style={{ display: 'inline-block', marginTop: 6, padding: '2px 8px', borderRadius: 999, background: 'var(--primary-50)', color: 'var(--primary)', fontSize: 'var(--text-xs)', fontWeight: 600 }}>Finished ✓</span>
                       ) : progressByBook[book.id] && ((progressByBook[book.id].readThrough || 0) > 0 || progressByBook[book.id].chapterNumber > 1) ? (

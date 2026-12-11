@@ -93,7 +93,7 @@ function coverSvg(book) {
 ${titleTexts}
 <line x1="330" y1="${titleBottom + 80}" x2="570" y2="${titleBottom + 80}" stroke="${accent}" stroke-width="2"/>
 ${tags}
-<text x="450" y="1235" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="38" letter-spacing="5" fill="${ink}">${esc(book.author.toUpperCase())}</text>
+<text x="450" y="1235" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="34" letter-spacing="8" fill="${accent}" opacity="0.95">GEESTORY</text>
 </svg>`
 }
 

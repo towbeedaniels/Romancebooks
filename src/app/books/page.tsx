@@ -131,7 +131,7 @@ export default function BooksPage() {
       if (genre !== 'all' && b.genre !== genre) return false
       if (selectedTag !== 'all' && !(b.tags || []).includes(selectedTag)) return false
       if (freeOnly && !b.isFree && !(b.freeChapterCount && b.freeChapterCount > 0)) return false
-      if (q && !`${b.title} ${b.author}`.toLowerCase().includes(q)) return false
+      if (q && !b.title.toLowerCase().includes(q)) return false
       return true
     })
 
@@ -258,10 +258,9 @@ export default function BooksPage() {
                   </div>
                   <div className={styles.info}>
                     <h3 className={styles.bookTitle}>{book.title}</h3>
-                    <p className={styles.bookAuthor}>
-                      {book.author}
-                      {book.genre ? ` · ${book.genre}` : ''}
-                    </p>
+                    {book.genre && (
+                      <p className={styles.bookAuthor}>{book.genre}</p>
+                    )}
                     {book.tags && book.tags.length > 0 && (
                       <p className={styles.bookTags}>{book.tags.slice(0, 3).join(' · ')}</p>
                     )}

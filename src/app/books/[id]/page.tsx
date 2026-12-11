@@ -329,15 +329,6 @@ export default function BookPage() {
 
                 <h1 className={styles.title}>{book.title}</h1>
 
-                <div className={styles.authorRow}>
-                  <span className={styles.authorAvatar} aria-hidden="true">
-                    {book.author.charAt(0)}
-                  </span>
-                  <span>
-                    by <span className={styles.authorName}>{book.author}</span>
-                  </span>
-                </div>
-
                 <div className={styles.statsRow}>
                   <div className={styles.stat}>
                     <span className={styles.statValue}>{chapters.length}</span>
@@ -561,7 +552,6 @@ export default function BookPage() {
                       {r.isFree && <span className={styles.recBadge}>FREE</span>}
                     </span>
                     <span className={styles.recBookTitle}>{r.title}</span>
-                    <span className={styles.recAuthor}>{r.author}</span>
                     <span className={styles.recMeta}>
                       {r.chapters ? `${r.chapters.length} chapters · ` : ''}
                       {r.isFree ? 'Free' : `₦${r.price}`}

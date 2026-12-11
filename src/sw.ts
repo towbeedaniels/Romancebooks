@@ -1,4 +1,4 @@
-import { CacheFirst, ExpirationPlugin, Serwist } from 'serwist'
+import { CacheFirst, ExpirationPlugin, Serwist, StaleWhileRevalidate } from 'serwist'
 
 declare const self: any & { __SW_MANIFEST: Array<{ url: string; revision?: string | null }> }
 
@@ -9,8 +9,8 @@ const serwist = new Serwist({
   runtimeCaching: [
     {
       matcher: ({ url }: { url: URL }) => url.pathname.startsWith('/covers/'),
-      handler: new CacheFirst({
-        cacheName: 'geestory-covers',
+      handler: new StaleWhileRevalidate({
+        cacheName: 'geestory-covers-v2',
         plugins: [new ExpirationPlugin({ maxEntries: 120, maxAgeSeconds: 60 * 60 * 24 * 30 })],
       }),
       method: 'GET',
