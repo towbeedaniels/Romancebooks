@@ -21,6 +21,10 @@ export default function NewBookPage() {
     genre: '',
     freeChapterCount: '0',
     isFree: false,
+    tags: '',
+    isSerial: false,
+    chapterPrice: '100',
+    serialCap: '800',
   })
 
   useEffect(() => {
@@ -59,6 +63,9 @@ export default function NewBookPage() {
           price: parseFloat(formData.price),
           freeChapterCount: parseInt(formData.freeChapterCount || '0', 10) || 0,
           genre: formData.genre.trim() || null,
+          tags: formData.tags.split(',').map((t) => t.trim()).filter(Boolean),
+          chapterPrice: parseFloat(formData.chapterPrice) || 0,
+          serialCap: parseInt(formData.serialCap || '800', 10) || 0,
         }),
       })
 
@@ -186,6 +193,19 @@ export default function NewBookPage() {
               </div>
             </div>
 
+            <div className={styles.field}>
+              <label className="label">Tags (comma-separated)</label>
+              <input
+                type="text"
+                name="tags"
+                className="input"
+                value={formData.tags}
+                onChange={handleChange}
+                placeholder="e.g. Lagos, New Release, Billionaire Romance"
+              />
+              <small>Used for trope chips and shelves like Nigerian Voices.</small>
+            </div>
+
             <div className={styles.checkbox}>
               <input
                 type="checkbox"
@@ -195,6 +215,45 @@ export default function NewBookPage() {
                 onChange={handleChange}
               />
               <label htmlFor="isFree">Free book (entire book free)</label>
+            </div>
+
+            <div className={styles.checkbox}>
+              <input
+                type="checkbox"
+                name="isSerial"
+                id="isSerial"
+                checked={formData.isSerial}
+                onChange={handleChange}
+              />
+              <label htmlFor="isSerial">Serialised story (sold per chapter)</label>
+            </div>
+
+            <div className={styles.row}>
+              <div className={styles.field}>
+                <label className="label">Price per Chapter (₦)</label>
+                <input
+                  type="number"
+                  name="chapterPrice"
+                  className="input"
+                  value={formData.chapterPrice}
+                  onChange={handleChange}
+                  min="0"
+                />
+              </div>
+
+              <div className={styles.field}>
+                <label className="label">Serial Cap (₦, 0 = no cap)</label>
+                <input
+                  type="number"
+                  name="serialCap"
+                  className="input"
+                  value={formData.serialCap}
+                  onChange={handleChange}
+                  min="0"
+                  step="1"
+                />
+                <small>Max total a reader pays buying this serial chapter by chapter.</small>
+              </div>
             </div>
 
             <button

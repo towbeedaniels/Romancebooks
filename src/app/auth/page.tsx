@@ -199,7 +199,7 @@ export default function AuthPage() {
                 </h1>
                 <p className={styles.subtitle}>
                   {isRegister 
-                    ? 'Join thousands of readers across Nigeria' 
+                    ? 'Join readers across Nigeria'
                     : 'Sign in to continue reading'}
                 </p>
               </div>

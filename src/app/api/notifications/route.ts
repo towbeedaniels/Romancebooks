@@ -23,6 +23,7 @@ export async function GET() {
           b."isFree"
           OR c.number <= b."freeChapterCount"
           OR EXISTS (SELECT 1 FROM "Purchase" p WHERE p."userId" = ${userId} AND p."bookId" = b.id)
+          OR EXISTS (SELECT 1 FROM "ChapterPurchase" cp WHERE cp."userId" = ${userId} AND cp."chapterId" = c.id)
         )
       ORDER BY b.title, c.number ASC
     `) as any[]

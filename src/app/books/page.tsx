@@ -150,7 +150,7 @@ export default function BooksPage() {
       if (genre !== 'all' && b.genre !== genre) return false
       if (selectedTag !== 'all' && !(b.tags || []).includes(selectedTag)) return false
       if (freeOnly && !b.isFree && !(b.freeChapterCount && b.freeChapterCount > 0)) return false
-      if (q && !b.title.toLowerCase().includes(q)) return false
+      if (q && !b.title.toLowerCase().includes(q) && !(b.author || '').toLowerCase().includes(q)) return false
       return true
     })
 
@@ -180,7 +180,7 @@ export default function BooksPage() {
         <div className={styles.container}>
           <h1 className={styles.title}>Browse Books</h1>
           <p className={styles.subtitle}>
-            Discover stories waiting for you — every genre, ₦100 a book or ₦100 a chapter on serials
+            Discover stories waiting for you — every genre, pay per book or per chapter on serials
           </p>
 
           <div style={toolbarStyle} role="search" className={styles.filterBar}>
@@ -288,8 +288,8 @@ export default function BooksPage() {
                   </div>
                   <div className={styles.info}>
                     <h3 className={styles.bookTitle}>{book.title}</h3>
-                    {book.genre && (
-                      <p className={styles.bookAuthor}>{book.genre}</p>
+                    {(book.author || book.genre) && (
+                      <p className={styles.bookAuthor}>{book.author || book.genre}</p>
                     )}
                     {book.tags && book.tags.length > 0 && (
                       <p className={styles.bookTags}>{book.tags.slice(0, 3).join(' · ')}</p>

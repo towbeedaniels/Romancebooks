@@ -146,10 +146,9 @@ export default function ReadPage() {
   const [quoteImage, setQuoteImage] = useState<string | null>(null)
   const articleRef = useRef<HTMLElement | null>(null)
   const quoteOpenRef = useRef(false)
+  const restoredChapterRef = useRef<string | null>(null)
   const [edgeFlash, setEdgeFlash] = useState<'left' | 'right' | null>(null)
   const [showHint, setShowHint] = useState(false)
-  const [serialBusy, setSerialBusy] = useState(false)
-  const [serialError, setSerialError] = useState('')
 
   // Reading is allowed anonymously for free/preview chapters — the book API
   // returns locked chapters with content: null, which we render as a paywall.
@@ -355,6 +354,29 @@ export default function ReadPage() {
     return () => clearTimeout(timer)
   }, [session, chapter?.id, scrollPct])
 
+  // Restore the saved paragraph position once per chapter load.
+  useEffect(() => {
+    if (!(session?.user as any)?.id || !chapter?.content || !chapter.id) return
+    if (restoredChapterRef.current === chapter.id) return
+    restoredChapterRef.current = chapter.id
+    let cancelled = false
+    fetch('/api/progress')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (cancelled || !d?.progress) return
+        const row = d.progress.find((r: any) => r.bookId === bookId)
+        if (!row || row.chapterNumber !== chapter.number || !(row.anchor > 0)) return
+        const timer = setTimeout(() => {
+          const paras = articleRef.current?.querySelectorAll('p')
+          const el = paras?.[row.anchor] as HTMLElement | undefined
+          if (el) window.scrollTo({ top: Math.max(0, el.offsetTop - 90), behavior: 'auto' })
+        }, 350)
+        return () => clearTimeout(timer)
+      })
+      .catch(() => {})
+    return () => { cancelled = true }
+  }, [session, chapter?.id, chapter?.content, chapter?.number, bookId])
+
   const handlePrevChapter = () => {
     if (!chapter || !book) return
     const currentIndex = book.chapters.findIndex((c) => c.id === chapter.id)
@@ -389,45 +411,10 @@ export default function ReadPage() {
     )
   }
 
-  const handleSerialUnlock = async (mode: 'next' | 'bundle' | 'full') => {
-    if (serialBusy) return
-    setSerialBusy(true)
-    setSerialError('')
-    try {
-      const res = await fetch('/api/chapter-purchases', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ bookId, mode }),
-      })
-      const data = await res.json().catch(() => ({}))
-      if (!res.ok) throw new Error(data.error || 'Unlock failed')
-      const bookRes = await fetch(`/api/books/${bookId}`)
-      if (bookRes.ok) {
-        const fresh = await bookRes.json()
-        const freshBook = { ...fresh, chapters: fresh.chapters || [] }
-        setBook(freshBook)
-        const freshChapter = freshBook.chapters.find((c: any) => c.number === chapter.number)
-        if (freshChapter) setChapter(freshChapter)
-      }
-    } catch (err: any) {
-      setSerialError(err.message)
-    } finally {
-      setSerialBusy(false)
-    }
-  }
-
   const currentIndex = book.chapters.findIndex((c) => c.id === chapter.id)
   const hasPrev = currentIndex > 0
   const hasNext = currentIndex < book.chapters.length - 1
   const isLocked = chapter.content == null || chapter.locked === true
-  const serialChapterPrice = book.chapterPrice || 100
-  const serialRemainingCap =
-    (book.serialCap || 0) > 0
-      ? Math.max((book.serialCap || 0) - (book.paidForSerial || 0), 0)
-      : Number.POSITIVE_INFINITY
-  const serialRemainingLocked = book.chapters.filter(
-    (c) => c.number > (book.freeChapterCount || 0) && !(book.ownedChapterNumbers || []).includes(c.number)
-  ).length
 
   return (
     <div className={styles.reader} style={readerStyle}>
@@ -769,7 +756,7 @@ export default function ReadPage() {
           style={{ left: quoteSel.x, top: quoteSel.y, transform: 'translate(-50%,-100%)' }}
           onMouseDown={(e) => e.preventDefault()}
           onClick={() => {
-            const url = generateQuoteCard({ quote: quoteSel.text, title: book.title, author: 'Geestory', theme })
+            const url = generateQuoteCard({ quote: quoteSel.text, title: book.title, author: book.author || 'Geestory', theme })
             setQuoteText(quoteSel.text)
             setQuoteImage(url)
             quoteOpenRef.current = true

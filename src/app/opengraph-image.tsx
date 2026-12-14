@@ -32,7 +32,7 @@ export default function OpengraphImage() {
             fontWeight: 700,
           }}
         >
-          100 naira a book · 100 naira a chapter
+          pay per book · per chapter on serials
         </div>
         <div
           style={{
@@ -54,7 +54,7 @@ export default function OpengraphImage() {
             marginTop: '22px',
           }}
         >
-          Nigerian stories in every genre — first chapters free, then 100 naira a chapter
+          Nigerian stories in every genre — first chapters free, then pay per chapter
         </div>
         <div
           style={{

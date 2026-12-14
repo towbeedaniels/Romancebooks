@@ -42,7 +42,7 @@ function DashboardContent() {
   const [showAllPurchases, setShowAllPurchases] = useState(false)
   const [showAllTransactions, setShowAllTransactions] = useState(false)
   const [progress, setProgress] = useState<
-    { bookId: string; chapterNumber: number; chapterTitle: string; bookTitle: string }[]
+    { bookId: string; chapterNumber: number; chapterTitle: string; bookTitle: string; updatedAt?: string }[]
   >([])
 
   useEffect(() => {
@@ -56,9 +56,26 @@ function DashboardContent() {
       Promise.all([
         fetch('/api/purchases').then((r) => r.json()),
         fetch('/api/wallet').then((r) => r.json()),
+        fetch('/api/chapter-purchases').then((r) => (r.ok ? r.json() : [])).catch(() => []),
       ])
-        .then(([pData, tData]) => {
-          setPurchases(Array.isArray(pData) ? pData : [])
+        .then(([pData, tData, cpData]) => {
+          const whole = Array.isArray(pData) ? pData : []
+          // Serial books unlocked chapter-by-chapter also belong in My Books.
+          const ownedIds = new Set(whole.map((p: any) => p.book?.id))
+          const serialAsPurchases: Purchase[] = []
+          if (Array.isArray(cpData)) {
+            const seen = new Set<string>()
+            for (const cp of cpData) {
+              if (!cp.book?.id || ownedIds.has(cp.book.id) || seen.has(cp.book.id)) continue
+              seen.add(cp.book.id)
+              serialAsPurchases.push({
+                id: `serial-${cp.book.id}`,
+                book: { id: cp.book.id, title: cp.book.title, author: cp.book.author },
+                createdAt: cp.createdAt,
+              })
+            }
+          }
+          setPurchases([...whole, ...serialAsPurchases])
           if (tData && tData.transactions) {
             setTransactions(tData.transactions)
           } else if (Array.isArray(tData)) {
@@ -84,10 +101,43 @@ function DashboardContent() {
           chapterNumber: e.chapterNumber,
           chapterTitle: e.chapterTitle,
           bookTitle: e.bookTitle,
+          updatedAt: e.updatedAt,
         }))
       setProgress(entries)
     } catch {}
   }, [])
+
+  // Cross-device Continue Reading: merge server-synced progress.
+  useEffect(() => {
+    if (status !== 'authenticated') return
+    fetch('/api/progress')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (!d?.progress) return
+        const dbEntries = d.progress
+          .filter((r: any) => r.bookTitle)
+          .map((r: any) => ({
+            bookId: r.bookId,
+            chapterNumber: r.chapterNumber,
+            chapterTitle: r.chapterTitle || '',
+            bookTitle: r.bookTitle,
+            updatedAt: r.updatedAt,
+          }))
+        setProgress((prev) => {
+          const byBook = new Map(prev.map((e) => [e.bookId, e]))
+          for (const item of dbEntries) {
+            const existing = byBook.get(item.bookId)
+            if (!existing || String(item.updatedAt) > String(existing.updatedAt ?? '')) {
+              byBook.set(item.bookId, item)
+            }
+          }
+          return [...byBook.values()]
+            .sort((a, b) => String(b.updatedAt ?? '').localeCompare(String(a.updatedAt ?? '')))
+            .slice(0, 5)
+        })
+      })
+      .catch(() => {})
+  }, [status])
 
   // Returning from the Opay cashier: refresh the real balance from the
   // server (the webhook credits it; the JWT is refreshed from the DB).

@@ -10,7 +10,7 @@ export const metadata: Metadata = {
     template: "%s | Geestory",
   },
   description:
-    "Nigeria's all-genre bookstore — romance, thrillers, fantasy, business and more. First chapters free, then ₦100 a book or ₦100 a chapter on serial stories.",
+    "Nigeria's all-genre bookstore — romance, thrillers, fantasy, business and more. First chapters free, then pay per book or per chapter on serial stories.",
   keywords: [
     "Nigerian books online",
     "romance novels Nigeria",
@@ -32,7 +32,7 @@ export const metadata: Metadata = {
     url: "/",
     title: "Geestory — Read Nigerian Stories in Every Genre",
     description:
-      "Nigeria's all-genre bookstore — romance, thrillers, fantasy, business and more. First chapters free, then ₦100 a book or ₦100 a chapter on serial stories.",
+      "Nigeria's all-genre bookstore — romance, thrillers, fantasy, business and more. First chapters free, then pay per book or per chapter on serial stories.",
     images: [
       {
         url: "/opengraph-image",
@@ -46,7 +46,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Geestory — Read Nigerian Stories in Every Genre",
     description:
-      "Nigeria's all-genre bookstore — romance, thrillers, fantasy, business and more. First chapters free, then ₦100 a book or ₦100 a chapter on serial stories.",
+      "Nigeria's all-genre bookstore — romance, thrillers, fantasy, business and more. First chapters free, then pay per book or per chapter on serial stories.",
     images: ["/opengraph-image"],
   },
   robots: {

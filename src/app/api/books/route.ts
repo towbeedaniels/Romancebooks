@@ -69,6 +69,13 @@ export async function POST(request: Request) {
         ? body.tags.split(',')
         : []
     ).map((t: unknown) => String(t).trim()).filter(Boolean).slice(0, 20)
+    const isSerial = !!(body.isSerial ?? body.is_serial ?? false)
+    const chapterPriceNum = Number(body.chapterPrice ?? body.chapter_price ?? 100)
+    const chapterPrice = Number.isFinite(chapterPriceNum) && chapterPriceNum >= 0 ? chapterPriceNum : 100
+    const serialCapNum = Number(body.serialCap ?? body.serial_cap ?? 800)
+    const serialCap = Number.isFinite(serialCapNum) && serialCapNum >= 0 ? serialCapNum : 800
+    const priceNum = Number(price)
+    const safePrice = Number.isFinite(priceNum) && priceNum >= 0 ? priceNum : 100
 
     if (!title || !author || !description) {
       return NextResponse.json(
@@ -78,8 +85,8 @@ export async function POST(request: Request) {
     }
 
     const rows = await sql`
-      INSERT INTO "Book" (title, author, description, "coverImage", price, "isFree", "isPublished", genre, "freeChapterCount", tags)
-      VALUES (${title}, ${author}, ${description}, ${coverImage}, ${price || 100}, ${isFree || false}, false, ${genre}, ${freeChapterCount}, ${tags})
+      INSERT INTO "Book" (title, author, description, "coverImage", price, "isFree", "isPublished", genre, "freeChapterCount", tags, "isSerial", "chapterPrice", "serialCap")
+      VALUES (${title}, ${author}, ${description}, ${coverImage}, ${safePrice}, ${isFree || false}, false, ${genre}, ${freeChapterCount}, ${tags}, ${isSerial}, ${chapterPrice}, ${serialCap})
       RETURNING *`
     const book = rows[0]
 

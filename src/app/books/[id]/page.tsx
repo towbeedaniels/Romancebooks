@@ -272,16 +272,17 @@ export default function BookPage() {
   const lockedRemaining = chapters.filter((ch) => ch.number > freeCount && !ownedNums.includes(ch.number)).length
   const totalMinutes = chapters.reduce((sum, ch) => sum + (ch.readMinutes || 0), 0)
   const totalWords = chapters.reduce((sum, ch) => sum + (ch.wordCount || 0), 0)
-  const maxChapter = chapters.length ? Math.max(...chapters.map((c) => c.number)) : 0
   const sortedChapters = sortOrder === 'desc' ? [...chapters].reverse() : chapters
 
-  const continueTarget =
-    progressChapter &&
-    (book.hasPurchased || book.isFree || progressChapter <= freeCount || ownedNums.includes(progressChapter))
-      ? progressChapter
-      : null
-
   const prog = book ? progressByBook[book.id] : null
+  // Device-local target first, falling back to the server-synced chapter
+  // so Continue works on a new device too.
+  const effectiveProgressChapter = progressChapter ?? prog?.chapterNumber ?? null
+  const continueTarget =
+    effectiveProgressChapter &&
+    (book.hasPurchased || book.isFree || effectiveProgressChapter <= freeCount || ownedNums.includes(effectiveProgressChapter))
+      ? effectiveProgressChapter
+      : null
   const finished =
     !!prog && chapters.length > 0 && (prog.readThrough || 0) >= chapters.length
 
@@ -387,6 +388,15 @@ export default function BookPage() {
                 </div>
 
                 <h1 className={styles.title}>{book.title}</h1>
+
+                {book.author && (
+                  <div className={styles.authorRow}>
+                    <span className={styles.authorAvatar}>{book.author.charAt(0)}</span>
+                    <span>
+                      by <span className={styles.authorName}>{book.author}</span>
+                    </span>
+                  </div>
+                )}
 
                 <div className={styles.statsRow}>
                   <div className={styles.stat}>

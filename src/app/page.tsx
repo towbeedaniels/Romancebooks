@@ -96,7 +96,34 @@ export default function HomePage() {
     fetch('/api/progress')
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
-        if (d?.progress) setProgressByBook(Object.fromEntries(d.progress.map((r: any) => [r.bookId, r])))
+        if (d?.progress) {
+          setProgressByBook(Object.fromEntries(d.progress.map((r: any) => [r.bookId, r])))
+          // Cross-device Continue Reading: merge server rows with the
+          // device-local ones, keeping the newest entry per book.
+          const dbEntries: { bookId: string; entry: ReadingProgressEntry }[] = d.progress
+            .filter((r: any) => r.bookTitle)
+            .map((r: any) => ({
+              bookId: r.bookId,
+              entry: {
+                chapterNumber: r.chapterNumber,
+                chapterTitle: r.chapterTitle || '',
+                bookTitle: r.bookTitle,
+                updatedAt: r.updatedAt,
+              },
+            }))
+          setProgress((prev) => {
+            const byBook = new Map<string, { bookId: string; entry: ReadingProgressEntry }>()
+            for (const item of [...prev, ...dbEntries]) {
+              const existing = byBook.get(item.bookId)
+              if (!existing || String(item.entry.updatedAt) > String(existing.entry.updatedAt)) {
+                byBook.set(item.bookId, item)
+              }
+            }
+            return [...byBook.values()]
+              .sort((a, b) => String(b.entry.updatedAt).localeCompare(String(a.entry.updatedAt)))
+              .slice(0, 6)
+          })
+        }
       })
       .catch(() => {})
   }, [session])
@@ -119,7 +146,7 @@ export default function HomePage() {
   useEffect(() => { setCrDismissed(false) }, [currentProgress?.entry.updatedAt])
   const quickReads = books.filter((b) => (b.chapters?.length || 0) <= 3).slice(0, 8)
   const nigerianVoices = books
-    .filter((b) => (b.tags || []).some((t) => /nigeria|lagos|abuja|enugu|ibadan|kaduna|lekki|calabar/i.test(t)))
+    .filter((b) => (b.tags || []).some((t) => /nigeria|nigerian|naija|9ja|lagos|abuja|enugu|ibadan|kaduna|lekki|calabar|port harcourt|benin city|jos|ilorin|abeokuta|owerri|onitsha|aba|uyo|warri|kano|zaria|maiduguri/i.test(t)))
     .slice(0, 8)
 
   return (
@@ -128,7 +155,7 @@ export default function HomePage() {
       <main>
         <section className={styles.hero}>
           <div className={styles.heroBackdrop} aria-hidden="true">
-            <Image src="/covers/petrol-and-promises.webp" alt="" fill sizes="100vw" priority />
+            <Image src={books.find((b) => b.coverImage)?.coverImage || '/covers/petrol-and-promises.webp'} alt="" fill sizes="100vw" priority />
           </div>
           <div className={styles.heroGlow} />
           <div className={styles.heroContent}>
@@ -140,14 +167,14 @@ export default function HomePage() {
               </svg>
               Stories for Every Mood · All Genres in One Place
             </div>
-            <span className="sticker">{books.length || 24} stories · first chapters free</span>
+            <span className="sticker">{books.length > 0 ? `${books.length} stories · first chapters free` : 'Stories · first chapters free'}</span>
             </div>
             <h1 className={styles.heroTitle}>
               Your Next Favorite<br />
               <span className={styles.heroAccent}>Great Story</span>
             </h1>
             <p className={styles.heroSubtitle}>
-              Thrillers, romance, fantasy, sci-fi, business and more — first chapters free, then ₦100 a book, or ₦100 a chapter on serials.
+              Thrillers, romance, fantasy, sci-fi, business and more — first chapters free, then pay per book, or per chapter on serials.
               No monthly subscription — load your wallet, pay per book or chapter, and read instantly on any device.
             </p>
             <div className={styles.heroCta}>
@@ -205,7 +232,7 @@ export default function HomePage() {
                   </svg>
                 </div>
                 <h3>Curated Collections</h3>
-                <p>Discover handpicked stories in every genre — from pulse-pounding thrillers to practical money guides. New books added weekly to keep you engaged.</p>
+                <p>Discover handpicked stories in every genre — from pulse-pounding thrillers to practical money guides. New books added regularly to keep you engaged.</p>
               </div>
               <div className={styles.feature}>
                 <div className={styles.featureIcon}>
@@ -424,6 +451,9 @@ export default function HomePage() {
                     </div>
                     <div className={styles.bookInfo}>
                       <h3 className={styles.bookTitle}>{book.title}</h3>
+                      {book.author && (
+                        <p className={styles.bookAuthor}>{book.author}</p>
+                      )}
                       {progressByBook[book.id] && (progressByBook[book.id].readThrough || 0) > 0 && (progressByBook[book.id].readThrough || 0) >= (book.chapters?.length || 0) && (book.chapters?.length || 0) > 0 ? (
                         <span style={{ display: 'inline-block', marginTop: 6, padding: '2px 8px', borderRadius: 999, background: 'var(--primary-50)', color: 'var(--primary)', fontSize: 'var(--text-xs)', fontWeight: 600 }}>Finished ✓</span>
                       ) : progressByBook[book.id] && ((progressByBook[book.id].readThrough || 0) > 0 || progressByBook[book.id].chapterNumber > 1) ? (
@@ -472,7 +502,7 @@ export default function HomePage() {
           <div className={styles.container} style={{ textAlign: 'center' }}>
             <h2 style={{ color: 'white', marginBottom: 'var(--space-4)' }}>Ready to Start Reading?</h2>
             <p style={{ color: 'var(--text-tertiary)', marginBottom: 'var(--space-8)' }}>
-              Join thousands of readers across Nigeria
+              Join readers across Nigeria
             </p>
             <Link href="/auth" className="btn btn-primary btn-lg">
               Create Free Account
@@ -567,7 +597,7 @@ export default function HomePage() {
             </div>
           </div>
           <div className={styles.footerBottom}>
-            © 2026 Geestory. All rights reserved.
+            © {new Date().getFullYear()} Geestory. All rights reserved.
           </div>
         </div>
       </footer>

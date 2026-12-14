@@ -13,7 +13,13 @@ export async function GET(request: Request) {
     const existing = await sql`SELECT name FROM "User" WHERE name ILIKE ${username} LIMIT 1`
 
     if (existing.length > 0) {
-      const suggestions = generateSuggestions(username)
+      const candidates = generateCandidates(username)
+      const suggestions: string[] = []
+      for (const candidate of candidates) {
+        if (suggestions.length >= 3) break
+        const taken = await sql`SELECT name FROM "User" WHERE name ILIKE ${candidate} LIMIT 1`
+        if (taken.length === 0) suggestions.push(candidate)
+      }
       return NextResponse.json({
         available: false,
         suggestions
@@ -27,21 +33,15 @@ export async function GET(request: Request) {
   }
 }
 
-function generateSuggestions(base: string): string[] {
-  const suggestions: string[] = []
-  const suffixes = ['123', '07', '01', 'xy', 'a', 'user', 'real', 'io', 'hub']
-
+function generateCandidates(base: string): string[] {
+  const candidates: string[] = []
+  const suffixes = ['123', '07', '01', 'xy', 'a', 'user', 'real', 'io', 'hub', '_ng', 'reads']
   for (const suffix of suffixes) {
-    if (!suggestions.includes(base + suffix)) {
-      suggestions.push(base + suffix)
-    }
-    if (suggestions.length >= 3) break
+    const candidate = base + suffix
+    if (!candidates.includes(candidate)) candidates.push(candidate)
   }
-
-  if (suggestions.length < 3) {
-    const randomNum = Math.floor(Math.random() * 999)
-    suggestions.push(base + randomNum)
+  for (let i = 0; i < 3; i++) {
+    candidates.push(base + Math.floor(Math.random() * 999))
   }
-
-  return suggestions.slice(0, 3)
+  return candidates
 }

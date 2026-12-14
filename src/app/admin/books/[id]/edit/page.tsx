@@ -25,6 +25,10 @@ interface Book {
   freeChapterCount: number
   isFree: boolean
   isPublished: boolean
+  tags?: string[]
+  isSerial?: boolean
+  chapterPrice?: number
+  serialCap?: number
   chapters: Chapter[]
 }
 
@@ -50,6 +54,10 @@ export default function EditBookPage() {
     freeChapterCount: '0',
     isFree: false,
     isPublished: false,
+    tags: '',
+    isSerial: false,
+    chapterPrice: '100',
+    serialCap: '800',
   })
   
   const [newChapter, setNewChapter] = useState({ title: '', content: '' })
@@ -83,6 +91,10 @@ export default function EditBookPage() {
               freeChapterCount: String(data.freeChapterCount || 0),
               isFree: data.isFree || false,
               isPublished: data.isPublished || false,
+              tags: (data.tags || []).join(', '),
+              isSerial: data.isSerial || false,
+              chapterPrice: String(data.chapterPrice ?? 100),
+              serialCap: String(data.serialCap ?? 800),
             })
           }
         })
@@ -115,6 +127,9 @@ export default function EditBookPage() {
           price: parseFloat(formData.price),
           freeChapterCount: parseInt(formData.freeChapterCount, 10) || 0,
           genre: formData.genre.trim() || null,
+          tags: formData.tags.split(',').map((t) => t.trim()).filter(Boolean),
+          chapterPrice: parseFloat(formData.chapterPrice) || 0,
+          serialCap: parseInt(formData.serialCap || '800', 10) || 0,
         }),
       })
 
@@ -323,6 +338,21 @@ export default function EditBookPage() {
               </div>
             </div>
 
+            <div className={styles.field}>
+              <label className="label">Tags (comma-separated)</label>
+              <input
+                type="text"
+                name="tags"
+                className="input"
+                value={formData.tags}
+                onChange={handleChange}
+                placeholder="e.g. Lagos, New Release, Billionaire Romance"
+              />
+              <p className={styles.hint}>
+                Used for trope chips and shelves like Nigerian Voices.
+              </p>
+            </div>
+
             <div className={styles.checkbox}>
               <input
                 type="checkbox"
@@ -343,6 +373,47 @@ export default function EditBookPage() {
                 onChange={handleChange}
               />
               <label htmlFor="isPublished">Published</label>
+            </div>
+
+            <div className={styles.checkbox}>
+              <input
+                type="checkbox"
+                name="isSerial"
+                id="isSerial"
+                checked={formData.isSerial}
+                onChange={handleChange}
+              />
+              <label htmlFor="isSerial">Serialised story (sold per chapter)</label>
+            </div>
+
+            <div className={styles.row}>
+              <div className={styles.field}>
+                <label className="label">Price per Chapter (₦)</label>
+                <input
+                  type="number"
+                  name="chapterPrice"
+                  className="input"
+                  value={formData.chapterPrice}
+                  onChange={handleChange}
+                  min="0"
+                />
+              </div>
+
+              <div className={styles.field}>
+                <label className="label">Serial Cap (₦, 0 = no cap)</label>
+                <input
+                  type="number"
+                  name="serialCap"
+                  className="input"
+                  value={formData.serialCap}
+                  onChange={handleChange}
+                  min="0"
+                  step="1"
+                />
+                <p className={styles.hint}>
+                  Max total a reader pays buying this serial chapter by chapter.
+                </p>
+              </div>
             </div>
 
             <button type="submit" className="btn btn-primary" disabled={saving}>

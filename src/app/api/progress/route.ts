@@ -14,9 +14,12 @@ export async function GET() {
     return NextResponse.json({ error: 'Please login' }, { status: 401 })
   }
   const rows = await sql`
-    SELECT * FROM "ReadingProgress"
-    WHERE "userId" = ${userId}
-    ORDER BY "updatedAt" DESC
+    SELECT rp.*, b.title AS "bookTitle", c.title AS "chapterTitle"
+    FROM "ReadingProgress" rp
+    JOIN "Book" b ON b.id = rp."bookId"
+    LEFT JOIN "Chapter" c ON c."bookId" = rp."bookId" AND c.number = rp."chapterNumber"
+    WHERE rp."userId" = ${userId}
+    ORDER BY rp."updatedAt" DESC
   `
   return NextResponse.json({ progress: rows })
 }
@@ -32,6 +35,8 @@ export async function PUT(request: Request) {
   const chapterNumber = Number(body?.chapterNumber)
   const anchor = Number(body?.anchor ?? 0)
   const percent = Number(body?.percent ?? 0)
+  const readThroughRaw = Number(body?.readThrough ?? 0)
+  const readThrough = Number.isFinite(readThroughRaw) ? Math.max(0, Math.floor(readThroughRaw)) : 0
 
   if (
     typeof bookId !== 'string' ||
@@ -53,13 +58,14 @@ export async function PUT(request: Request) {
   }
 
   const rows = await sql`
-    INSERT INTO "ReadingProgress" ("userId", "bookId", "chapterNumber", anchor, percent, "maxChapterReached")
-    VALUES (${userId}, ${bookId}, ${chapterNumber}, ${Math.floor(anchor)}, ${percent}, ${chapterNumber})
+    INSERT INTO "ReadingProgress" ("userId", "bookId", "chapterNumber", anchor, percent, "maxChapterReached", "readThrough")
+    VALUES (${userId}, ${bookId}, ${chapterNumber}, ${Math.floor(anchor)}, ${percent}, ${chapterNumber}, ${readThrough})
     ON CONFLICT ("userId", "bookId") DO UPDATE SET
       "chapterNumber" = EXCLUDED."chapterNumber",
       anchor = EXCLUDED.anchor,
       percent = EXCLUDED.percent,
       "maxChapterReached" = GREATEST("ReadingProgress"."maxChapterReached", EXCLUDED."maxChapterReached"),
+      "readThrough" = GREATEST("ReadingProgress"."readThrough", EXCLUDED."readThrough"),
       "updatedAt" = now()
     RETURNING *
   `

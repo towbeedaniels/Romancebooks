@@ -22,11 +22,16 @@ export async function GET(
     const userId = session ? (session.user as any).id : null
 
     let hasPurchased = false
+    const ownedChapterIds = new Set<string>()
     if (userId) {
       const purchase = await sql`
         SELECT id FROM "Purchase" WHERE "userId" = ${userId} AND "bookId" = ${id}
       `
       hasPurchased = purchase.length > 0
+      const owned = await sql`
+        SELECT "chapterId" FROM "ChapterPurchase" WHERE "userId" = ${userId} AND "bookId" = ${id}
+      `
+      for (const o of owned as any[]) ownedChapterIds.add(o.chapterId)
     }
 
     const chapters = await sql`
@@ -35,7 +40,7 @@ export async function GET(
 
     const freeCount = book.freeChapterCount ?? 0
     const result = chapters.map((ch: any) => {
-      const canRead = hasPurchased || book.isFree || ch.number <= freeCount
+      const canRead = !!userId && (hasPurchased || book.isFree || ch.number <= freeCount || ownedChapterIds.has(ch.id))
       if (!canRead) {
         return {
           id: ch.id,
