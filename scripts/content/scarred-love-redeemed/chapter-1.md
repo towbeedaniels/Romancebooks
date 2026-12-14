@@ -14,7 +14,7 @@ Tola was the nurse who changed his dressing at midnight without a single flinch,
 
 "I know all my patients' names. It's a policy. Also—" she taped the gauze with a precision that would have shamed a tailor, "—you answer to it like it's a diagnosis. Dayo. It's just your name. Hold still."
 
-He held still. It was, he discovered in the small hours of a Ibadan ward, the first time in six years that anyone had spoken to the scar like it was furniture — present, unremarkable, not the room.
+He held still. It was, he discovered in the small hours of an Ibadan ward, the first time in six years that anyone had spoken to the scar like it was furniture — present, unremarkable, not the room.
 
 "Your hands shake," Tola observed, when the dressing was done and he was reaching for the water glass. "Night shift concussion. Or hunger. The food here is a rumour. I'll bring puff-puff from the canteen. Don't argue; arguing is also a symptom."
 

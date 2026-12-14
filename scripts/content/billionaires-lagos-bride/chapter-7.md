@@ -14,7 +14,7 @@ At Hajiya's seventieth birthday, the old woman held court in the front room whil
 
 "The boy," Hajiya said, "has learned to carry boxes. This is what we call progress."
 
-"He carries boxes and opens doors," Amara agreed. "And sign contracts I write."
+"He carries boxes and opens doors," Amara agreed. "And signs contracts I write."
 
 Hajiya's laugh was loud enough to turn heads. "Marry him properly, then. Before some other family notices."
 

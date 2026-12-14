@@ -8,7 +8,7 @@ His first lesson: her 5.5kVA generator drank roughly 2.7 litres an hour at half 
 
 "Diesel is calmer," Tunde conceded, "but diesel generator is capital. Capital is a conversation for people whose salary has not received the new minimum wage memo."
 
-He said it lightly, but Aisha knew the figures the way lawyers know precedents. The ₦70,000 minimum wage had been law since 2024, and two years later it was still the number that station staff were discussed in — pump attendants at his station took home ₦85,000 after the station raised transport allowance, which everyone in the forecourt agreed made them rich by policy and poor by arithmetic. Salary still stayed one week. The second week ran on faith, garri, and credit from the mama put near the gate.
+He said it lightly, but Aisha knew the figures the way lawyers know precedents. The ₦70,000 minimum wage had been law since 2024, and two years later it was still the number that station staff were discussed in terms of — pump attendants at his station took home ₦85,000 after the station raised transport allowance, which everyone in the forecourt agreed made them rich by policy and poor by arithmetic. Salary still stayed one week. The second week ran on faith, garri, and credit from the mama put near the gate.
 
 "So we form the brigade," Tunde announced, and drew a circle around the figures like a general. "Your estate WhatsApp group — the one that argues about fence paint — that group will pool diesel. Buy at NNPC retail together, full jerry cans, one trip, shared cost. Transport amortised. You know amortised?"
 
@@ -24,6 +24,6 @@ Aisha watched the brigade become a thing — neighbours who had greeted each oth
 
 "I created nothing," he said. "Lagos created it. I just wrote the lesson plan."
 
-The estate's longest-running argument — whether the brigade's fund should also cover the security men's diesel for the patrol generator — got settled that night with a show of hands and the Phil Osophy of Mrs. Ogunsanya, who declared: "If darkness is a tax, then let us at least collect the receipt together."
+The estate's longest-running argument — whether the brigade's fund should also cover the security men's diesel for the patrol generator — got settled that night with a show of hands and the philosophy of Mrs. Ogunsanya, who declared: "If darkness is a tax, then let us at least collect the receipt together."
 
 Aisha wrote that down too. Some sentences, she was learning, deserved to be precedents.

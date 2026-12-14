@@ -14,7 +14,7 @@ Mama Nwosu counted them a third time when Obinna paid for the damage, all eleven
 
 "You didn't have to—"
 
-"Neither did you have to come home after ten years to avoid my football banner," he said mildly, and guided her out of the stall traffic toward the shade of the cloth awnings. "Your mother told my mother. My mother told the whole street. It is a technology."
+"Neither did you have to stay away ten years to avoid my football banner," he said mildly, and guided her out of the stall traffic toward the shade of the cloth awnings. "Your mother told my mother. My mother told the whole street. It is a technology."
 
 "Is that why you're at my market?"
 
@@ -24,6 +24,6 @@ They walked the long way home, past the stalls and the shouting and the smell of
 
 At her gate, she said, "You could have called. In ten years."
 
-"I could have many things," Obinna said, not unkindly. "Condemned me, in none of them, did I say you owed me a call." He stepped back, giving her the gate, the basket, the choice. "You're home two weeks. Eat well, Chiamaka. The lane is still there when you need it."
+"I could have many things," Obinna said, not unkindly. "Condemn me — in none of them did I say you owed me a call." He stepped back, giving her the gate, the basket, the choice. "You're home two weeks. Eat well, Chiamaka. The lane is still there when you need it."
 
 He walked away whistling, the plantain over his shoulder, and did not look back — which was, she understood by the time she reached her mother's kitchen, the kindest and most maddening thing he had ever done.

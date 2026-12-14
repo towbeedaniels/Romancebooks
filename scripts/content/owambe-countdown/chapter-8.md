@@ -6,7 +6,7 @@ Two appointments. One Adaeze. The phrase had been written in her notebook margin
 
 She looked at the table the way a referee looks at two captains.
 
-"Biometrics is in eight days," she said to the kettle, because speaking it aloud made it sound like a fact instead of a rumour. "It was yesterday's problem."
+"Biometrics is today," she said to the kettle, because speaking it aloud made it sound like a fact instead of a rumour. "It was yesterday's problem."
 
 The kettle did not answer. The kettle had never once answered. She filled it again anyway, out of respect for routine.
 

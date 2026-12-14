@@ -1,4 +1,4 @@
-*Letter Three — the one she did not write. Because some letters stop being letters.*
+*Letter Three — the one she wrote, and did not send. Because some letters stop being letters.*
 
 The van turned into her street on a Tuesday in June, with Yusuf standing at its open door like a man arriving at his own naming ceremony, and Aisha already on the steps in her good wrapper, holding the exercise book — the pepper-tin one, retired, its work done — like a witness being called forward.
 
@@ -10,7 +10,7 @@ The van turned into her street on a Tuesday in June, with Yusuf standing at its 
 
 "Kaduna," he said, and looked at the hills doing copper over the rooftops, and at the market women already arranging themselves into an audience with the efficiency of long practice, "Kaduna is where the letters were written. I have come to where they're *answered*."
 
-Her mother, appearing in the doorway with the timing of a woman who has directed forty years of theatre, said only: "Tea, Yusuf. You have the look of a man who has been read standing up between trucks. Sit. My daughter marks fractions."
+Her mother, appearing in the doorway with the timing of a woman who has directed forty years of theatre, said only: "Tea, Yusuf. You have the look of a man who has been reading standing up between trucks. Sit. My daughter marks fractions."
 
 He sat. He drank tea. The exercise book stayed on the table between them the way a treaty stays on a table — not required reading anymore, but *present*, witnessed, the whole architecture of eleven months and nineteen days and two brave postings holding its shape in the open air at last.
 

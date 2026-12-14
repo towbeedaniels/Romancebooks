@@ -18,7 +18,7 @@ Zainab Bello, who had a spreadsheet for everything including her resignation, di
 
 "Mr Bakare," she said, matching his formality because the corridor was glass and the office was watching, "are you negotiating your retention with your rival?"
 
-"I'm negotiating it with the woman who beat me fairly in front of eleven million naira," he said. "The rest of the terms can be discussed over suya. Your treat. You won."
+"I'm negotiating it with the woman who beat me fairly over eleven million naira," he said. "The rest of the terms can be discussed over suya. Your treat. You won."
 
 It was, she reflected later, the most Tunde Bakare proposal imaginable: data-driven, slightly smug, and completely sincere underneath.
 

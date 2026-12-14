@@ -222,7 +222,7 @@ Chi's voice filled the small office like weather.
 
 "The only sister in the world," Adaeze said. "With submission rights."
 
-Chi laughed and hung up, leaving the office smelling faintly of joy andNow.
+Chi laughed and hung up, leaving the office smelling faintly of joy and now.
 
 Adaeze looked at the wall clock. Looked at the seating chart. Looked at the calculator app, which she had stopped opening and started avoiding, the way you avoid a friend who keeps asking about your ex.
 
@@ -302,4 +302,4 @@ Nine days.
 
 ₦180,000.
 
-And ₦1,240,000, available, one account away.`
+And ₦1,240,000, available, one account away.

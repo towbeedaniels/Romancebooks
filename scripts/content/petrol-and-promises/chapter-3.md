@@ -34,4 +34,4 @@ Outside, the pumps glowed green under the canopy. No queues. Full tanks. A sprea
 
 Aisha stayed until the last customer left, finishing the file, aware that Tunde had arranged, with great subtlety, for Pump 3 to finish its shift early — so that the noise of the forecourt would diminish and the paper cups could be drunk in something approaching quiet.
 
-Lagos, she thought, filing the last page, had a way of hiding counsel-ui in the last place a lawyer looks: between the jollof and the generator maths.
+Lagos, she thought, filing the last page, had a way of hiding counsel in the last place a lawyer looks: between the jollof and the generator maths.

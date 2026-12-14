@@ -1,7 +1,7 @@
 import type { MetadataRoute } from 'next'
 import { sql } from '@/lib/neon'
 
-const BASE_URL = process.env.NEXTAUTH_URL || 'https://geestory.vercel.app'
+const BASE_URL = (process.env.NEXTAUTH_URL || 'https://www.geestory.com.ng').replace(/\/$/, '')
 
 export const dynamic = 'force-dynamic'
 

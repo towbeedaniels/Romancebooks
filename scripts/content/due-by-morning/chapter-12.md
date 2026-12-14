@@ -30,7 +30,7 @@ So Seun read it — not the page, his words, the way he had read the password ba
 
 Danjuma nodded, once, the nod of a man whose columns are footing in front of him. He turned page four over again, looked at the blank back, and set it face-up on top of the pack with the care of a man setting down a full cup.
 
-"What did Femi say to you, ord for ord? In June. At your desk. Not the summary. The sentence."
+"What did Femi say to you, word for word? In June. At your desk. Not the summary. The sentence."
 
 "'Clear this one first, Seun.' Sir. 'Client is on the line.' And then — 'That is the document.' He tapped it, sir. Twice. With the pen he keeps for other people's files."
 

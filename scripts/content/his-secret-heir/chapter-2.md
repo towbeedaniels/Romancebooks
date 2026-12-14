@@ -2,9 +2,9 @@ Proof, in the age of portals and laboratories, took nine days — and Kunle Bell
 
 He asked for nothing theatrical. No lawyers in Hadiza's sitting room, no press statement, no family summit with the Bello elders parachuted in from Kano. He asked, on the second day, if he could take Yusuf to the park — *with* her, in daylight, with juice cups — and she said yes, and watched a billionaire learn, in real time, the exact difference between a stegosaurus that bites and one that listens.
 
-"She's teaching me," he told her on the walk home, pushing Yusuf's scooter with one hand and not noticing he was doing it. "The crèche. Hadiza — I have sat through valuations I understood less than this boy's lunch hierarchy."
+"He's teaching me," he told her on the walk home, pushing Yusuf's scooter with one hand and not noticing he was doing it. "The crèche. Hadiza — I have sat through valuations I understood less than this boy's lunch hierarchy."
 
-"You don't have to perform fatherhood for my forgiveness," she said. "Or hers." She nodded at Yusuf, asleep against her hip an hour later, dinosaurs won. "He doesn't know. I'd like him to know you as a *person* before he knows you as a category. Can you be a person on a Tuesday?"
+"You don't have to perform fatherhood for my forgiveness," she said. "Or his." She nodded at Yusuf, asleep against her hip an hour later, dinosaurs won. "He doesn't know. I'd like him to know you as a *person* before he knows you as a category. Can you be a person on a Tuesday?"
 
 "I can be available on a Tuesday," Kunle said, with the ghost of his boardroom smile, "and a Saturday, and a stegosaurus emergency."
 

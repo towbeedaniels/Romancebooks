@@ -32,8 +32,6 @@ The click itself was forgettable. That was the horror of it, replayed at midnigh
 
 He had been twenty minutes behind on a different file. That was his defence, filed nowhere: he had been behind.
 
-He had been twenty minutes behind on a different file. That was his defence, filed nowhere: he had been behind.
-
 The upload portal opened in the browser tab. Regulator's window, Q3 pack, deadline 06:00. A grey interface designed by a committee. At the top, small and patient: submissions close in 7 hours 12 minutes.
 
 He stared at the countdown the way he had stared at the bank app.

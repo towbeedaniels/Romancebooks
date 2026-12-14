@@ -10,7 +10,7 @@ The doctor from the clinic two doors down said heart, kindly and quickly, the wa
 
 Kemi stood in the shop that afternoon, shelving returns with shaky hands, and looked at the book in his hand.
 
-It was not his book. Adeyemi Books stamped everything, even the lent copies, even the free ones for schoolchildren. This one had a different stamp — **Agodi Public Library, DO NOT REMOVE** — and a due-date slip inside the cover with three renewals, the last one dated two days before Uncle Segun died.
+It was not his book. Adeyemi Books stamped everything, even the lent copies, even the free ones for schoolchildren. This one had a different stamp — **Agodi Public Library, DO NOT REMOVE** — and a due-date slip inside the cover with three renewals, the last one dated six years before Uncle Segun died.
 
 And it was overdue. It had been overdue for six years.
 

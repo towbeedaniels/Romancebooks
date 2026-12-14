@@ -1,6 +1,6 @@
 Tayo Bakare had been Amara's university sweetheart, her first investor's nephew, and — for the last six weeks — the man feeding half the Lagos papers photographs of *the contract bride* in the arms of a shipping heir. At the Adewale anniversary gala, in front of two hundred guests and at least four cameras, he chose his moment beside the dessert table.
 
-"Amara," he said loudly enough for the nearby circle to hear. "Everyone knows about the ninety days. The whole island is taking bets. Half the city says you'll take the merger money and run before the ink on the armband dries."
+"Amara," he said loudly enough for the nearby circle to hear. "Everyone knows about the ninety days. The whole island is taking bets. Half the city says you'll take the merger money and run before the ink on the contract dries."
 
 The circle went very quiet. Somewhere, a glass was set down too hard.
 
@@ -26,7 +26,7 @@ At the house, in the corridor between the wings where neither of them ever linge
 
 "To protect the merger."
 
-"To protect *you*." His voice dropped. "Every Adewale arrangement ends with somebody being owned by it. My father's marriage was a spreadsheet with a wedding attached. I watched him counts costs at my mother's funeral. So I wrote a clause that said: nobody owes anybody a feeling. You can walk away clean on day ninety. I need you to know that. Even at the gala. Even when Tayo Bakare opens his mouth."
+"To protect *you*." His voice dropped. "Every Adewale arrangement ends with somebody being owned by it. My father's marriage was a spreadsheet with a wedding attached. I watched him count costs at my mother's funeral. So I wrote a clause that said: nobody owes anybody a feeling. You can walk away clean on day ninety. I need you to know that. Even at the gala. Even when Tayo Bakare opens his mouth."
 
 Amara's heart was doing something entirely uncontractual. "And if I don't want clean?" she whispered.
 

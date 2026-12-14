@@ -70,7 +70,7 @@ Bukky stood with the specific stillness of a nurse off shift. She had come strai
 
 "I'm doing it on paper when we sit down—"
 
-"You are doing it in your head," she said. "In your head it always comes out short by exactly the amount nobody will say closely."
+"You are doing it in your head," she said. "In your head it always comes out short by exactly the amount nobody will say plainly."
 
 They stood there a minute in the particular quiet of a hospital corridor at midnight, which is not silence at all but a whole economy of small sounds doing their rounds: the night nurse's shoes, soft as weather, going past the door with a chart held open like a hymn book; the trolley with its one bad wheel announcing itself three rooms away and then apologising; somewhere a monitor performing its small arithmetic of beeps; and above them, two floors up, working its way through the building the way cold works through a house in harmattan, the generator, which had opinions about the hour and was expressing them to whoever would listen in the car park.
 

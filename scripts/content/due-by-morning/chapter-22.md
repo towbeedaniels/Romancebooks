@@ -30,7 +30,7 @@ Seun read the three lines twice. The third time he read them out loud, softly, t
 
 "Papa named his corners like children."
 
-"Papa named everything like children because he refused to lose any of it. The surveyor's man asked the boy from the poultry project what the corners were called locally, because the boy knew the road, and the boy told him, and he wrote it down because-local-names were what a man filled in when the form said *description* and the truth was a name." She took the phone back and scrolled. There was a second page: measurements, bearings, a sketch map with the plot drawn as a quadrilateral that looked, to Seun's eye, like a hand someone had asked to hold still.
+"Papa named everything like children because he refused to lose any of it. The surveyor's man asked the boy from the poultry project what the corners were called locally, because the boy knew the road, and the boy told him, and he wrote it down because local names were what a man filled in when the form said *description* and the truth was a name." She took the phone back and scrolled. There was a second page: measurements, bearings, a sketch map with the plot drawn as a quadrilateral that looked, to Seun's eye, like a hand someone had asked to hold still.
 
 "Clean," he said. "The buyer said clean."
 

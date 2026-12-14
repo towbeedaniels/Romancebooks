@@ -1,4 +1,4 @@
-The BRT fare had gone up again, and Bilkisu Adamu discovered this the way Lagos commuters discover everything: at the gate, in a queue, with insuffient balance.
+The BRT fare had gone up again, and Bilkisu Adamu discovered this the way Lagos commuters discover everything: at the gate, in a queue, with insufficient balance.
 
 "Seven hundred naira now," announced the conductor, Sule, with the regret of a priest delivering a familiar scripture. "From March. Thirteen percent. Everything is thirteen percent now except salary."
 

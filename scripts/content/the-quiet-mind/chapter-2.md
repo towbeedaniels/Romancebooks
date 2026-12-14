@@ -1,6 +1,6 @@
 Stillness is not the absence of activity. It is the presence of attention. And attention, like money, is mostly lost in small leaks — the scroll that eats the morning, the news alert that hijacks lunch, the "just checking" that becomes forty minutes.
 
-You do not need to silent your whole day. You need a few **small stillnesses**, anchored to things that already happen, so willpower is never required.
+You do not need to silence your whole day. You need a few **small stillnesses**, anchored to things that already happen, so willpower is never required.
 
 Anchor one: **the kettle.** While water boils, stand instead of scrolling. Look out of the window. Feel the heat of the cup appear in your hands. Ninety seconds. The tea tastes different when nobody is shouting through a screen.
 

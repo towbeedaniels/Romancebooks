@@ -1,4 +1,4 @@
-The letter arrived on a Tuesday, printed on cream paper so thick it practically stood up on its own. Amara Okonkwo read it three times in the doorway of House of Amara, her little fashion boutique off Adeola Odeku, while the Monday-evening generator hummed and her seamstress, Blessing, pretended not to watch.
+The letter arrived on a Tuesday, printed on cream paper so thick it practically stood up on its own. Amara Okonkwo read it three times in the doorway of House of Amara, her little fashion boutique off Adeola Odeku, while the Tuesday-evening generator hummed and her seamstress, Blessing, pretended not to watch.
 
 **Proposal of Marriage — Ninety Days.**
 

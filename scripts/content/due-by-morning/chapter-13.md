@@ -22,7 +22,7 @@ He told it the way he had told it at eleven o'clock in the morning of his life, 
 
 "Tap twice," Femi said, quickly, the way a man corrects a spelling he cannot bear to leave on a wall. "I tapped it twice. On the desk. So Seun would look at it. It was — " He looked at Danjuma, and something in the older man's face, or its absence, made him finish the sentence the way it had actually been lived and not the way it had been rehearsed on the stairs outside. "It was how I got people to look at things that day, sir. The whole floor was behind. Everybody's screen had just come back. I tapped twice on a lot of paper that Thursday."
 
-"Did you read page four," Danjuma asked, "before you brought it to Seun's desk."
+"Did you read page four," Danjuma asked, "before you brought it to Seun's desk?"
 
 Femi's cologne did a small, visible thing in the room — not a smell, exactly; a tightening, an attention. "Sir — the amounts footed. I checked the amounts. The settlement was pre-funded, the three legs — I checked the legs against the settlement instruction. Page four is the exception report. I —" He stopped again. The second stop was harder than the first, and Seun, watching from under the portrait, understood that Femi was meeting, in real time, the exact furniture of his own June: a page he had carried across a floor like a tray being served, warm, above the heads of the queue, to the one desk where the nodding was fastest.
 
@@ -34,7 +34,7 @@ Femi's cologne did a small, visible thing in the room — not a smell, exactly; 
 
 "No sir."
 
-"Did you tell Seun why it was an exception."
+"Did you tell Seun why it was an exception?"
 
 "I told him the client was on the line."
 
@@ -44,7 +44,7 @@ The room did the thing rooms in that office did when Danjuma was finished with a
 
 "The server migration," Femi said at last. "The exception was migration-related. The three accounts were — the client had restructured the settlement vehicle. I knew that. I had been on the call where the client explained it. I — assumed the report said all of that. Page four would have said it. I assumed the page, sir. I carried the page warm and I assumed it all the way across the floor."
 
-"And when you leaned on Seun's desk," Danjuma said, "and tapped the paper twice so that he would look — what did you believe he was looking at."
+"And when you leaned on Seun's desk," Danjuma said, "and tapped the paper twice so that he would look — what did you believe he was looking at?"
 
 Femi was quiet for a moment that, in Femi's economy, must have cost more than money. "I believed he was looking at a client who needed us," he said. "I believed the amounts footed. I believed — " He glanced at Seun, once, the glance of a man checking whether the chair by the portrait was still occupied by the colleague he had leaned on in June or by a stranger who had been sitting there since eleven o'clock the previous day. "I believed Seun checked things."
 
@@ -54,19 +54,19 @@ It landed the way Danjuma's sentences landed: completely, and in order, and with
 
 "Yes sir," he said.
 
-"Seun," Danjuma said. "Did Femi tell you, that Thursday, anything about the three accounts."
+"Seun," Danjuma said. "Did Femi tell you, that Thursday, anything about the three accounts?"
 
 "He said settlement," Seun said. "He said the client is on the line. He said clear this one first. He said — " Seun looked at Femi, because the office required it and because the portrait required it and because sixteen months of friendship required it in a different tense. "He said: that is the document."
 
-"Did you ask," Danjuma said, "why the settlement had three legs."
+"Did you ask," Danjuma said, "why the settlement had three legs?"
 
 "No sir."
 
-"Did you ask why the paper was warm."
+"Did you ask why the paper was warm?"
 
 "No sir."
 
-"Did you ask why it was an exception."
+"Did you ask why it was an exception?"
 
 "No sir," Seun said, for the third time that morning, and felt the three no's stack like trays being carried across a floor by somebody else's hands. "I asked whether the amounts footed. Femi had checked the amounts. I checked that Femi had checked. Then the client — the line — the window. Then I clicked."
 

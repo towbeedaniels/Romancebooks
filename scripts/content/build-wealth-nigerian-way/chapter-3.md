@@ -2,7 +2,7 @@ Here is the order of operations, and order matters more than cleverness.
 
 **Step one: a small emergency fund.** Before investing in anything, hold one month of fixed costs somewhere safe and boring — a savings account you do not touch for vibes. This fund is what stops a burst tyre or a hospital card from becoming a loan at shameful interest. Boring is the point.
 
-**Step two: kill expensive debt.** If you owe money at rates that would make a moneylender blush — credit cards, loan apps with daily compounding, a ajo you joined twice — clearing that is the highest-return "investment" available to you. Paying off a 60%-a-year debt beats any fund on earth.
+**Step two: kill expensive debt.** If you owe money at rates that would make a moneylender blush — credit cards, loan apps with daily compounding, an ajo you joined twice — clearing that is the highest-return "investment" available to you. Paying off a 60%-a-year debt beats any fund on earth.
 
 **Step three: invest small, start now, stay boring.** Nigeria's most honest starter tools are unglamorous: Treasury Bills bought through an app in amounts as small as ₦1,000–10,000 with tenors of 91 days upward, and regulated money-market or mutual funds for steady, small monthly amounts. They will not make you a landlord in a year. They will quietly grow faster than the mattress, and — more importantly — they teach your money to work while you sleep.
 

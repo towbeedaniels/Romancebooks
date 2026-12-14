@@ -14,7 +14,7 @@ Next, know your numbers — the four figures that run your financial life:
 
 **Three: your flex costs.** Food, outings, giving, the soft spending. This is where leaks live.
 
-**Four: your freedom number.** income minus fixed costs. That gap is the only money that can build you — save, invest, or clear debt. If the gap is zero or negative, no investment advice matters until you widen it: raise income, or cut a fixed leak.
+**Four: your freedom number.** Income minus fixed costs. That gap is the only money that can build you — save, invest, or clear debt. If the gap is zero or negative, no investment advice matters until you widen it: raise income, or cut a fixed leak.
 
 People skip this step because they fear the answer. But Ngozi's fear lasted one week. The numbers, once seen, become instructions instead of accusations.
 

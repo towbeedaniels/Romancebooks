@@ -1,4 +1,4 @@
-The book was a volume of essays by a Nigerian playwright — the kind of book nobody borrows for pleasure in the rainy season — and inside the back cover, in pencil so light Kemi had to hold it to the window, Uncle Segun had written a shelf mark.
+The book was a volume of essays by a Nigerian playwright — the kind of book nobody borrows for pleasure in the rainy season — and inside the back cover, in pencil so light Kemi had to hold it to the window, a shelf mark had been written.
 
 Not one of his. His handwriting was a firm carpenter's hand. This was small, careful, a schoolgirl's hand: **A-114, Agodi, do not reshelve.**
 

@@ -76,8 +76,6 @@ The door above him closed. Somewhere a trolley wheel completed its small journey
 
 "Yes, sir," he said. "No, sir. No file problem."
 
-"No, sir," he said. "No file problem."
-
 "Then goodnight. Upload at six. I will see to Finance at seven-thirty, and your mother will have her theatre."
 
 The call ended. Seun stood in the mop smell and understood, with the clarity of shame, that he had just spent his one clean sentence.

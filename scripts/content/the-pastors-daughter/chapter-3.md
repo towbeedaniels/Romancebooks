@@ -16,4 +16,4 @@ Pastor Emmanuel set the untouched tea aside and took his daughter's hands across
 
 She did. It was the hardest conversation of her life and, to her astonishment, not the one she feared.
 
-That evening, at Thursday rehearsal, Emmanuel was waiting in the loft with two mugs of tea — hers made properly, the way she liked it, strong enough to stand a spoon in. The town would talk for a month. The choir, untouched by scandal, learned its revival hymn. And when the last verse rose past the little church windows into the harmattan dusk, Ruth stood at the piano with her whole life rearranged around her, singing out loud at last — every word meant, every note her own.
+The next evening, at Thursday rehearsal, Emmanuel was waiting in the loft with two mugs of tea — hers made properly, the way she liked it, strong enough to stand a spoon in. The town would talk for a month. The choir, untouched by scandal, learned its revival hymn. And when the last verse rose past the little church windows into the harmattan dusk, Ruth stood at the piano with her whole life rearranged around her, singing out loud at last — every word meant, every note her own.

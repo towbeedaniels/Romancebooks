@@ -20,7 +20,7 @@ Adaeze was twenty-eight, a product designer who had built onboarding flows used 
 
 "Then I am redesigning their entire life this week."
 
-She did. Adaeze interviewed forty POS agents in Computer Village and Balogun Market, watching modulators of ₦70,000-a-month patience wrestle transfer failures and generator queues, and drew an app designed for thumbs, glare, and intermittent network — an app that assumed Lagos, rather than apologizing for it. Buttons big enough for harmattan dust. Offline drafts that synced when the network remembered its manners.
+She did. Adaeze interviewed forty POS agents in Computer Village and Balogun Market, watching models of ₦70,000-a-month patience wrestle transfer failures and generator queues, and drew an app designed for thumbs, glare, and intermittent network — an app that assumed Lagos, rather than apologizing for it. Buttons big enough for harmattan dust. Offline drafts that synced when the network remembered its manners.
 
 Segun watched her present to the merchant network in a boardroom above a generator shop, and afterwards, walking her to the danfo through Yaba market steam, said the quiet part: "You build like someone who has actually missed a transfer."
 

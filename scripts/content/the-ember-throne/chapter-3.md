@@ -1,6 +1,6 @@
 On the tenth day, the throne room was full before dawn.
 
-Bisi carried her brazier the length of the hall with both hands, the way her father had carried steel, and the room watched the unlit coals in her bowl the way sailors watch a horizon. Nothing happened. That was the first miracle: nothing happened, beautifully, all the way to the hearth stone.
+Bisi carried her brazier the length of the hall with both hands, the way her father had carried steel, and the room watched the unlit coals in her bowl the way sailors watch a horizon. Nothing happened. That was the first miracle: nothing happened, beautifully, all the way down the hall.
 
 The Horse House candidate went first — a broad-shouldered man whose fire leapt chest-high in a glorious orange bloom, and the gallery roared. Then the River House girl, whose flame burned blue and steady and sweet. Then the boy of twelve, who wept with relief when his small fire held.
 

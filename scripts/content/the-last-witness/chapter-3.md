@@ -30,7 +30,7 @@ Funmi let the silence do its work. "Why did your original statement to the polic
 
 The verdict took the jury foreman eleven minutes. Not guilty. The sound Chuka's mother made in the public gallery was not a scream; it was the small, wrecked noise of a person setting down a weight she had carried for four months.
 
-Outside, the cameras wanted a statement. Funmi gave them eleven words: "The record spoke. All we did was listen."
+Outside, the cameras wanted a statement. Funmi gave them eight words: "The record spoke. All we did was listen."
 
 That night she took the framed letter from her office wall — the courteous threat on excellent paper — and put it in a drawer, with the PHCN bills. Somewhere in Lagos, a second vehicle was still driving around with company plates. But that was another case, for another lawyer, on another morning.
 

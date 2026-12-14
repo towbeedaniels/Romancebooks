@@ -4,7 +4,7 @@ import { Providers } from "@/components/Providers";
 import { MobileTabBar } from "@/components/MobileTabBar";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXTAUTH_URL || "https://geestory.vercel.app"),
+  metadataBase: new URL((process.env.NEXTAUTH_URL || "https://www.geestory.com.ng").replace(/\/$/, "")),
   title: {
     default: "Geestory — Read Nigerian Stories in Every Genre",
     template: "%s | Geestory",

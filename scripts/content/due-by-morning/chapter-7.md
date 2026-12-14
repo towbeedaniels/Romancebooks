@@ -54,12 +54,6 @@ Bukky was standing in the doorway of Mama's ward with an expression Seun knew th
 
 "Eight-thirty," Seun repeated, because repetition was the nod he knew how to make, because nodding was his living, because a man who reconciled other people's numbers for a living understood that some numbers had to be said twice before they stopped being sentences and became furniture.
 
-Down the corridor, Bukky appeared in the doorway of Mama's ward with her phone in her hand and an expression he had last seen when the scan results came.
-
-"They have moved Mama," she said. "Conditional slot. Nine o'clock theatre, if the balance of the deposit lands by eight-thirty. Dr Eze himself arranged it. Seun— if it lands by eight-thirty, she goes in at nine."
-
-"Eight-thirty," Seun repeated.
-
 "Eight-thirty," Bukky said. "We are nearly there. Aunty Shade's people are sending the rest in parts. We are nearly there."
 
 Nearly there. The phrase went into his chest and sat down.
@@ -81,14 +75,6 @@ Temi. One message. No preamble. No softening. Sixteen months of conversations co
 He typed: *Mama's hip—* and deleted it, because that was the door he had been standing in since the first face-down phone, the door marked *explain the easy thing first and let the hard thing wait in the corridor*. He typed: *At the hospital. Deposit trouble. Talk at eight—* and deleted that too, because *eight* was the hour Danjuma had named in the same complete sentences, and Temi would hear the hour and know whose hour it was. He typed: *I cleared something in June I shouldn't have cleared without looking. It's in the pack. It's in the pack with my initials on it and the upload is—* and stopped with his thumb over the send button and the countdown in the grey field ticking down through twelve, eleven —
 
 He typed, deleted, typed.
-
-His phone buzzed against the laptop's edge.
-
-Temi.
-
-One message. No preamble, no softening, sixteen months of honest conversation distilled into one line:
-
-**Tell me what's going on. Now.**
 
 Seun looked at the portal. Nineteen minutes had become twelve. The password was in his notes app. The file was open. The log already knew his name.
 
