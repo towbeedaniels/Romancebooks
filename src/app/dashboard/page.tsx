@@ -256,7 +256,7 @@ function DashboardContent() {
           await update({ walletBalance: data.walletBalance })
         }
         if (verifyStatus === 'COMPLETED') {
-          addToast('success', 'Wallet topped up — happy reading!')
+          addToast('success', 'GeeWallet topped up — happy reading!')
         } else if (verifyStatus === 'FAILED') {
           addToast('error', 'That payment didn’t go through. Please try again.')
         } else if (reference) {
@@ -266,7 +266,7 @@ function DashboardContent() {
             addToast('info', 'Welcome back! If your payment completed, your balance will update shortly.')
           }
         } else {
-          addToast('success', 'Welcome back! Your wallet balance has been refreshed.')
+          addToast('success', 'Welcome back! Your GeeWallet balance has been refreshed.')
         }
       } catch {} finally {
         if (mountedRef.current) {
@@ -377,7 +377,7 @@ function DashboardContent() {
               </span>
             </h1>
             <p className={styles.subtitle}>
-              Manage your books and wallet
+              Manage your books and GeeWallet
             </p>
           </div>
 
@@ -389,7 +389,7 @@ function DashboardContent() {
                   <line x1="1" y1="10" x2="23" y2="10" />
                 </svg>
               </div>
-              <span className={styles.statLabel}>Wallet Balance</span>
+              <span className={styles.statLabel}>GeeWallet Balance</span>
               <span className={`${styles.statValue} ${styles.accent}`}>₦{walletBalance.toFixed(2)}</span>
             </div>
             <div className={styles.statCard}>
@@ -513,14 +513,14 @@ function DashboardContent() {
 
             <div className={styles.section}>
               <div className={styles.sectionHeader}>
-                <h2 className={styles.sectionTitle}>Load Wallet</h2>
+                <h2 className={styles.sectionTitle}>Load GeeWallet</h2>
               </div>
               
               <form onSubmit={handleDeposit} className={styles.depositForm}>
                 <div className={styles.inputGroup}>
                   <span className={styles.currency}>₦</span>
                   <label htmlFor="wallet-amount" className="sr-only">
-                    Amount to load into your wallet (naira)
+                    Amount to load into your GeeWallet (naira)
                   </label>
                   <input
                     id="wallet-amount"
@@ -540,18 +540,13 @@ function DashboardContent() {
                     </button>
                   ))}
                 </div>
-                {(parseInt(walletAmount) || 0) >= 100 && (
-                  <p style={{ marginTop: 8, fontSize: 'var(--text-sm)', color: 'var(--text-secondary)' }}>
-                    ≈ {Math.floor((parseInt(walletAmount) || 0) / 100)} book{Math.floor((parseInt(walletAmount) || 0) / 100) === 1 ? '' : 's'}
-                  </p>
-                )}
                 {depositError && <div className={styles.error}>{depositError}</div>}
                 <Button 
                   type="submit" 
                   loading={depositing}
                   fullWidth
                 >
-                  Load Wallet
+                  Load GeeWallet
                 </Button>
               </form>
 
@@ -565,7 +560,7 @@ function DashboardContent() {
                       <div key={tx.id} className={styles.listItem} style={{ cursor: 'default' }}>
                         <div className={styles.listInfo}>
                           <span className={styles.listTitle}>
-                            {tx.type === 'DEPOSIT' ? 'Wallet Deposit' : 'Book Purchase'}
+                            {tx.type === 'DEPOSIT' ? 'GeeWallet Deposit' : 'Book Purchase'}
                           </span>
                           <span className={styles.listMeta}>
                             {new Date(tx.createdAt).toLocaleDateString()}

@@ -481,8 +481,8 @@ export default function ReadPage() {
         if (data.error === 'Insufficient balance') {
           throw new Error(
             typeof data.required === 'number'
-              ? `Insufficient wallet balance — this unlock costs ₦${data.required}. Top up your wallet and try again.`
-              : 'Insufficient wallet balance — top up your wallet and try again.'
+              ? `Insufficient GeeWallet balance — this unlock costs ₦${data.required}. Top up your GeeWallet and try again.`
+              : 'Insufficient GeeWallet balance — top up your GeeWallet and try again.'
           )
         }
         throw new Error(data.error || 'Unlock failed. Please try again.')
@@ -850,7 +850,7 @@ export default function ReadPage() {
                 : book.isSerial && !!session
                   ? serialUnlockPrice === 0
                     ? ' Tap continue to unlock it and keep reading.'
-                    : ` Unlock it for ₦${serialUnlockPrice} from your wallet to keep reading.`
+                    : ` Unlock it for ₦${serialUnlockPrice} from your GeeWallet to keep reading.`
                   : ' Purchase the book to unlock all chapters.'}
             </p>
             {!!session && (book.freeChapterCount ?? 0) > 0 && !book.isFree && (
@@ -885,9 +885,9 @@ export default function ReadPage() {
                   Sign in to read
                 </Link>
               )}
-              {unlockError.includes('Insufficient wallet balance') && (
+              {unlockError.includes('Insufficient GeeWallet balance') && (
                 <Link href="/dashboard" className="btn btn-outline btn-lg">
-                  Load wallet
+                  Load GeeWallet
                 </Link>
               )}
               <Link href={`/books/${bookId}`} className="btn btn-outline btn-lg">

@@ -217,7 +217,7 @@ export default function HomePage() {
             </h1>
             <p className={styles.heroSubtitle}>
               Thrillers, romance, fantasy, sci-fi, business and more — first chapters free, then pay per book, or per chapter on serials.
-              No monthly subscription — load your wallet, pay per book or chapter, and read instantly on any device.
+              No monthly subscription — load your GeeWallet, pay per book or chapter, and read instantly on any device.
             </p>
             <div className={styles.heroCta}>
               <Link href="/auth" className="btn btn-primary btn-lg">
@@ -261,8 +261,8 @@ export default function HomePage() {
                     <circle cx="18.6" cy="4.9" r="2.7" fill="var(--accent)" stroke="#FFFFFF" strokeWidth="1.4" />
                   </svg>
                 </div>
-                <h3>Easy Wallet Top-up</h3>
-                <p>Load your wallet instantly and securely with Paystack — card, bank transfer or USSD, just a few taps and you&apos;re ready to read.</p>
+                <h3>Easy GeeWallet Top-up</h3>
+                <p>Load your GeeWallet instantly and securely with Paystack — card, bank transfer or USSD, just a few taps and you&apos;re ready to read.</p>
               </div>
               <div className={styles.feature}>
                 <div className={styles.featureIcon}>

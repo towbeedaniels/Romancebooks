@@ -491,7 +491,7 @@ export default function BookPage() {
                       <button type="button" className="btn btn-outline" disabled={purchasing || lockedRemaining === 0} onClick={() => handleSerialUnlock('full')}>Full serial · ₦{Math.min(lockedRemaining * chapterPrice, remainingCap)}</button>
                     </div>
                     {session && (
-                      <Link href="/dashboard" className={styles.serialTopUp}>Top up your wallet →</Link>
+                      <Link href="/dashboard" className={styles.serialTopUp}>Top up your GeeWallet →</Link>
                     )}
                   </div>
                 )}

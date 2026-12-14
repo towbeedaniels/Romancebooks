@@ -184,7 +184,7 @@ export function Navbar() {
                 <Link href="/dashboard" className={styles.mobileNavLink} onClick={() => setShowMobileMenu(false)}>My Dashboard</Link>
                 <Link href="/dashboard" className={styles.mobileNavLink} onClick={() => setShowMobileMenu(false)}>
                   <span className={styles.walletIcon}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="14" rx="2" /><path d="M2 10h20" /></svg></span>
-                  Wallet: {Number((session.user as any)?.walletBalance || 0).toFixed(0)}
+                  GeeWallet: {Number((session.user as any)?.walletBalance || 0).toFixed(0)}
                 </Link>
                 {notifItems.map((n: any) => (
                   <Link key={n.bookId} href={`/read/${n.bookId}?chapter=${n.latestNumber}`} className={styles.mobileNavLink} onClick={() => setShowMobileMenu(false)}>

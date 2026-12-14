@@ -32,7 +32,7 @@ export async function POST(request: Request) {
       return NextResponse.json(
         {
           error:
-            'Wallet deposits are not configured yet. Please contact support or try again later.',
+            'GeeWallet deposits are not configured yet. Please contact support or try again later.',
         },
         { status: 503 }
       )
