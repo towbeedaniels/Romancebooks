@@ -63,8 +63,19 @@ export async function POST(request: Request) {
         UPDATE "WalletTransaction" SET status = 'FAILED' WHERE reference = ${reference}
       `
       console.error('Opay cashier create failed:', data)
+      // 02038 "Permission denied, please contact your BD" (and the documented
+      // 02002/02007 merchant-not-configured/not-available) mean OPay has not
+      // enabled Cashier for this merchant account yet — an account-side fix
+      // for our BD to enable, not something a reader can act on. Keep the
+      // full code/message in the server log above, but don't surface OPay's
+      // internal wording to customers.
+      const merchantNotEnabled = ['02038', '02002', '02007'].includes(String(data.code))
       return NextResponse.json(
-        { error: data.message || 'Payment provider rejected the deposit. Please try again.' },
+        {
+          error: merchantNotEnabled
+            ? 'Wallet deposits are temporarily unavailable. Please try again later or contact support.'
+            : data.message || 'Payment provider rejected the deposit. Please try again.',
+        },
         { status: 502 }
       )
     }
