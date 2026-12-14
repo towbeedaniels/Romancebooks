@@ -62,7 +62,16 @@ export async function POST(request: Request) {
       await sql`
         UPDATE "WalletTransaction" SET status = 'FAILED' WHERE reference = ${reference}
       `
-      console.error('Opay cashier create failed:', data)
+      console.error('Opay cashier create failed:', {
+        code: data.code,
+        message: data.message,
+        // Diagnostics only (no secret material): prove which environment and
+        // merchant the deployed build actually called, e.g. sandbox
+        // https://testapi.opaycheckout.com vs production.
+        baseUrl: cfg.baseUrl,
+        merchantIdSuffix: cfg.merchantId.slice(-4),
+        publicKeySuffix: cfg.publicKey.slice(-4),
+      })
       // 02038 "Permission denied, please contact your BD" (and the documented
       // 02002/02007 merchant-not-configured/not-available) mean OPay has not
       // enabled Cashier for this merchant account yet — an account-side fix
