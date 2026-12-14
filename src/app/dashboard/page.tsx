@@ -519,7 +519,12 @@ function DashboardContent() {
               <form onSubmit={handleDeposit} className={styles.depositForm}>
                 <div className={styles.inputGroup}>
                   <span className={styles.currency}>₦</span>
+                  <label htmlFor="wallet-amount" className="sr-only">
+                    Amount to load into your wallet (naira)
+                  </label>
                   <input
+                    id="wallet-amount"
+                    name="walletAmount"
                     type="number"
                     className="input"
                     placeholder="Enter amount"
