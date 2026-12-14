@@ -108,3 +108,33 @@
   color: #cbd5e1;
   cursor: pointer;
 }
+
+@media (max-width: 768px) {
+  .main {
+    padding: 16px 12px;
+  }
+
+  .form {
+    padding: 16px;
+  }
+
+  .title {
+    font-size: 24px;
+  }
+
+  /* 16px minimum stops iOS Safari auto-zooming on focus */
+  .field input,
+  .field textarea {
+    font-size: 16px;
+  }
+
+  .row {
+    grid-template-columns: 1fr;
+  }
+
+  .back {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}

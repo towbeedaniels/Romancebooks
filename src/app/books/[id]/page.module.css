@@ -259,6 +259,9 @@
 }
 
 .tagChip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   padding: 6px 12px;
   border-radius: var(--radius-full);
   border: 1px solid var(--primary);
@@ -760,7 +763,8 @@ a.chapterItem:hover {
     left: 12px;
     right: 12px;
     bottom: calc(64px + env(safe-area-inset-bottom));
-    z-index: 40;
+    /* Above the tab bar (z-40) deterministically, below navbar/toast */
+    z-index: 50;
     align-items: center;
     gap: 12px;
     background: var(--white);

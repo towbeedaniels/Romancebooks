@@ -7,6 +7,7 @@ import { useSession } from 'next-auth/react'
 import { Navbar } from '@/components/Navbar'
 import { Logo } from '@/components/Logo'
 import { genreToneClass } from '@/lib/genreTone'
+import { resolveBookId, resolveStaleLocalProgress } from '@/lib/readingProgress'
 import { SkeletonCard } from '@/components/ui/Skeleton'
 import styles from './page.module.css'
 
@@ -135,13 +136,54 @@ export default function HomePage() {
       .catch(() => {})
   }, [])
 
+  // Book ids change when the catalogue is reseeded; saved Continue links
+  // pointing at a dead id render "Unable to load chapter". Once the live
+  // catalogue is known, remap saved ids by book title (or drop entries
+  // for books that no longer exist) — in localStorage and in state.
+  useEffect(() => {
+    if (books.length === 0) return
+    resolveStaleLocalProgress(books)
+    setProgress((prev) => {
+      const seen = new Set<string>()
+      const next: typeof prev = []
+      let changed = false
+      for (const item of prev) {
+        const resolvedId = resolveBookId(books, item.bookId, item.entry.bookTitle)
+        if (!resolvedId || seen.has(resolvedId)) {
+          changed = true
+          continue
+        }
+        seen.add(resolvedId)
+        if (resolvedId !== item.bookId) changed = true
+        next.push({ bookId: resolvedId, entry: item.entry })
+      }
+      return changed ? next : prev
+    })
+  }, [books, progress])
+
   const allGenres = Array.from(new Set(books.map((b) => b.genre).filter(Boolean))) as string[]
 
-  const currentProgress = progress[0] || null
+  // Render only entries that resolve to a live book (until books load,
+  // when we can't yet tell stale from valid, show what we have).
+  const resolvedProgress =
+    books.length > 0
+      ? (() => {
+          const seen = new Set<string>()
+          const out: typeof progress = []
+          for (const item of progress) {
+            const resolvedId = resolveBookId(books, item.bookId, item.entry.bookTitle)
+            if (!resolvedId || seen.has(resolvedId)) continue
+            seen.add(resolvedId)
+            out.push({ bookId: resolvedId, entry: item.entry })
+          }
+          return out
+        })()
+      : progress
+  const currentProgress = resolvedProgress[0] || null
   const currentBook = currentProgress
     ? books.find((b) => b.id === currentProgress.bookId) || null
     : null
-  const continueItems = currentBook ? progress.slice(1) : progress
+  const continueItems = currentBook ? resolvedProgress.slice(1) : resolvedProgress
   const [crDismissed, setCrDismissed] = useState(false)
   useEffect(() => { setCrDismissed(false) }, [currentProgress?.entry.updatedAt])
   const quickReads = books.filter((b) => (b.chapters?.length || 0) <= 3).slice(0, 8)
@@ -220,7 +262,7 @@ export default function HomePage() {
                   </svg>
                 </div>
                 <h3>Easy Wallet Top-up</h3>
-                <p>Load your wallet instantly with Opay. No bank details needed, just a few taps and you&apos;re ready to read.</p>
+                <p>Load your wallet instantly and securely with Paystack — card, bank transfer or USSD, just a few taps and you&apos;re ready to read.</p>
               </div>
               <div className={styles.feature}>
                 <div className={styles.featureIcon}>
@@ -482,7 +524,7 @@ export default function HomePage() {
               <div className={styles.emptyBooks}>
                 <h3>No books available yet</h3>
                 <p>Be the first to discover our collection!</p>
-                <Link href="/auth" className="btn btn-primary" style={{ marginTop: '1rem' }}>
+                <Link href="/auth?mode=register" className="btn btn-primary" style={{ marginTop: '1rem' }}>
                   Get Started
                 </Link>
               </div>
@@ -504,7 +546,7 @@ export default function HomePage() {
             <p style={{ color: 'var(--text-tertiary)', marginBottom: 'var(--space-8)' }}>
               Join readers across Nigeria
             </p>
-            <Link href="/auth" className="btn btn-primary btn-lg">
+            <Link href="/auth?mode=register" className="btn btn-primary btn-lg">
               Create Free Account
             </Link>
           </div>
@@ -593,7 +635,7 @@ export default function HomePage() {
             <div className={styles.footerLinks}>
               <Link href="/books" className={styles.footerLink}>Browse Books</Link>
               <Link href="/auth" className={styles.footerLink}>Sign In</Link>
-              <Link href="/auth" className={styles.footerLink}>Register</Link>
+              <Link href="/auth?mode=register" className={styles.footerLink}>Register</Link>
             </div>
           </div>
           <div className={styles.footerBottom}>

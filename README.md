@@ -6,7 +6,7 @@ Reading requires a free account: purchases, reading progress, Currently Reading,
 
 ## Features
 
-- **Wallet top-up via Opay** — real cashier checkout with signed-callback + status cross-verification before any credit is applied (see Payments below)
+- **Wallet top-up via Paystack** — hosted checkout with signed-webhook + API status cross-verification before any credit is applied (see Payments below)
 - **Login-required reading** — the API strips chapter content for anonymous callers (even free previews); signed-in readers get content, and every page turn syncs to their account
 - **Free previews** — admins set a per-book free chapter count; signed-in readers can sample before paying
 - **Offline library** — "Save offline" on any book stores its readable chapters on-device (IndexedDB via Dexie); the reader falls back to the cache when the network is unreachable
@@ -32,7 +32,7 @@ The seed ships a 22-book / 81-chapter sample shelf (all original demo text, repl
 - **PWA:** Serwist service worker + web app manifest; Dexie (IndexedDB) offline cache
 - **Database:** PostgreSQL on Neon (`@neondatabase/serverless`)
 - **Auth:** NextAuth credentials with bcrypt password hashing; Google/Facebook OAuth providers activate automatically when their env vars are set
-- **Payments:** Opay cashier checkout (env-gated — deposits return 503 until merchant credentials are configured)
+- **Payments:** Paystack hosted checkout (env-gated — deposits return 503 until the secret key is configured)
 
 ## Getting Started
 
@@ -75,14 +75,13 @@ npm run db:seed         # 24 books / 97 chapters from scripts/content/
 
 ### 3. Optional integrations (all env-gated)
 
-**Payments (Opay)** — deposits return 503 until a merchant id and public key are set:
+**Payments (Paystack)** — deposits return 503 until the secret key is set. Test keys (`pk_test_…`/`sk_test_…`) work in Paystack test mode; live keys settle real money. In the Paystack dashboard (Settings → API Keys & Webhooks), point the webhook URL at `<NEXTAUTH_URL>/api/wallet/callback`:
 
 ```bash
-OPAY_MERCHANT_ID=""
-OPAY_PUBLIC_KEY=""
-OPAY_SECRET_KEY=""
-OPAY_CALLBACK_URL="https://your-domain.com/api/wallet/callback"
-# Optional: OPAY_BASE_URL="https://testapi.opaycheckout.com" for sandbox (defaults to live)
+PAYSTACK_PUBLIC_KEY=""
+PAYSTACK_SECRET_KEY=""
+# Optional: whsec_… webhook signing secret, if your dashboard issues one
+PAYSTACK_WEBHOOK_SECRET=""
 ```
 
 **Social login (Google/Facebook)** — buttons appear automatically once credentials exist; until then they're hidden. Register these redirect URIs with your providers: `<NEXTAUTH_URL>/api/auth/callback/google` and `<NEXTAUTH_URL>/api/auth/callback/facebook`.
@@ -139,7 +138,7 @@ src/
       auth/                  # NextAuth + register + username checks + password reset
       books/                 # CRUD, chapters, bulk import, gist rooms
       purchases/             # Atomic wallet purchase (balance + purchase + ledger in one transaction)
-      wallet/                # Opay cashier initiation, verified callback, transaction history
+      wallet/                # Paystack initiation, verify-on-return, signed webhook, transaction history
       progress/              # Reading progress sync (incl. readThrough, maxChapterReached)
       notifications/         # New-chapter notifications for the navbar bell
   components/                # Navbar (bell), MobileTabBar, GistRoom, ListenBar, UI primitives
@@ -148,7 +147,8 @@ src/
     offline.ts               # Dexie offline library
     glossary.ts              # Nigerian Pidgin/Yoruba/Igbo/Hausa lookup dictionary
     quoteCard.ts             # Canvas quote-card generator (1200×630 PNG)
-    opay.ts                  # Opay cashier create/status/signature verification
+    paystack.ts              # Paystack initialize/verify/webhook-signature verification
+    wallet-deposit.ts        # Exactly-once wallet credit settlement (webhook + return share this)
     auth.ts                  # NextAuth options (credentials + env-gated OAuth)
     mailer.ts                # SMTP mailer (console fallback in dev)
     db.ts                    # Data services used by admin/routes
@@ -163,10 +163,10 @@ neon-schema.sql              # Postgres schema source of truth
 ## How reading, payments, and progress fit together
 
 1. **Sign in is required to read.** Anonymous calls to the book/chapter APIs return chapter metadata only (`content: null, locked: true, requiresLogin: true`) — even for free previews — so every read is tied to an account.
-2. **Top up:** dashboard → amount (min ₦100) → a `PENDING` wallet transaction is created and you’re redirected to the Opay cashier.
-3. **Pay:** complete checkout on Opay’s hosted page.
-4. **Return:** you land back on `/dashboard?deposit=success`; the balance shown is re-fetched from the server (never optimistically faked in the UI).
-5. **Credit:** Opay posts a signed callback; the server verifies the HMAC signature *and* cross-checks payment status with Opay, verifies the amount matches, then credits the wallet exactly once (idempotent on repeat callbacks). No credit ever lands on an unverified callback.
+2. **Top up:** dashboard → amount (min ₦100) → a `PENDING` wallet transaction is created and you’re redirected to Paystack’s hosted checkout.
+3. **Pay:** complete checkout on Paystack’s hosted page (card, bank transfer, USSD).
+4. **Return:** you land back on `/dashboard?reference=…`; the dashboard asks the server to verify with Paystack and the balance shown is re-fetched from the server (never optimistically faked in the UI).
+5. **Credit:** Paystack posts a signed webhook to `/api/wallet/callback`; the server verifies the HMAC signature *and* cross-checks payment status with Paystack’s verify API, verifies the amount and currency match, then credits the wallet exactly once (idempotent on retries). No credit ever lands on an unverified callback or redirect.
 6. **Unlock:** paying ₦100 for a book atomically deducts the wallet, records the purchase, and writes the ledger entry in one transaction — the account then owns the book on every device.
 7. **Read anywhere:** progress (chapter, paragraph anchor, percent, furthest chapter, read-through at ≥90% scroll) syncs to the account in the background; offline copies saved on one device stay on that device.
 

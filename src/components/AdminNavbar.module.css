@@ -178,3 +178,38 @@
   background: #450a0a;
   color: #fca5a5;
 }
+
+@media (max-width: 768px) {
+  .container {
+    padding: 0 1rem;
+    height: auto;
+    min-height: 64px;
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
+    flex-wrap: wrap;
+    row-gap: 0.5rem;
+  }
+
+  .nav {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .navLink {
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 480px) {
+  .logoText {
+    display: none;
+  }
+
+  .userName {
+    display: none;
+  }
+
+  .navLink {
+    padding: 0.5rem 0.75rem;
+  }
+}

@@ -8,6 +8,7 @@
   --reader-chrome: #fffdf8;
   --reader-border: rgba(0, 0, 0, 0.12);
   min-height: 100vh;
+  min-height: 100dvh;
   background: var(--reader-bg);
   color: var(--reader-text);
   display: flex;
@@ -20,7 +21,7 @@
   top: 0;
   background: var(--reader-chrome);
   border-bottom: 1px solid var(--reader-border);
-  padding: 12px 16px;
+  padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -30,6 +31,9 @@
 }
 
 .backLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   font-size: 14px;
   color: var(--reader-accent);
   font-weight: 500;
@@ -54,10 +58,12 @@
 
 .chapterSelect {
   padding: 8px 12px;
+  min-height: 44px;
   border: 1px solid var(--reader-border);
   border-radius: var(--radius-md);
   background: var(--reader-chrome);
-  font-size: 14px;
+  /* 16px minimum stops iOS Safari auto-zooming on focus. */
+  font-size: 16px;
   color: var(--reader-text);
 }
 
@@ -263,6 +269,8 @@
   color: var(--reader-text);
   text-align: var(--reader-align, left);
   hyphens: auto;
+  /* Long unbreakable strings (URLs, usernames) wrap instead of clipping. */
+  overflow-wrap: break-word;
 }
 
 .text p {
@@ -274,7 +282,7 @@
   bottom: 0;
   background: var(--reader-chrome);
   border-top: 1px solid var(--reader-border);
-  padding: 16px;
+  padding: 16px 16px calc(16px + env(safe-area-inset-bottom));
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -301,6 +309,33 @@
   color: var(--reader-text);
 }
 
+.error {
+  flex-direction: column;
+  gap: 12px;
+  text-align: center;
+  padding: 24px;
+}
+
+.errorTitle {
+  font-family: var(--font-heading);
+  font-size: 24px;
+  margin: 0;
+}
+
+.errorText {
+  max-width: 42ch;
+  margin: 0;
+  opacity: 0.8;
+}
+
+.errorActions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-top: 8px;
+}
+
 @media (max-width: 640px) {
   .header {
     flex-wrap: wrap;
@@ -320,7 +355,7 @@
     border-radius: 16px 16px 0 0;
     box-shadow: var(--shadow-xl);
     z-index: 57;
-    padding: 12px;
+    padding: 12px 12px calc(12px + env(safe-area-inset-bottom));
   }
 }
 
@@ -328,7 +363,8 @@
   position: fixed;
   left: 50%;
   transform: translateX(-50%);
-  bottom: 16px;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  min-height: 44px;
   z-index: 55;
   background: var(--reader-chrome);
   color: var(--reader-text);
@@ -362,7 +398,8 @@
   position: fixed;
   left: 50%;
   transform: translateX(-50%);
-  bottom: calc(84px + env(safe-area-inset-bottom));
+  /* Above the ListenBar band (bottom: 84px) so the two don't collide. */
+  bottom: calc(148px + env(safe-area-inset-bottom));
   z-index: 58;
   width: min(520px, calc(100vw - 32px));
   background: var(--reader-chrome);
@@ -412,7 +449,8 @@
   color: inherit;
   border: 1px solid var(--reader-border);
   border-radius: 999px;
-  padding: 6px 14px;
+  min-height: 44px;
+  padding: 6px 18px;
   font: inherit;
   text-transform: none;
   letter-spacing: normal;
@@ -439,7 +477,8 @@
   position: fixed;
   left: 50%;
   transform: translateX(-50%);
-  bottom: calc(84px + env(safe-area-inset-bottom));
+  /* Above the ListenBar band (bottom: 84px) so the two don't collide. */
+  bottom: calc(148px + env(safe-area-inset-bottom));
   z-index: 58;
   width: min(560px, calc(100vw - 32px));
   background: var(--reader-chrome);
@@ -512,6 +551,11 @@
   font-size: 16px;
   cursor: pointer;
   line-height: 1;
+  min-width: 44px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .edgeFlashLeft {

@@ -235,6 +235,11 @@
 /* Mobile */
 .mobileMenuBtn {
   display: none;
+  width: 44px;
+  height: 44px;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
   padding: var(--space-2);
   border-radius: var(--radius-md);
   background: transparent;
@@ -248,60 +253,79 @@
   height: 24px;
 }
 
+/* Dropdown panel anchored below the (sticky) navbar. Must NOT be
+   position:fixed here: the navbar's backdrop-filter makes it the
+   containing block for fixed descendants, which trapped the old
+   full-screen menu inside the 64px bar. Absolute + top:100% of the
+   navbar is the reliable anchor. */
 .mobileMenu {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(0, 0, 0, 0.5);
-  z-index: var(--z-modal);
-  display: flex;
-  justify-content: flex-end;
-  animation: fadeIn 0.2s ease-out;
-}
-
-.mobileMenuContent {
-  position: relative;
-  height: 100%;
-  width: 80%;
-  max-width: 400px;
+  position: absolute;
+  top: calc(100% + var(--space-2));
+  left: var(--space-3);
+  right: var(--space-3);
   background: var(--surface);
-  padding: calc(72px + var(--space-6)) var(--space-6) var(--space-6);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-xl);
+  padding: var(--space-3);
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--space-2);
+  max-height: calc(100dvh - 96px);
   overflow-y: auto;
-  animation: slideInRight 0.3s ease-out;
-  box-shadow: var(--shadow-xl);
+  z-index: var(--z-dropdown);
+  animation: fadeInDown var(--transition-fast) ease-out;
 }
 
-.mobileCloseBtn {
-  position: absolute;
-  top: var(--space-4);
-  right: var(--space-4);
-  padding: var(--space-2);
-  background: transparent;
-  border: none;
-  color: var(--text-secondary);
-  cursor: pointer;
+.mobileUser {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background: var(--primary-50);
   border-radius: var(--radius-md);
-  transition: all var(--transition-fast);
 }
 
-.mobileCloseBtn:hover {
-  background: var(--border-light);
+.mobileUserText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.mobileUserName {
+  font-size: var(--text-sm);
+  font-weight: 600;
   color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mobileUserEmail {
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .mobileNavLink {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 44px;
   padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-md);
+  font-family: inherit;
   font-size: var(--text-base);
   font-weight: 500;
   color: var(--text-secondary);
+  background: transparent;
+  border: none;
   text-decoration: none;
+  text-align: left;
+  cursor: pointer;
   transition: all var(--transition-fast);
 }
 
@@ -319,6 +343,7 @@
 .mobilePrimary {
   background: var(--primary);
   color: white;
+  justify-content: center;
   text-align: center;
 }
 
@@ -327,21 +352,24 @@
   color: white;
 }
 
+.mobileOutline {
+  border: 1px solid var(--border);
+  color: var(--text-primary);
+  justify-content: center;
+  text-align: center;
+}
+
+.mobileOutline:hover {
+  background: var(--background-alt);
+  color: var(--text-primary);
+}
+
 .mobileDanger {
   color: var(--error);
 }
 
 .mobileDanger:hover {
   background: var(--error-light);
-}
-
-@keyframes slideInRight {
-  from {
-    transform: translateX(100%);
-  }
-  to {
-    transform: translateX(0);
-  }
 }
 
 @media (max-width: 1024px) {

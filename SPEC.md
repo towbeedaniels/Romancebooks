@@ -15,7 +15,7 @@
 - **Backend:** Next.js API Routes
 - **Database:** PostgreSQL on Neon (`@neondatabase/serverless`)
 - **Authentication:** NextAuth.js
-- **Payments:** Opay (for wallet top-ups)
+- **Payments:** Paystack (for wallet top-ups)
 - **Styling:** CSS Modules with custom design
 
 ---
@@ -156,7 +156,7 @@ enum TransactionStatus {
 - Session management with NextAuth.js
 
 ### 5.2 Wallet System
-- Users can load wallet balance via Opay
+- Users can load wallet balance via Paystack
 - Balance display in navbar
 - Transaction history view
 - Auto-deduct ₦100 when unlocking a book
@@ -240,7 +240,7 @@ enum TransactionStatus {
 ## 8. Acceptance Criteria
 
 1. User can register and login
-2. User can load wallet balance via Opay
+2. User can load wallet balance via Paystack
 3. User can browse and view book details
 4. User can purchase a book (₦100 deducted from wallet)
 5. User can read purchased books with clean reader UI

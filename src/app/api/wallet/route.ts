@@ -3,7 +3,7 @@ import { sql } from '@/lib/neon'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { v4 as uuidv4 } from 'uuid'
-import { getOpayConfig, isOpayConfigured, createCashierPayment } from '@/lib/opay'
+import { getPaystackConfig, initializeTransaction, isPaystackConfigured } from '@/lib/paystack'
 
 export async function POST(request: Request) {
   try {
@@ -26,9 +26,9 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Minimum deposit is ₦100' }, { status: 400 })
     }
 
-    // Fail fast before writing a dangling PENDING row when OPay isn't set up.
-    const cfg = getOpayConfig()
-    if (!isOpayConfigured(cfg)) {
+    // Fail fast before writing a dangling PENDING row when Paystack isn't set up.
+    const cfg = getPaystackConfig()
+    if (!isPaystackConfigured(cfg)) {
       return NextResponse.json(
         {
           error:
@@ -38,7 +38,17 @@ export async function POST(request: Request) {
       )
     }
 
-    const reference = `dep_${uuidv4()}`
+    const users = await sql`SELECT email, name FROM "User" WHERE id = ${userId}`
+    const email: string | undefined = users[0]?.email || (session.user as any).email
+    if (!email) {
+      return NextResponse.json(
+        { error: 'A valid email address is required to make a payment.' },
+        { status: 400 }
+      )
+    }
+
+    // Paystack references may only contain `-`, `.`, `=` and alphanumerics.
+    const reference = `dep-${uuidv4()}`
 
     await sql`
       INSERT INTO "WalletTransaction" ("userId", amount, type, reference, status)
@@ -46,44 +56,35 @@ export async function POST(request: Request) {
     `
 
     const appBase = (process.env.NEXTAUTH_URL || 'http://localhost:3000').replace(/\/$/, '')
-    const users = await sql`SELECT email, name FROM "User" WHERE id = ${userId}`
 
-    const { data } = await createCashierPayment({
+    const { data } = await initializeTransaction({
       reference,
       amountNgn: amountNum,
-      returnUrl: `${appBase}/dashboard?deposit=success`,
-      callbackUrl: cfg.callbackUrl || `${appBase}/api/wallet/callback`,
+      email,
+      // Paystack appends ?reference=…&trxref=… on return; the dashboard
+      // then verifies server-side via POST /api/wallet/verify.
+      callbackUrl: `${appBase}/dashboard`,
       userId,
-      userEmail: users[0]?.email,
       userName: users[0]?.name || undefined,
     })
 
-    if (data.code !== '00000' || !data.data?.cashierUrl) {
+    if (!data.status || !data.data?.authorization_url) {
       await sql`
         UPDATE "WalletTransaction" SET status = 'FAILED' WHERE reference = ${reference}
       `
-      console.error('Opay cashier create failed:', {
-        code: data.code,
+      console.error('Paystack initialize failed:', {
+        reference,
         message: data.message,
-        // Diagnostics only (no secret material): prove which environment and
-        // merchant the deployed build actually called, e.g. sandbox
-        // https://testapi.opaycheckout.com vs production.
-        baseUrl: cfg.baseUrl,
-        merchantIdSuffix: cfg.merchantId.slice(-4),
-        publicKeySuffix: cfg.publicKey.slice(-4),
+        // Diagnostics only (no secret material): test vs live mode.
+        keyMode: cfg.secretKey.startsWith('sk_live_')
+          ? 'live'
+          : cfg.secretKey.startsWith('sk_test_')
+            ? 'test'
+            : 'unknown',
       })
-      // 02038 "Permission denied, please contact your BD" (and the documented
-      // 02002/02007 merchant-not-configured/not-available) mean OPay has not
-      // enabled Cashier for this merchant account yet — an account-side fix
-      // for our BD to enable, not something a reader can act on. Keep the
-      // full code/message in the server log above, but don't surface OPay's
-      // internal wording to customers.
-      const merchantNotEnabled = ['02038', '02002', '02007'].includes(String(data.code))
       return NextResponse.json(
         {
-          error: merchantNotEnabled
-            ? 'Wallet deposits are temporarily unavailable. Please try again later or contact support.'
-            : data.message || 'Payment provider rejected the deposit. Please try again.',
+          error: data.message || 'Payment provider rejected the deposit. Please try again.',
         },
         { status: 502 }
       )
@@ -91,7 +92,7 @@ export async function POST(request: Request) {
 
     return NextResponse.json({
       success: true,
-      paymentUrl: data.data.cashierUrl,
+      paymentUrl: data.data.authorization_url,
       reference,
     })
   } catch (error: any) {

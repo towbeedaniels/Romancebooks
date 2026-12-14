@@ -8,6 +8,10 @@ const withSerwist = withSerwistInit({
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // Keep dev and production builds in separate folders: sharing ".next"
+  // makes a running dev server and a `next build`/`next start` overwrite
+  // each other's chunks ("Cannot find module './NNNN.js'").
+  distDir: process.env.NODE_ENV === 'development' ? '.next-dev' : '.next',
   reactStrictMode: true,
   images: {
     remotePatterns: [

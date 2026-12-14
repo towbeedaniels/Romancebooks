@@ -111,7 +111,7 @@ function ToastItem({ toast, onClose }: { toast: Toast; onClose: () => void }) {
     <div className={`${styles.toast} ${styles[toast.type]}`}>
       <span className={styles.icon}>{icons[toast.type]}</span>
       <p className={styles.message}>{toast.message}</p>
-      <button className={styles.close} onClick={onClose}>
+      <button type="button" className={styles.close} onClick={onClose} aria-label="Dismiss notification">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
           <line x1="18" y1="6" x2="6" y2="18" />
           <line x1="6" y1="6" x2="18" y2="18" />

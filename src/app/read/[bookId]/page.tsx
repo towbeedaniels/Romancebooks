@@ -9,6 +9,12 @@ import { GistRoom } from '@/components/GistRoom'
 import { ListenBar } from '@/components/ListenBar'
 import { lookupGlossaryTerm, type GlossaryEntry } from '@/lib/glossary'
 import { generateQuoteCard } from '@/lib/quoteCard'
+import {
+  findBookByTitle,
+  migrateLocalProgressEntry,
+  pruneLocalProgressEntry,
+  readLocalReadingProgress,
+} from '@/lib/readingProgress'
 
 interface Chapter {
   id: string
@@ -133,6 +139,10 @@ export default function ReadPage() {
   const [book, setBook] = useState<Book | null>(null)
   const [chapter, setChapter] = useState<Chapter | null>(null)
   const [loading, setLoading] = useState(true)
+  // 'notfound' = the catalogue no longer has this id (stale saved link);
+  // 'failed' = a transient/network failure worth retrying.
+  const [loadError, setLoadError] = useState<'notfound' | 'failed' | null>(null)
+  const [retryNonce, setRetryNonce] = useState(0)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [chromeVisible, setChromeVisible] = useState(true)
   const [scrollPct, setScrollPct] = useState(0)
@@ -153,41 +163,93 @@ export default function ReadPage() {
   // Reading is allowed anonymously for free/preview chapters — the book API
   // returns locked chapters with content: null, which we render as a paywall.
   useEffect(() => {
+    let cancelled = false
+    let navigating = false
+    setLoading(true)
     ;(async () => {
-      try {
-        const res = await fetch(`/api/books/${bookId}`)
-        if (!res.ok) throw new Error('bad')
-        const data = await res.json()
-        if (data && data.id) setBook({ ...data, chapters: data.chapters || [] })
-      } catch {
+      const tryOffline = async (): Promise<boolean> => {
         try {
           const { getOfflineBook } = await import('@/lib/offline')
           const off = await getOfflineBook(bookId)
-          if (off)
-            setBook({
-              id: off.book.id,
-              title: off.book.title,
-              author: off.book.author,
-              price: 0,
-              isFree: true,
-              freeChapterCount: off.chapters.length,
-              hasPurchased: true,
-              chapters: off.chapters.map((c) => ({
-                id: c.chapterId,
-                number: c.number,
-                title: c.title,
-                content: c.content,
-                locked: false,
-                wordCount: c.wordCount,
-                readMinutes: c.readMinutes,
-              })),
-            } as any)
-        } catch {}
+          if (!off || cancelled) return false
+          setBook({
+            id: off.book.id,
+            title: off.book.title,
+            author: off.book.author,
+            price: 0,
+            isFree: true,
+            freeChapterCount: off.chapters.length,
+            hasPurchased: true,
+            chapters: off.chapters.map((c) => ({
+              id: c.chapterId,
+              number: c.number,
+              title: c.title,
+              content: c.content,
+              locked: false,
+              wordCount: c.wordCount,
+              readMinutes: c.readMinutes,
+            })),
+          } as any)
+          setLoadError(null)
+          return true
+        } catch {
+          return false
+        }
+      }
+
+      try {
+        const res = await fetch(`/api/books/${bookId}`)
+        if (res.status === 404) {
+          // Stale id (catalogue reseeded, or a long-saved Continue link):
+          // prefer an offline copy, then resolve the saved title to the
+          // book's current id so the reader lands in the right chapter.
+          if (await tryOffline()) return
+          const saved = readLocalReadingProgress()[bookId]
+          if (saved?.bookTitle) {
+            try {
+              const listRes = await fetch('/api/books?published=true&limit=100')
+              if (listRes.ok) {
+                const books = await listRes.json()
+                const replacement = Array.isArray(books)
+                  ? findBookByTitle(books, saved.bookTitle)
+                  : undefined
+                if (replacement && replacement.id !== bookId && !cancelled) {
+                  migrateLocalProgressEntry(bookId, replacement.id)
+                  const targetChapter = chapterParam || saved.chapterNumber || 1
+                  navigating = true
+                  router.replace(`/read/${replacement.id}?chapter=${targetChapter}`)
+                  return
+                }
+              }
+            } catch {}
+          }
+          // The book is genuinely gone — prune the saved entry so Home and
+          // Dashboard stop linking here, then show the not-found state.
+          pruneLocalProgressEntry(bookId)
+          if (!cancelled) setLoadError('notfound')
+          return
+        }
+        if (!res.ok) throw new Error('bad')
+        const data = await res.json()
+        if (!cancelled && data && data.id) {
+          setBook({ ...data, chapters: data.chapters || [] })
+          setLoadError(null)
+        } else if (!cancelled) {
+          setLoadError('failed')
+        }
+      } catch {
+        if (!(await tryOffline()) && !cancelled) setLoadError('failed')
       } finally {
-        setLoading(false)
+        if (!cancelled && !navigating) setLoading(false)
       }
     })()
-  }, [bookId, session])
+    return () => {
+      cancelled = true
+    }
+    // chapterParam is read only to preserve the place on a stale-id redirect;
+    // chapter changes are handled by the effect below, not a refetch.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [bookId, retryNonce, session])
 
   // Restore reading preferences (device-local), migrating the legacy
   // {fontSize, darkMode} shape to the theme preset model.
@@ -397,16 +459,49 @@ export default function ReadPage() {
 
   if (loading) {
     return (
-      <div className={styles.reader} style={readerStyle}>
+      <div className={styles.reader} style={readerStyle} data-no-tabbar>
         <div className={styles.loading}>Loading...</div>
       </div>
     )
   }
 
   if (!book || !chapter) {
+    const noChapters = !!book && book.chapters.length === 0
     return (
-      <div className={styles.reader} style={readerStyle}>
-        <div className={styles.error}>Unable to load chapter</div>
+      <div className={styles.reader} style={readerStyle} data-no-tabbar>
+        <div className={styles.error}>
+          <h1 className={styles.errorTitle}>Unable to load chapter</h1>
+          <p className={styles.errorText}>
+            {noChapters
+              ? 'This book has no chapters yet. Please check back soon.'
+              : loadError === 'notfound'
+                ? 'This book may have been moved or removed from the shelf. Browse the collection to find it again.'
+                : 'We couldn’t load this chapter. Check your connection and try again.'}
+          </p>
+          <div className={styles.errorActions}>
+            {loadError === 'failed' && !book && (
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={() => {
+                  setLoadError(null)
+                  setLoading(true)
+                  setRetryNonce((n) => n + 1)
+                }}
+              >
+                Try again
+              </button>
+            )}
+            {book && (
+              <Link href={`/books/${bookId}`} className="btn btn-outline">
+                Back to book
+              </Link>
+            )}
+            <Link href="/books" className="btn btn-outline">
+              Browse books
+            </Link>
+          </div>
+        </div>
       </div>
     )
   }
@@ -417,7 +512,7 @@ export default function ReadPage() {
   const isLocked = chapter.content == null || chapter.locked === true
 
   return (
-    <div className={styles.reader} style={readerStyle}>
+    <div className={styles.reader} style={readerStyle} data-no-tabbar>
       <div
         style={{
           position: 'fixed',

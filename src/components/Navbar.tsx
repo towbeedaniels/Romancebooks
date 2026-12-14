@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from 'react'
 import Link from 'next/link'
 import { useSession, signOut } from 'next-auth/react'
+import { usePathname } from 'next/navigation'
 import styles from './Navbar.module.css'
 import { Logo } from '@/components/Logo'
 
@@ -12,6 +13,8 @@ export function Navbar() {
   const [showDropdown, setShowDropdown] = useState(false)
   const [showMobileMenu, setShowMobileMenu] = useState(false)
   const dropdownRef = useRef<HTMLDivElement>(null)
+  const navRef = useRef<HTMLElement>(null)
+  const pathname = usePathname()
   const [notifItems, setNotifItems] = useState<any[]>([])
   const [totalNew, setTotalNew] = useState(0)
   const [showBell, setShowBell] = useState(false)
@@ -45,20 +48,40 @@ export function Navbar() {
     return () => document.removeEventListener('mousedown', handleClickOutside)
   }, [])
 
+  // Close the mobile dropdown on route change, Escape, tap outside the
+  // navbar, or when the viewport grows past the mobile breakpoint.
   useEffect(() => {
-    if (showMobileMenu) {
-      document.body.style.overflow = 'hidden'
-    } else {
-      document.body.style.overflow = 'unset'
+    setShowMobileMenu(false)
+  }, [pathname])
+
+  useEffect(() => {
+    if (!showMobileMenu) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setShowMobileMenu(false)
     }
-    return () => { document.body.style.overflow = 'unset' }
+    const onResize = () => {
+      if (window.innerWidth > 768) setShowMobileMenu(false)
+    }
+    const onClickOutside = (e: MouseEvent) => {
+      if (navRef.current && !navRef.current.contains(e.target as Node)) {
+        setShowMobileMenu(false)
+      }
+    }
+    document.addEventListener('keydown', onKey)
+    document.addEventListener('mousedown', onClickOutside)
+    window.addEventListener('resize', onResize)
+    return () => {
+      document.removeEventListener('keydown', onKey)
+      document.removeEventListener('mousedown', onClickOutside)
+      window.removeEventListener('resize', onResize)
+    }
   }, [showMobileMenu])
 
   const userInitial = session?.user?.name?.charAt(0)?.toUpperCase() ||
     session?.user?.email?.charAt(0)?.toUpperCase() || 'U'
 
   return (
-    <nav className={`${styles.navbar} ${isScrolled ? styles.scrolled : ''}`}>
+    <nav ref={navRef} className={`${styles.navbar} ${isScrolled ? styles.scrolled : ''}`}>
       <div className={styles.container}>
         <Link href="/" className={styles.logo}>
           <span className={styles.logoIcon}><Logo size={36} /></span>
@@ -115,12 +138,19 @@ export function Navbar() {
           ) : (
             <>
               <Link href="/auth" className="btn btn-ghost btn-sm">Sign In</Link>
-              <Link href="/auth" className="btn btn-primary btn-sm">Get Started</Link>
+              <Link href="/auth?mode=register" className="btn btn-primary btn-sm">Get Started</Link>
             </>
           )}
         </div>
 
-        <button className={styles.mobileMenuBtn} onClick={() => setShowMobileMenu(!showMobileMenu)} aria-label="Toggle menu">
+        <button
+          type="button"
+          className={styles.mobileMenuBtn}
+          onClick={() => setShowMobileMenu(!showMobileMenu)}
+          aria-expanded={showMobileMenu}
+          aria-controls="mobile-menu"
+          aria-label={showMobileMenu ? 'Close menu' : 'Open menu'}
+        >
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             {showMobileMenu ? (
               <>
@@ -138,38 +168,45 @@ export function Navbar() {
         </button>
 
         {showMobileMenu && (
-          <div className={styles.mobileMenu} onClick={(e) => { if (e.target === e.currentTarget) setShowMobileMenu(false) }}>
-            <div className={styles.mobileMenuContent} onClick={(e) => e.stopPropagation()}>
-              <button className={styles.mobileCloseBtn} onClick={() => setShowMobileMenu(false)}>
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <line x1="18" y1="6" x2="6" y2="18" />
-                  <line x1="6" y1="6" x2="18" y2="18" />
-                </svg>
-              </button>
-              <Link href="/books" className={styles.mobileNavLink} onClick={() => setShowMobileMenu(false)}>Browse Books</Link>
-              {session && (
+          <div className={styles.mobileMenu} id="mobile-menu" role="menu" aria-label="Mobile">
+            {status === 'loading' ? (
+              <span className={styles.loading}>Loading...</span>
+            ) : session ? (
+              <>
+                <div className={styles.mobileUser}>
+                  <div className={styles.avatar}>{userInitial}</div>
+                  <div className={styles.mobileUserText}>
+                    <span className={styles.mobileUserName}>{session.user?.name || 'User'}</span>
+                    {session.user?.email && <span className={styles.mobileUserEmail}>{session.user.email}</span>}
+                  </div>
+                </div>
+                <Link href="/books" className={styles.mobileNavLink} onClick={() => setShowMobileMenu(false)}>Browse Books</Link>
                 <Link href="/dashboard" className={styles.mobileNavLink} onClick={() => setShowMobileMenu(false)}>My Dashboard</Link>
-              )}
-              <div className={styles.mobileDivider} />
-              {status === 'loading' ? (
-                <span className={styles.loading}>Loading...</span>
-              ) : session ? (
-                <>
-                  <Link href="/dashboard" className={styles.mobileNavLink} onClick={() => setShowMobileMenu(false)}>
-                    <span className={styles.walletIcon}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="14" rx="2" /><path d="M2 10h20" /></svg></span>
-                    Wallet: {Number((session.user as any)?.walletBalance || 0).toFixed(0)}
+                <Link href="/dashboard" className={styles.mobileNavLink} onClick={() => setShowMobileMenu(false)}>
+                  <span className={styles.walletIcon}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="14" rx="2" /><path d="M2 10h20" /></svg></span>
+                  Wallet: {Number((session.user as any)?.walletBalance || 0).toFixed(0)}
+                </Link>
+                {notifItems.map((n: any) => (
+                  <Link key={n.bookId} href={`/read/${n.bookId}?chapter=${n.latestNumber}`} className={styles.mobileNavLink} onClick={() => setShowMobileMenu(false)}>
+                    {n.count} new chapter{n.count === 1 ? '' : 's'} in {n.title}
                   </Link>
-                  <button onClick={() => { signOut(); setShowMobileMenu(false) }} className={`${styles.mobileNavLink} ${styles.mobileDanger}`}>
-                    Sign Out
-                  </button>
-                </>
-              ) : (
-                <>
-                  <Link href="/auth" className={styles.mobileNavLink} onClick={() => setShowMobileMenu(false)}>Sign In</Link>
-                  <Link href="/auth" className={`${styles.mobileNavLink} ${styles.mobilePrimary}`} onClick={() => setShowMobileMenu(false)}>Get Started</Link>
-                </>
-              )}
-            </div>
+                ))}
+                {(session.user?.role || '') === 'ADMIN' && (
+                  <Link href="/admin/books" className={styles.mobileNavLink} onClick={() => setShowMobileMenu(false)}>Admin Panel</Link>
+                )}
+                <div className={styles.mobileDivider} />
+                <button type="button" onClick={() => { signOut(); setShowMobileMenu(false) }} className={`${styles.mobileNavLink} ${styles.mobileDanger}`}>
+                  Sign Out
+                </button>
+              </>
+            ) : (
+              <>
+                <Link href="/books" className={styles.mobileNavLink} onClick={() => setShowMobileMenu(false)}>Browse Books</Link>
+                <div className={styles.mobileDivider} />
+                <Link href="/auth?mode=register" className={`${styles.mobileNavLink} ${styles.mobilePrimary}`} onClick={() => setShowMobileMenu(false)}>Create Account</Link>
+                <Link href="/auth" className={`${styles.mobileNavLink} ${styles.mobileOutline}`} onClick={() => setShowMobileMenu(false)}>Sign In</Link>
+              </>
+            )}
           </div>
         )}
       </div>

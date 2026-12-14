@@ -448,6 +448,9 @@
 }
 
 .footerLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   color: var(--text-tertiary);
   font-size: var(--text-sm);
   transition: color var(--transition-fast);
@@ -737,6 +740,9 @@
 }
 
 .genreChip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   padding: var(--space-2) var(--space-5);
   border: 1px solid var(--primary);
   color: var(--primary);
@@ -939,7 +945,7 @@
   }
 }
 
-@media (max-width: 767px) {
+@media (max-width: 768px) {
   .currentlyCard {
     left: 12px;
     right: 12px;

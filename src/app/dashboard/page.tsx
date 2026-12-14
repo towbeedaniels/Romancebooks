@@ -8,6 +8,7 @@ import { Navbar } from '@/components/Navbar'
 import { Button } from '@/components/ui/Button'
 import { Skeleton, SkeletonList } from '@/components/ui/Skeleton'
 import { useToast } from '@/components/ui/Toast'
+import { resolveBookId, resolveStaleLocalProgress } from '@/lib/readingProgress'
 import styles from './page.module.css'
 
 interface Purchase {
@@ -44,6 +45,7 @@ function DashboardContent() {
   const [progress, setProgress] = useState<
     { bookId: string; chapterNumber: number; chapterTitle: string; bookTitle: string; updatedAt?: string }[]
   >([])
+  const [liveBooks, setLiveBooks] = useState<{ id: string; title: string }[] | null>(null)
 
   useEffect(() => {
     if (status === 'unauthenticated') {
@@ -139,13 +141,71 @@ function DashboardContent() {
       .catch(() => {})
   }, [status])
 
-  // Returning from the Opay cashier: refresh the real balance from the
-  // server (the webhook credits it; the JWT is refreshed from the DB).
+  // Load the live catalogue so saved progress can be reconciled against
+  // it: book ids change on reseed, and dead ids link to a reader that
+  // can only say "Unable to load chapter".
   useEffect(() => {
-    if (searchParams.get('deposit') !== 'success' || status !== 'authenticated') return
+    fetch('/api/books?published=true&limit=100')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (Array.isArray(d) && d.length > 0) {
+          setLiveBooks(d.map((b: any) => ({ id: b.id, title: b.title })))
+          resolveStaleLocalProgress(d)
+        }
+      })
+      .catch(() => {})
+  }, [])
+
+  // Remap/drop entries whose bookId no longer exists (by title where possible).
+  useEffect(() => {
+    if (!liveBooks) return
+    setProgress((prev) => {
+      const seen = new Set<string>()
+      const next: typeof prev = []
+      let changed = false
+      for (const item of prev) {
+        const resolvedId = resolveBookId(liveBooks, item.bookId, item.bookTitle)
+        if (!resolvedId || seen.has(resolvedId)) {
+          changed = true
+          continue
+        }
+        seen.add(resolvedId)
+        if (resolvedId !== item.bookId) changed = true
+        next.push({ ...item, bookId: resolvedId })
+      }
+      return changed ? next : prev
+    })
+  }, [liveBooks, progress])
+
+  // Returning from the Paystack checkout: Paystack appends
+  // ?reference=…&trxref=… to /dashboard. Verify server-side (the webhook
+  // is the backstop, but may land after the redirect), then refresh the
+  // real balance from the server — never credited optimistically here.
+  useEffect(() => {
+    if (status !== 'authenticated') return
+    const reference =
+      searchParams.get('reference') || searchParams.get('trxref')
+    const legacyReturn = searchParams.get('deposit') === 'success'
+    if (!reference && !legacyReturn) return
     let cancelled = false
     ;(async () => {
       try {
+        let verifyStatus: string | undefined
+        let verifyOk = false
+        if (reference) {
+          const vRes = await fetch('/api/wallet/verify', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ reference }),
+          })
+          const vData = await vRes.json().catch(() => ({}))
+          if (cancelled) return
+          verifyOk = vRes.ok
+          verifyStatus = vData.status
+          if (vRes.ok && typeof vData.walletBalance === 'number') {
+            await update({ walletBalance: vData.walletBalance })
+          }
+        }
         const res = await fetch('/api/wallet')
         const data = await res.json()
         if (cancelled) return
@@ -153,7 +213,19 @@ function DashboardContent() {
         if (typeof data.walletBalance === 'number') {
           await update({ walletBalance: data.walletBalance })
         }
-        addToast('success', 'Welcome back! Your wallet balance has been refreshed.')
+        if (verifyStatus === 'COMPLETED') {
+          addToast('success', 'Wallet topped up — happy reading!')
+        } else if (verifyStatus === 'FAILED') {
+          addToast('error', 'That payment didn’t go through. Please try again.')
+        } else if (reference) {
+          if (verifyOk) {
+            addToast('info', 'Payment received — your balance is still processing. It will update shortly.')
+          } else {
+            addToast('info', 'Welcome back! If your payment completed, your balance will update shortly.')
+          }
+        } else {
+          addToast('success', 'Welcome back! Your wallet balance has been refreshed.')
+        }
       } catch {}
       if (!cancelled) router.replace('/dashboard')
     })()
@@ -188,8 +260,8 @@ function DashboardContent() {
         throw new Error(data.error || 'Deposit failed')
       }
 
-      // Redirect to the real Opay-hosted checkout. Balance is credited by
-      // the verified webhook after payment — never optimistically here.
+      // Redirect to the Paystack-hosted checkout. Balance is credited
+      // only after server-side verification — never optimistically here.
       if (data.paymentUrl) {
         window.location.href = data.paymentUrl
         return
@@ -229,6 +301,21 @@ function DashboardContent() {
   }
 
   const walletBalance = (session?.user as any)?.walletBalance || 0
+
+  // Only entries that resolve to a live book get a Continue link.
+  const displayProgress = liveBooks
+    ? (() => {
+        const seen = new Set<string>()
+        const out: typeof progress = []
+        for (const item of progress) {
+          const resolvedId = resolveBookId(liveBooks, item.bookId, item.bookTitle)
+          if (!resolvedId || seen.has(resolvedId)) continue
+          seen.add(resolvedId)
+          out.push({ ...item, bookId: resolvedId })
+        }
+        return out
+      })()
+    : progress
 
   return (
     <>
@@ -299,13 +386,13 @@ function DashboardContent() {
             </div>
           </div>
 
-          {progress.length > 0 && (
+          {displayProgress.length > 0 && (
             <div className={styles.section} style={{ marginBottom: 'var(--space-6)' }}>
               <div className={styles.sectionHeader}>
                 <h2 className={styles.sectionTitle}>Continue Reading</h2>
               </div>
               <div className={styles.list}>
-                {progress.map((entry) => (
+                {displayProgress.map((entry) => (
                   <Link
                     href={`/read/${entry.bookId}?chapter=${entry.chapterNumber}`}
                     key={entry.bookId}

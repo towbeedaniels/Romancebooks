@@ -31,7 +31,7 @@ export default function ForgotPasswordPage() {
 
   return (
     <main style={{ minHeight: '80vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '32px 16px' }}>
-      <div style={{ width: '100%', maxWidth: 420, background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 16, padding: 32 }}>
+      <div style={{ width: '100%', maxWidth: 420, background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 16, padding: 'clamp(16px, 5vw, 32px)' }}>
         <h1 style={{ fontSize: 28, marginBottom: 8 }}>Forgot your password?</h1>
         <p style={{ color: 'var(--text-secondary)', fontSize: 14, marginBottom: 24 }}>
           Enter the email you signed up with and we&apos;ll send you a link to reset it. The link expires in 1 hour.

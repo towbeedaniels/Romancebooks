@@ -30,8 +30,9 @@
   box-shadow: var(--shadow-lg);
 }
 
+/* Keep listen controls at a full tap target on mobile too. */
 .listenCtl {
-  min-height: 40px;
+  min-height: 44px;
   padding: 8px 14px;
   border-radius: 999px;
   border: 1px solid var(--reader-border);
@@ -42,4 +43,12 @@
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
+}
+
+/* The pill wraps to two rows on narrow phones — give it card corners
+   there instead of a blobby 999px radius. */
+@media (max-width: 480px) {
+  .listenBar {
+    border-radius: var(--radius-xl);
+  }
 }

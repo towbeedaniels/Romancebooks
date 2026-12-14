@@ -270,3 +270,35 @@
   color: #94a3b8;
   margin-top: 6px;
 }
+
+@media (max-width: 768px) {
+  .form {
+    padding: 16px;
+  }
+
+  .bulkSection {
+    padding: 16px;
+  }
+
+  /* 16px minimum stops iOS Safari auto-zooming on focus */
+  .field input,
+  .field textarea,
+  .chapterField input,
+  .chapterField textarea,
+  .textarea {
+    font-size: 16px;
+  }
+
+  .row {
+    grid-template-columns: 1fr;
+  }
+
+  .actions {
+    flex-wrap: wrap;
+  }
+
+  .chaptersHeader {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+}

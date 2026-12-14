@@ -1,5 +1,6 @@
 .page {
   min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -33,6 +34,7 @@
   left: var(--space-6);
   display: flex;
   align-items: center;
+  min-height: 44px;
   gap: var(--space-2);
   color: var(--text-secondary);
   font-size: var(--text-sm);
@@ -305,6 +307,12 @@
   text-decoration: underline;
 }
 
+/* Hidden on desktop (the overlay panel switches modes there); shown ≤768px,
+   where the overlay panel is display:none and this is the only switch. */
+.mobileSwitch {
+  display: none;
+}
+
 /* Right Panel - Gradient overlay */
 .rightPanel {
   position: absolute;
@@ -405,6 +413,21 @@
 }
 
 @media (max-width: 768px) {
+  /* The register form is taller than small viewports: let the page scroll
+     from the top instead of centering + clipping it (overflow:hidden). */
+  .page {
+    align-items: flex-start;
+    overflow-y: auto;
+  }
+
+  .mobileSwitch {
+    display: block;
+  }
+
+  .switchBtn {
+    padding: var(--space-2) var(--space-1);
+  }
+
   .backLink {
     top: var(--space-4);
     left: var(--space-4);
@@ -414,6 +437,9 @@
 
   .container {
     padding: var(--space-4);
+    /* Clear the absolutely-positioned Back to Home link now that the
+       card is top-aligned and the page scrolls. */
+    margin-top: var(--space-12);
   }
 
   .slider {
@@ -477,7 +503,8 @@
     padding: var(--space-3);
     padding-left: 44px;
     padding-right: var(--space-10);
-    font-size: var(--text-sm);
+    /* 16px minimum stops iOS Safari auto-zooming on focus. */
+    font-size: var(--text-base);
   }
 
   .inputIcon svg {
@@ -571,8 +598,9 @@
     font-size: var(--text-xs);
   }
 
+  /* Keep inputs at 16px even on the smallest phones (iOS zoom guard). */
   .input {
-    font-size: var(--text-xs);
+    font-size: var(--text-base);
   }
 
   .submitBtn {

@@ -222,9 +222,19 @@
   }
 }
 
-@media (max-width: 768px) {
+/* Navbar is 68px tall in the 769–1024px range (72px desktop, 64px ≤768px),
+   so the sticky filter bar must sit at 68px here or it gaps/overlaps. */
+@media (min-width: 769px) and (max-width: 1024px) {
   .filterBar {
-    top: 64px;
+    top: 68px;
+  }
+}
+
+@media (max-width: 768px) {
+  /* The toolbar wraps to ~3 rows on phones; pinning that while scrolling
+     eats too much viewport, so let it scroll away on mobile. */
+  .filterBar {
+    position: static;
   }
 
   .main {
@@ -319,7 +329,7 @@
 
 @media (max-width: 480px) {
   .grid {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(2, 1fr);
     gap: var(--space-2);
   }
 

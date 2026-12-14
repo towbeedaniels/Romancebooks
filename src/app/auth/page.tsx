@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { signIn } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
@@ -14,6 +14,22 @@ export default function AuthPage() {
   const { addToast } = useToast()
   const [isRegister, setIsRegister] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
+  const leftPanelRef = useRef<HTMLDivElement>(null)
+
+  // Land on the form the caller asked for (e.g. /register or "Get Started"
+  // links to /auth?mode=register) instead of always showing Sign In.
+  useEffect(() => {
+    const mode = new URLSearchParams(window.location.search).get('mode')
+    if (mode === 'register' || mode === 'signup') setIsRegister(true)
+  }, [])
+
+  const switchMode = (register: boolean) => {
+    setIsRegister(register)
+    const url = new URL(window.location.href)
+    url.searchParams.set('mode', register ? 'register' : 'login')
+    window.history.replaceState(null, '', url)
+    leftPanelRef.current?.scrollTo({ top: 0 })
+  }
 
   const [loginData, setLoginData] = useState({ identifier: '', password: '' })
   const [loginLoading, setLoginLoading] = useState(false)
@@ -190,7 +206,7 @@ export default function AuthPage() {
         <div className={`${styles.slider} ${isRegister ? styles.slideRight : ''}`}>
           
           {/* Left Panel */}
-          <div className={styles.leftPanel}>
+          <div className={styles.leftPanel} ref={leftPanelRef}>
             <div className={styles.panelContent}>
               <div className={styles.panelHeader}>
                 <div className={styles.logo}><Logo size={32} /></div>
@@ -507,6 +523,27 @@ export default function AuthPage() {
                   </Button>
                 </form>
               )}
+
+              {/* Switch between Sign In / Register. On desktop the overlay
+                  panel does this; it is hidden on mobile, so this is the
+                  only way to reach Register there (see .mobileSwitch). */}
+              <p className={`${styles.switchText} ${styles.mobileSwitch}`}>
+                {isRegister ? (
+                  <>
+                    Already have an account?{' '}
+                    <button type="button" className={styles.switchBtn} onClick={() => switchMode(false)}>
+                      Sign In
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    New here?{' '}
+                    <button type="button" className={styles.switchBtn} onClick={() => switchMode(true)}>
+                      Create an account
+                    </button>
+                  </>
+                )}
+              </p>
             </div>
           </div>
 
@@ -519,10 +556,10 @@ export default function AuthPage() {
                   <p className={styles.overlayText}>
                     Sign in to access your books and continue reading where you left off.
                   </p>
-                  <button 
+                  <button
                     type="button"
                     className={styles.overlayBtn}
-                    onClick={() => setIsRegister(false)}
+                    onClick={() => switchMode(false)}
                   >
                     Sign In
                   </button>
@@ -533,10 +570,10 @@ export default function AuthPage() {
                   <p className={styles.overlayText}>
                     Create an account to discover amazing stories in every genre and start your reading journey.
                   </p>
-                  <button 
+                  <button
                     type="button"
                     className={styles.overlayBtn}
-                    onClick={() => setIsRegister(true)}
+                    onClick={() => switchMode(true)}
                   >
                     Create Account
                   </button>
