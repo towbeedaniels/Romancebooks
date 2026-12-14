@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, Suspense } from 'react'
+import { useState, useEffect, useRef, Suspense } from 'react'
 import { useSession } from 'next-auth/react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
@@ -37,6 +37,21 @@ function DashboardContent() {
   const [purchases, setPurchases] = useState<Purchase[]>([])
   const [transactions, setTransactions] = useState<Transaction[]>([])
   const [loading, setLoading] = useState(true)
+  // True while a Paystack return is being verified. The dashboard stays on
+  // its skeleton until confirmation finishes so the wallet card never
+  // renders the stale session balance and then jumps (or bounces back)
+  // when the credited balance arrives.
+  const paymentReturnRef = useRef(
+    Boolean(
+      searchParams.get('reference') ||
+      searchParams.get('trxref') ||
+      searchParams.get('deposit') === 'success'
+    )
+  )
+  const [confirmingPayment, setConfirmingPayment] = useState(paymentReturnRef.current)
+  // Freshest DB balance from /api/wallet, shown in preference to the
+  // session snapshot so a session refetch can't bounce the number.
+  const [freshBalance, setFreshBalance] = useState<number | null>(null)
   const [walletAmount, setWalletAmount] = useState('')
   const [depositing, setDepositing] = useState(false)
   const [depositError, setDepositError] = useState('')
@@ -55,6 +70,10 @@ function DashboardContent() {
 
   useEffect(() => {
     if (status === 'authenticated') {
+      // On a Paystack return this fetch races the verification below: it
+      // can snapshot the pre-credit balance/transactions. Let the
+      // confirmation effect own those two values in that case.
+      const paymentReturn = paymentReturnRef.current
       Promise.all([
         fetch('/api/purchases').then((r) => r.json()),
         fetch('/api/wallet').then((r) => r.json()),
@@ -78,13 +97,20 @@ function DashboardContent() {
             }
           }
           setPurchases([...whole, ...serialAsPurchases])
-          if (tData && tData.transactions) {
-            setTransactions(tData.transactions)
-          } else if (Array.isArray(tData)) {
-            setTransactions(tData)
+          if (!paymentReturn) {
+            if (tData && tData.transactions) {
+              setTransactions(tData.transactions)
+            } else if (Array.isArray(tData)) {
+              setTransactions(tData)
+            }
+            if (typeof tData?.walletBalance === 'number') {
+              setFreshBalance(tData.walletBalance)
+            }
           }
         })
-        .finally(() => setLoading(false))
+        .finally(() => {
+          if (!paymentReturn) setLoading(false)
+        })
     }
   }, [status])
 
@@ -202,15 +228,16 @@ function DashboardContent() {
           if (cancelled) return
           verifyOk = vRes.ok
           verifyStatus = vData.status
-          if (vRes.ok && typeof vData.walletBalance === 'number') {
-            await update({ walletBalance: vData.walletBalance })
-          }
         }
+        // Exactly one wallet fetch and one session update, after
+        // verification has settled the deposit in the DB: the balance
+        // lands once, at its final value, with no intermediate jumps.
         const res = await fetch('/api/wallet')
         const data = await res.json()
         if (cancelled) return
         if (data.transactions) setTransactions(data.transactions)
         if (typeof data.walletBalance === 'number') {
+          setFreshBalance(data.walletBalance)
           await update({ walletBalance: data.walletBalance })
         }
         if (verifyStatus === 'COMPLETED') {
@@ -226,8 +253,13 @@ function DashboardContent() {
         } else {
           addToast('success', 'Welcome back! Your wallet balance has been refreshed.')
         }
-      } catch {}
-      if (!cancelled) router.replace('/dashboard')
+      } catch {} finally {
+        if (!cancelled) {
+          setConfirmingPayment(false)
+          setLoading(false)
+          router.replace('/dashboard')
+        }
+      }
     })()
     return () => {
       cancelled = true
@@ -276,7 +308,7 @@ function DashboardContent() {
     }
   }
 
-  if (status === 'loading' || loading) {
+  if (status === 'loading' || loading || confirmingPayment) {
     return (
       <>
         <Navbar />
@@ -300,7 +332,8 @@ function DashboardContent() {
     )
   }
 
-  const walletBalance = (session?.user as any)?.walletBalance || 0
+  const walletBalance =
+    freshBalance ?? Number((session?.user as any)?.walletBalance || 0)
 
   // Only entries that resolve to a live book get a Continue link.
   const displayProgress = liveBooks
