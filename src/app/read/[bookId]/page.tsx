@@ -133,7 +133,7 @@ export default function ReadPage() {
   const searchParams = useSearchParams()
   const bookId = params.bookId as string
   const chapterParam = searchParams.get('chapter')
-  const { data: session, status } = useSession()
+  const { data: session, status, update } = useSession()
   const router = useRouter()
 
   const [book, setBook] = useState<Book | null>(null)
@@ -159,6 +159,8 @@ export default function ReadPage() {
   const restoredChapterRef = useRef<string | null>(null)
   const [edgeFlash, setEdgeFlash] = useState<'left' | 'right' | null>(null)
   const [showHint, setShowHint] = useState(false)
+  const [unlocking, setUnlocking] = useState(false)
+  const [unlockError, setUnlockError] = useState('')
 
   // Reading is allowed anonymously for free/preview chapters — the book API
   // returns locked chapters with content: null, which we render as a paywall.
@@ -351,6 +353,7 @@ export default function ReadPage() {
     setQuoteSel(null)
     setQuoteImage(null)
     setQuoteText('')
+    setUnlockError('')
     quoteOpenRef.current = false
   }, [chapter?.id])
 
@@ -457,6 +460,57 @@ export default function ReadPage() {
     }
   }
 
+  // Buy from the paywall without leaving the reader: deduct from the
+  // wallet server-side (serials unlock the next locked chapter; other
+  // books are bought whole), then reload the book so the paid-for
+  // chapter renders here, at the top, ready to read.
+  const handleUnlockChapter = async () => {
+    if (!book || !chapter || unlocking) return
+    setUnlocking(true)
+    setUnlockError('')
+    const targetNumber = chapter.number
+    try {
+      const isSerial = !!book.isSerial
+      const res = await fetch(isSerial ? '/api/chapter-purchases' : '/api/purchases', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(isSerial ? { bookId, mode: 'next' } : { bookId }),
+      })
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok) {
+        if (data.error === 'Insufficient balance') {
+          throw new Error(
+            typeof data.required === 'number'
+              ? `Insufficient wallet balance — this unlock costs ₦${data.required}. Top up your wallet and try again.`
+              : 'Insufficient wallet balance — top up your wallet and try again.'
+          )
+        }
+        throw new Error(data.error || 'Unlock failed. Please try again.')
+      }
+
+      await update().catch(() => {})
+      const bookRes = await fetch(`/api/books/${bookId}`)
+      if (!bookRes.ok) throw new Error('Unlocked — reopen the chapter to start reading.')
+      const fresh = await bookRes.json()
+      setBook({ ...fresh, chapters: fresh.chapters || [] })
+
+      const unlockedNums: number[] = Array.isArray(data.unlocked) ? data.unlocked : []
+      const target = (fresh.chapters || []).find((c: Chapter) => c.number === targetNumber)
+      const targetStillLocked = !target || target.content == null || target.locked === true
+      if (targetStillLocked && unlockedNums.length > 0) {
+        // Jumped ahead of the next locked chapter: sequential unlock
+        // paid for an earlier one — open the chapter that was paid for.
+        router.push(`/read/${bookId}?chapter=${unlockedNums[0]}`)
+      } else {
+        window.scrollTo({ top: 0 })
+      }
+    } catch (err: any) {
+      setUnlockError(err.message || 'Unlock failed. Please try again.')
+    } finally {
+      setUnlocking(false)
+    }
+  }
+
   if (loading) {
     return (
       <div className={styles.reader} style={readerStyle} data-no-tabbar>
@@ -510,6 +564,13 @@ export default function ReadPage() {
   const hasPrev = currentIndex > 0
   const hasNext = currentIndex < book.chapters.length - 1
   const isLocked = chapter.content == null || chapter.locked === true
+  // What the next serial unlock actually charges: the chapter price,
+  // trimmed by whatever is left under the serial cap (0 once capped out).
+  const serialRemainingCap =
+    book.serialCap && book.serialCap > 0
+      ? Math.max(book.serialCap - (book.paidForSerial || 0), 0)
+      : Number.POSITIVE_INFINITY
+  const serialUnlockPrice = Math.min(book.chapterPrice || 100, serialRemainingCap)
 
   return (
     <div className={styles.reader} style={readerStyle} data-no-tabbar>
@@ -787,8 +848,10 @@ export default function ReadPage() {
               {!session && status === 'unauthenticated'
                 ? ' You must log in to start reading — it takes a minute, and your progress will be saved automatically.'
                 : book.isSerial && !!session
-                ? ` Unlock this chapter for ₦${book.chapterPrice || 100} to keep reading.`
-                : ' Purchase the book to unlock all chapters.'}
+                  ? serialUnlockPrice === 0
+                    ? ' Tap continue to unlock it and keep reading.'
+                    : ` Unlock it for ₦${serialUnlockPrice} from your wallet to keep reading.`
+                  : ' Purchase the book to unlock all chapters.'}
             </p>
             {!!session && (book.freeChapterCount ?? 0) > 0 && !book.isFree && (
               <p style={{ marginBottom: '1.5rem', fontSize: '0.95em', opacity: 0.8 }}>
@@ -796,15 +859,40 @@ export default function ReadPage() {
                 {(book.freeChapterCount ?? 0) === 1 ? '' : 's'}).
               </p>
             )}
+            {unlockError && (
+              <p role="alert" style={{ marginBottom: '1rem', fontWeight: 600 }}>
+                {unlockError}
+              </p>
+            )}
             <div style={{ display: 'flex', gap: '0.75rem', justifyContent: 'center', flexWrap: 'wrap' }}>
-              <Link href={`/books/${bookId}`} className="btn btn-primary btn-lg">
-                {book.isFree ? 'Get this book' : `Unlock for ₦${book.price}`}
-              </Link>
-              {!session && (
-                <Link href={`/auth?callbackUrl=${encodeURIComponent(`/read/${bookId}?chapter=${chapter.number}`)}`} className="btn btn-outline btn-lg">
+              {session ? (
+                <button
+                  type="button"
+                  className="btn btn-primary btn-lg"
+                  onClick={handleUnlockChapter}
+                  disabled={unlocking}
+                >
+                  {unlocking
+                    ? 'Unlocking…'
+                    : book.isSerial
+                      ? serialUnlockPrice === 0
+                        ? 'Continue reading →'
+                        : `Unlock next chapter · ₦${serialUnlockPrice}`
+                      : `Unlock all chapters · ₦${book.price}`}
+                </button>
+              ) : (
+                <Link href={`/auth?callbackUrl=${encodeURIComponent(`/read/${bookId}?chapter=${chapter.number}`)}`} className="btn btn-primary btn-lg">
                   Sign in to read
                 </Link>
               )}
+              {unlockError.includes('Insufficient wallet balance') && (
+                <Link href="/dashboard" className="btn btn-outline btn-lg">
+                  Load wallet
+                </Link>
+              )}
+              <Link href={`/books/${bookId}`} className="btn btn-outline btn-lg">
+                Back to book
+              </Link>
             </div>
           </div>
         ) : (
