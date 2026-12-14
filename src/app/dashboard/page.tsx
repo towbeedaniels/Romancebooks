@@ -52,6 +52,16 @@ function DashboardContent() {
   // Freshest DB balance from /api/wallet, shown in preference to the
   // session snapshot so a session refetch can't bounce the number.
   const [freshBalance, setFreshBalance] = useState<number | null>(null)
+  // Each Paystack return is claimed exactly once (see the confirm effect
+  // below); mountedRef guards the URL cleanup if the user navigates away.
+  const paymentHandledRef = useRef<string | null>(null)
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
   const [walletAmount, setWalletAmount] = useState('')
   const [depositing, setDepositing] = useState(false)
   const [depositError, setDepositError] = useState('')
@@ -212,8 +222,15 @@ function DashboardContent() {
     const reference =
       searchParams.get('reference') || searchParams.get('trxref')
     const legacyReturn = searchParams.get('deposit') === 'success'
-    if (!reference && !legacyReturn) return
-    let cancelled = false
+    const handleKey = reference || (legacyReturn ? 'legacy-deposit-success' : null)
+    if (!handleKey) return
+    // Claim this return exactly once. NextAuth's update() flips the
+    // session status to "loading" and back, which re-runs this effect;
+    // without the claim, each re-run re-verified the same reference and
+    // the cleanup below suppressed the URL strip — an endless
+    // verify → update → verify loop (skeleton/content flicker).
+    if (paymentHandledRef.current === handleKey) return
+    paymentHandledRef.current = handleKey
     ;(async () => {
       try {
         let verifyStatus: string | undefined
@@ -225,7 +242,6 @@ function DashboardContent() {
             body: JSON.stringify({ reference }),
           })
           const vData = await vRes.json().catch(() => ({}))
-          if (cancelled) return
           verifyOk = vRes.ok
           verifyStatus = vData.status
         }
@@ -234,7 +250,6 @@ function DashboardContent() {
         // lands once, at its final value, with no intermediate jumps.
         const res = await fetch('/api/wallet')
         const data = await res.json()
-        if (cancelled) return
         if (data.transactions) setTransactions(data.transactions)
         if (typeof data.walletBalance === 'number') {
           setFreshBalance(data.walletBalance)
@@ -254,16 +269,15 @@ function DashboardContent() {
           addToast('success', 'Welcome back! Your wallet balance has been refreshed.')
         }
       } catch {} finally {
-        if (!cancelled) {
+        if (mountedRef.current) {
           setConfirmingPayment(false)
           setLoading(false)
           router.replace('/dashboard')
         }
       }
     })()
-    return () => {
-      cancelled = true
-    }
+    // No cleanup cancelling the run: a status flip mid-flight must not
+    // abort the URL cleanup that stops this return being re-handled.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams, status])
 
