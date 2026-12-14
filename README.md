@@ -1,6 +1,6 @@
 # Geestory - Nigeria's All-Genre Bookstore
 
-Read books in every genre — thrillers, romance, fantasy, sci-fi, business and more — for ₦100 a book. Load your wallet, pay once per book (no monthly subscription), and read instantly on any device, online or off.
+Read books in every genre — thrillers, romance, fantasy, sci-fi, business and more — for ₦100 a book, or ₦100 a chapter on serial stories (first chapters free). Load your wallet, pay per book or chapter (no monthly subscription), and read instantly on any device, online or off.
 
 Reading requires a free account: purchases, reading progress, Currently Reading, and new-chapter notifications all hang off your signed-in account, so your place in every book follows you across devices. Anonymous visitors can browse the catalog and see chapter titles, reading times, and prices — chapter content itself is only served to signed-in readers.
 
@@ -70,7 +70,7 @@ Generate covers and seed the sample catalog:
 
 ```bash
 npm run db:covers       # typographic covers → public/covers/*.webp (via sips + cwebp)
-npm run db:seed         # 22 books / 81 chapters from scripts/content/
+npm run db:seed         # 24 books / 97 chapters from scripts/content/
 ```
 
 ### 3. Optional integrations (all env-gated)

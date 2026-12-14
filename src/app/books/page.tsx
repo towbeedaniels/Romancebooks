@@ -180,7 +180,7 @@ export default function BooksPage() {
         <div className={styles.container}>
           <h1 className={styles.title}>Browse Books</h1>
           <p className={styles.subtitle}>
-            Discover stories waiting for you — every genre, ₦100 a book
+            Discover stories waiting for you — every genre, ₦100 a book or ₦100 a chapter on serials
           </p>
 
           <div style={toolbarStyle} role="search" className={styles.filterBar}>

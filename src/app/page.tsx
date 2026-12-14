@@ -140,15 +140,15 @@ export default function HomePage() {
               </svg>
               Stories for Every Mood · All Genres in One Place
             </div>
-            <span className="sticker">22 stories · ₦100 each</span>
+            <span className="sticker">{books.length || 24} stories · first chapters free</span>
             </div>
             <h1 className={styles.heroTitle}>
               Your Next Favorite<br />
               <span className={styles.heroAccent}>Great Story</span>
             </h1>
             <p className={styles.heroSubtitle}>
-              Thrillers, romance, fantasy, sci-fi, business and more — captivating stories for just ₦100.
-              No monthly subscription — load your wallet, pay once per book, and start reading instantly.
+              Thrillers, romance, fantasy, sci-fi, business and more — first chapters free, then ₦100 a book, or ₦100 a chapter on serials.
+              No monthly subscription — load your wallet, pay per book or chapter, and read instantly on any device.
             </p>
             <div className={styles.heroCta}>
               <Link href="/auth" className="btn btn-primary btn-lg">
