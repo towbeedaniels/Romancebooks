@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { sql } from '@/lib/neon'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
+import { sendPaymentConfirmationEmail } from '@/lib/mailer'
 
 export async function POST(request: Request) {
   try {
@@ -43,7 +44,7 @@ export async function POST(request: Request) {
     }
 
     const users = await sql`
-      SELECT "walletBalance" FROM "User" WHERE id = ${userId}
+      SELECT "walletBalance", email, name FROM "User" WHERE id = ${userId}
     `
     if (users.length === 0) {
       return NextResponse.json({ error: 'User not found' }, { status: 404 })
@@ -64,6 +65,18 @@ export async function POST(request: Request) {
     ] as any)
 
     const purchase = Array.isArray(results[1]) ? results[1][0] : results[1]
+
+    // Payment confirmation email (non-fatal: purchase already committed).
+    if (users[0].email) {
+      await sendPaymentConfirmationEmail(users[0].email, {
+        userName: users[0].name,
+        description: `You purchased "${book.title}".`,
+        amount: -price,
+        balanceAfter: Number(users[0].walletBalance) - price,
+        reference,
+      })
+    }
+
     return NextResponse.json({ success: true, price, purchase })
   } catch (error: any) {
     console.error('Purchase error:', error)

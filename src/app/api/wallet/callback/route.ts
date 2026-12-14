@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { sql } from '@/lib/neon'
 import { getOpayConfig, queryPaymentStatus, verifyCallbackSignature } from '@/lib/opay'
+import { sendPaymentConfirmationEmail } from '@/lib/mailer'
 
 const SUCCESS_STATUSES = ['SUCCESS', 'COMPLETED']
 
@@ -105,6 +106,26 @@ export async function POST(request: Request) {
         sql`UPDATE "WalletTransaction" SET status = 'COMPLETED' WHERE reference = ${reference} AND status <> 'COMPLETED'`,
         sql`UPDATE "User" SET "walletBalance" = "walletBalance" + ${Number(transaction.amount)}, "updatedAt" = now() WHERE id = ${transaction.userId}`,
       ] as any)
+
+      // Payment confirmation email — fresh credits only (the COMPLETED
+      // early-return above means retries never re-email). Non-fatal.
+      try {
+        const recipients = await sql`
+          SELECT email, name, "walletBalance" FROM "User" WHERE id = ${transaction.userId}
+        `
+        const recipient = recipients[0]
+        if (recipient?.email) {
+          await sendPaymentConfirmationEmail(recipient.email, {
+            userName: recipient.name,
+            description: `Your Geestory wallet was topped up${providerTotalKobo ? ` via OPay` : ''}.`,
+            amount: Number(transaction.amount),
+            balanceAfter: Number(recipient.walletBalance),
+            reference,
+          })
+        }
+      } catch (emailErr) {
+        console.error('[mailer] wallet top-up confirmation failed:', emailErr)
+      }
     } else if (providerStatus === 'FAIL' || providerStatus === 'CLOSE') {
       await sql`
         UPDATE "WalletTransaction" SET status = 'FAILED'

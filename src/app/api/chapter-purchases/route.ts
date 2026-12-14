@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { sql } from '@/lib/neon'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
+import { sendPaymentConfirmationEmail } from '@/lib/mailer'
 
 // Per-chapter unlocks for serials (see docs/suspense-engine.md).
 // mode 'next' unlocks the next locked chapter, 'bundle' the next 5,
@@ -81,7 +82,7 @@ export async function POST(request: Request) {
     const charge = Math.min(selected.length * chapterPrice, capped)
 
     const users = await sql`
-      SELECT "walletBalance" FROM "User" WHERE id = ${userId}
+      SELECT "walletBalance", email, name FROM "User" WHERE id = ${userId}
     `
     if (users.length === 0) {
       return NextResponse.json({ error: 'User not found' }, { status: 404 })
@@ -121,6 +122,18 @@ export async function POST(request: Request) {
 
     // Deduction, unlock rows and ledger entry commit together or not at all.
     await sql.transaction(statements as any)
+
+    // Payment confirmation email (non-fatal: unlocks already committed).
+    if (charge > 0 && users[0].email) {
+      const unlockedNums = rows.map((r: any) => r.number)
+      await sendPaymentConfirmationEmail(users[0].email, {
+        userName: users[0].name,
+        description: `You unlocked chapter${unlockedNums.length === 1 ? '' : 's'} ${unlockedNums.join(', ')} of "${book.title}".`,
+        amount: -charge,
+        balanceAfter: balance - charge,
+        reference: `chapterunlock_${bookId}`,
+      })
+    }
 
     return NextResponse.json({
       success: true,
