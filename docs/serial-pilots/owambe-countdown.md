@@ -1,7 +1,7 @@
 # Series Bible — Owambe Countdown (Pilot 1: Lagos Romance)
 
-**Genre:** Romance / family drama · **Format:** Serial, 8 pilot chapters
-(first 5 free, then ₦100/chapter, ₦800 full-serial cap) · **Engine:**
+**Genre:** Romance / family drama · **Format:** Serial, 25-chapter season
+(first 5 free, then ₦100/chapter, ₦2,000 full-serial cap; free chapters ≥2,000 words, paid chapters ≥2,500 words) · **Engine:**
 The Lagos Squeeze (`docs/suspense-engine.md`) · **Checklist:**
 `docs/production-checklist.md`
 

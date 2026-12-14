@@ -20,7 +20,7 @@ const PALETTES = {
   'billionaires-lagos-bride': ['#101A3A', '#22356B', '#FFFFFF', '#E8B34B'],
   'enemy-in-the-boardroom': ['#0B2E35', '#14655B', '#FFFFFF', '#F2C14E'],
   'second-chance-in-enugu': ['#3E2A12', '#8A5A1E', '#FFF6E8', '#FFC978'],
-  'married-to-the-mafia-don': ['#12060A', '#3D0A18', '#FFFFFF', '#E11B54'],
+  'married-to-the-governors-son': ['#0B2E1F', '#14532D', '#FFFFFF', '#E8B34B'],
   'falling-for-mr-adeyemi': ['#2B1A2E', '#5B2A4A', '#FFFFFF', '#FFB3C7'],
   'the-pastors-daughter': ['#43310A', '#8C6D1F', '#FFFBE9', '#F5D67B'],
   'love-phcn-lagos-traffic': ['#0E3A3A', '#17877B', '#FFFFFF', '#FFB703'],

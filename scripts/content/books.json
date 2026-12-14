@@ -127,17 +127,17 @@
       ]
     },
     {
-      "slug": "married-to-the-mafia-don",
-      "title": "Married to the Mafia Don",
+      "slug": "married-to-the-governors-son",
+      "title": "Married to the Governor's Son",
       "author": "Zara Ahmed",
-      "genre": "Mafia Romance",
+      "genre": "Political Romance",
       "tags": [
-        "Mafia Romance",
+        "Political Romance",
         "Arranged Marriage",
         "Possessive Hero",
         "Dark Romance"
       ],
-      "description": "Sade Alao's family owes a debt she never signed for, and Damiano 'Dante' Rossi has come to collect it — in marriage. He offers her safety, luxury, and one condition: never ask about his business, never wander his world alone. But the don is gentler than his reputation, and Sade is braver than anyone expected. A dark, addictive mafia romance.",
+      "description": "Sade Alao's family owes a debt she never signed for, and Obinna Madueke — the governor's son and heir to a political dynasty — has come to collect it: in marriage. He offers her safety, luxury, and one condition: never ask about his father's business, never wander his world alone. But the heir is gentler than his reputation, and Sade is braver than anyone expected. A dark, addictive political romance.",
       "price": 100,
       "isFree": false,
       "freeChapterCount": 1,
@@ -734,7 +734,7 @@
       "freeChapterCount": 5,
       "isSerial": true,
       "chapterPrice": 100,
-      "serialCap": 800,
+      "serialCap": 2000,
       "chapters": [
         {
           "title": "21 Days Out",
@@ -787,7 +787,7 @@
       "freeChapterCount": 5,
       "isSerial": true,
       "chapterPrice": 100,
-      "serialCap": 800,
+      "serialCap": 2000,
       "chapters": [
         {
           "title": "11:40 p.m.",

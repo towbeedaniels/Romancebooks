@@ -94,7 +94,7 @@ export async function GET(
       freeChapterCount: freeCount,
       isSerial: !!book.isSerial,
       chapterPrice: Number(book.chapterPrice) || 100,
-      serialCap: Number(book.serialCap) || 800,
+      serialCap: Number(book.serialCap) || 2000,
       ownedChapterNumbers,
       paidForSerial,
       tags: book.tags || [],

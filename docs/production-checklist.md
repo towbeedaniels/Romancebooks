@@ -11,7 +11,7 @@ runs this checklist as editor → user spot-checks and approves → publish.
       is paid in the opening pages, the new threshold it must end on.
 - [ ] News/economy note added (see §E): one current Nigerian hook for this
       chapter and how it is fictionalised into the plot.
-- [ ] Target length set (800–1,500 words) and POV/tense confirmed locked.
+- [ ] Target length set (free chapters ≥2,000 words; paid chapters ≥2,500 words, target 2,500–3,500) and POV/tense confirmed locked.
 
 ## B. Drafting rules
 

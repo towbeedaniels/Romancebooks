@@ -53,7 +53,7 @@ See `docs/production-checklist.md` for the full gate, including the grammar pass
 - First chapters free (pilot standard: **first 5 free**) — the hook.
 - Then **₦100 per chapter**, bought from the wallet.
 - **Unlock next 5** bundle button for readers who binge.
-- **Full-serial cap** (pilot standard: **₦800 total paid per user per serial**)
+- **Full-serial cap** (pilot standard: **₦2,000 total paid per user per serial**)
   so the total cost is never a trap. Once the cap is reached, remaining chapter
   unlocks are free.
 - The paywall sits *after* the strongest free-chapter threshold, at maximum
@@ -62,7 +62,7 @@ See `docs/production-checklist.md` for the full gate, including the grammar pass
 ## Implementation in code
 
 - Schema: `Book.isSerial`, `Book.chapterPrice` (default 100), `Book.serialCap`
-  (default 800); `ChapterPurchase(userId, bookId, chapterId, number, pricePaid)`
+  (default 2000); `ChapterPurchase(userId, bookId, chapterId, number, pricePaid)`
   with `UNIQUE(userId, chapterId)`. `pricePaid` rows sum to what the reader
   actually paid; the last row absorbs any cap remainder.
 - API: `POST /api/chapter-purchases` `{ bookId, mode: 'next'|'bundle'|'full' }`
@@ -77,8 +77,8 @@ See `docs/production-checklist.md` for the full gate, including the grammar pass
 1. Write the bible in `docs/serial-pilots/<slug>.md` (clocks, characters,
    ledger, chapter outline with cliffhanger map).
 2. Add the book to `scripts/content/books.json` with `isSerial: true`,
-   `chapterPrice: 100`, `serialCap: 800`, `freeChapterCount: 5`.
-3. Write chapters in `scripts/content/<slug>/chapter-01.md …` (800–1,500 words).
+   `chapterPrice: 100`, `serialCap: 2000`, `freeChapterCount: 5`.
+3. Write chapters in `scripts/content/<slug>/chapter-1.md …` (25-chapter seasons; free chapters ≥2,000 words; paid chapters ≥2,500 words, target 2,500–3,500).
 4. Run the production checklist (editor pass + user spot-check).
 5. Add a cover palette in `scripts/generate-covers.mjs`, then
    `npm run db:covers && npm run db:seed`.
