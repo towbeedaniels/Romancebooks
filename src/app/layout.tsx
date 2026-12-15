@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import { Analytics } from "@vercel/analytics/next";
 import { Providers } from "@/components/Providers";
 import { MobileTabBar } from "@/components/MobileTabBar";
 
@@ -85,6 +86,7 @@ export default function RootLayout({
           {children}
           <MobileTabBar />
         </Providers>
+        <Analytics />
       </body>
     </html>
   );
